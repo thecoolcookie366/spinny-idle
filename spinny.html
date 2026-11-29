@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Spinny Idle</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none}
+:root{--bg:#06070a;--panel:#12141c;--card:#191c26;--bdr:#2a2f3f;--txt:#f1f5f9;--mut:#94a3b8;--inf:#f97316;--etr:#a855f7;--rea:#22c55e}
+body{background:var(--bg);color:var(--txt);height:100dvh;overflow:hidden;display:flex;flex-direction:row}
+button{cursor:pointer;border:none;border-radius:6px;font-weight:700;touch-action:manipulation;transition:filter .12s,opacity .12s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:disabled{opacity:.42;cursor:not-allowed}
+#app{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+#top-formula{background:#0b0d13;border-bottom:1px solid var(--bdr);padding:6px 10px;font-size:clamp(.72rem,1.4vw,.95rem);font-weight:800;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;z-index:5}
+#main-view{flex:1;display:flex;min-height:0;overflow:hidden}
+/* TAB 1: SPINNY MAIN */
+#tab-spinny{flex:1;display:flex;flex-direction:row;min-height:0;padding:8px;gap:8px}
+#col-colors{width:230px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;position:relative}
+.c-row{display:flex;gap:4px;align-items:stretch}
+.c-btn{flex:1;padding:5px 8px;color:#090b10;text-align:center;font-size:.74rem;line-height:1.18;border-radius:6px;position:relative}
+.c-btn span{display:block;font-weight:800}
+#buy-mode{background:#fff;color:#090b10;padding:0 10px;font-size:.78rem;border-radius:6px;min-width:48px}
+#col-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:0;padding:2px 4px}
+#score-box{text-align:center}
+#score-val{font-size:clamp(1.25rem,2.6vw,1.95rem);font-weight:900;letter-spacing:.3px}
+#canvas-wrap{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#reset-stack{width:100%;max-width:340px;display:flex;flex-direction:column;gap:5px;margin-bottom:4px}
+.r-btn{width:100%;padding:7px 10px;font-size:.82rem;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.r-rea{background:#15803d;border:1px solid #4ade80}
+.r-etr{background:#6b21a8;border:1px solid #c084fc}
+.r-inf{background:#c2410c;border:1px solid #fb923c}
+#prog-wrap{width:100%;max-width:420px;height:18px;background:#161923;border:1px solid #334155;border-radius:9px;position:relative;overflow:hidden}
+#prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#f97316,#facc15);transition:width .1s}
+#prog-txt{position:absolute;inset:0;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px #000}
+#col-right{width:245px;display:flex;flex-direction:column;gap:7px;overflow-y:auto}
+#rate-box{text-align:right;font-size:.84rem;font-weight:800;line-height:1.3}
+#quick-icons{display:flex;justify-content:flex-end;gap:7px}
+.q-ico{width:32px;height:32px;border-radius:50%;color:#fff;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.p-card{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:8px;font-size:.78rem}
+.p-card h4{text-align:center;padding-bottom:4px;margin-bottom:6px;border-bottom:1px solid var(--bdr);font-size:.82rem}
+.p-btn{width:100%;margin-top:6px;padding:7px;background:#334155;color:#fff}
+.prom-main{width:100%;padding:9px;background:#166534;border:1px solid #4ade80;color:#fff;font-size:.86rem}
+#mini-curr{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:7px;font-size:.72rem;display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;position:relative}
+#mini-curr .x-sm{position:absolute;top:2px;right:4px;background:none;color:#ef4444;font-size:.75rem;padding:0 3px}
+/* TAB 2: INFINITY */
+#tab-inf{flex:1;display:none;flex-direction:column;min-height:0;background:#140c06}
+.tab-hdr{padding:8px 12px;font-weight:900;font-size:1.05rem;text-align:center;border-bottom:1px solid var(--bdr)}
+.sub-tabs{display:flex;background:#0d0e12;border-bottom:1px solid var(--bdr)}
+.sub-btn{flex:1;padding:8px 4px;background:none;color:var(--mut);border-radius:0;font-size:.82rem}
+.sub-btn.act{background:#23150b;color:#fb923c;border-bottom:2px solid #fb923c}
+.sub-pane{flex:1;overflow-y:auto;padding:10px;display:none}
+.sub-pane.act{display:flex;flex-direction:column;gap:8px}
+#inf-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:680px;width:100%;margin:auto}
+.iu-tile{background:#1f1610;border:1px solid #7c2d12;border-radius:6px;padding:6px;font-size:.68rem;text-align:center;min-height:66px;display:flex;flex-direction:column;justify-content:space-between}
+.iu-tile.bought{background:#7c2d12;border-color:#fdba74;color:#fff}
+.iu-tile.locked{opacity:.28;pointer-events:none}
+.iu-tile.core{border:2px solid #facc15}
+.gen-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#1c130c;padding:8px;border-radius:8px;border:1px solid #7c2d12}
+.gen-lights{display:flex;gap:5px}
+.g-dot{width:11px;height:11px;border-radius:50%;opacity:.22;border:1px solid #fff3}
+.g-dot.on{opacity:1;box-shadow:0 0 6px currentColor}
+.gen-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:6px;color:#090b10;font-size:.76rem;font-weight:700}
+.ic-top{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1c130c;padding:8px;border-radius:8px;border:1px solid #7c2d12}
+.ic-bars{display:flex;gap:3px}
+.ic-bar{width:14px;height:14px;background:#334155;border-radius:2px}
+.ic-bar.done{background:#22c55e}
+.ic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ic-card{background:#1f1610;border:1px solid #7c2d12;border-radius:6px;padding:8px;font-size:.74rem;text-align:center}
+.ic-card.done{border-color:#22c55e;background:#112618}
+.ic-card.sel{outline:2px solid #fb923c}
+.stars-wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.star-box{background:#1c130c;border:1px solid #7c2d12;border-radius:8px;padding:10px;text-align:center}
+.star-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+/* NAV RAIL */
+#nav-rail{width:46px;background:#0b0d13;border-left:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:4px;overflow-y:auto;z-index:10}
+.nav-btn{width:36px;height:36px;border-radius:8px;background:none;font-size:1.05rem;display:flex;align-items:center;justify-content:center;color:#cbd5e1}
+.nav-btn.act{background:#262b38}
+/* TOOLTIP & MODALS */
+#tip{position:fixed;display:none;z-index:50;padding:8px 10px;border-radius:8px;border:2px solid #000;color:#090b10;font-size:.75rem;font-weight:700;pointer-events:none;min-width:195px;box-shadow:0 8px 20px #000a}
+#tip h5{font-size:.84rem;padding-bottom:4px;margin-bottom:4px;border-bottom:1.5px solid #000}
+.modal-bg{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:12px}
+.modal{background:#141824;border:2px solid #3b82f6;border-radius:12px;padding:16px;max-width:440px;width:100%;position:relative;max-height:88dvh;overflow-y:auto}
+.modal.gold{border-color:#eab308;background:#1c180b}
+.modal.lapis{border-color:#2563eb;background:#0d152b}
+.modal.green{border-color:#22c55e;background:#0d1f14}
+.m-close{position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;width:26px;height:26px;border-radius:6px}
+.prom-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.prom-card{background:#132a1c;border:1px solid #4ade80;border-radius:8px;padding:8px;font-size:.75rem;text-align:center}
+/* PORTRAIT RESPONSIVE */
+@media(orientation:portrait){
+  body{flex-direction:column}
+  #nav-rail{width:100%;height:46px;flex-direction:row;border-left:none;border-top:1px solid var(--bdr);padding:0 6px;justify-content:space-around}
+  #tab-spinny{flex-direction:column;overflow-y:auto}
+  #col-center{flex:0 0 42dvh;order:-1}
+  #col-colors{width:100%;display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  #col-right{width:100%;overflow:visible}
+  #inf-grid{grid-template-columns:repeat(5,1fr);gap:4px}
+  .stars-wrap{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top-formula"></div>
+  <div id="main-view">
+    <!-- TAB 1: SPINNY -->
+    <div id="tab-spinny">
+      <div id="col-colors"></div>
+      <div id="col-center">
+        <div id="score-box"><div id="score-val">1.00e-100 ⊙</div></div>
+        <div id="canvas-wrap"><canvas id="ring-cv"></canvas></div>
+        <div id="reset-stack">
+          <button id="btn-rea" class="r-btn r-rea" onclick="doReality()"><span id="txt-rea">Reality for Cookie Lv.1</span><span>1.00e200 ⊙</span></button>
+          <button id="btn-etr" class="r-btn r-etr" onclick="doEternity()"><span id="txt-etr">Eternate for 1 EP</span><span>1.00e10 ⊙</span></button>
+          <button id="btn-inf" class="r-btn r-inf" onclick="doInfinity()"><span id="txt-inf">Infinite for 1 IP</span><span>1.00 ⊙</span></button>
+        </div>
+        <div id="prog-wrap"><div id="prog-fill"></div><div id="prog-txt">Progress to Infinity: 0.00%</div></div>
+      </div>
+      <div id="col-right">
+        <div id="rate-box"><div id="rate-pow">+1.00^1.00</div><div id="rate-rev">+1.00 / rev</div></div>
+        <div id="quick-icons">
+          <button class="q-ico" style="background:#16a34a" title="Daily" onclick="openDaily()">📅</button>
+          <button class="q-ico" style="background:#2563eb" title="Boosts" onclick="openBoosts()">⚡</button>
+          <button class="q-ico" style="background:#0891b2" title="Leaderboard" onclick="openLB()">📊</button>
+          <button class="q-ico" style="background:#92400e" title="Currencies" onclick="toggleMini()">◕</button>
+        </div>
+        <div id="pres-card" class="p-card" style="display:none">
+          <h4>Prestige Window</h4>
+          <div id="pres-exp">P. Exponent: ^1.00 -> ^1.01</div>
+          <div id="pres-mlt">P. Mult: x1.00 -> x1.00</div>
+          <button class="p-btn" onclick="doPrestige()">Prestige</button>
+        </div>
+        <button id="prom-open" class="prom-main" style="display:none" onclick="openPromotions()">Promote</button>
+        <div id="mini-curr">
+          <button class="x-sm" onclick="toggleMini()">✕</button>
+          <span style="color:#4ade80" id="mc-p1">#1 Lv.0</span><span style="color:#4ade80" id="mc-p2">#2 Lv.0</span>
+          <span style="color:#4ade80" id="mc-p3">#3 Lv.0</span><span style="color:#4ade80" id="mc-p4">#4 Lv.0</span>
+          <span style="color:#f472b6" id="mc-ip">0 IP</span><span id="mc-inf">0 ∞</span>
+          <span style="color:#c084fc" id="mc-ep">0 EP</span><span id="mc-etr">0 Σ</span>
+          <span style="color:#fb7185" id="mc-cp">0 CP</span><span style="color:#4ade80" id="mc-exp">0 ExP</span>
+          <span style="color:#60a5fa" id="mc-dp">0 DP</span><span style="color:#34d399" id="mc-rea">0 ℝ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: INFINITY -->
+    <div id="tab-inf">
+      <div class="tab-hdr" style="background:#431407;color:#fb923c">Infinity (<span id="inf-ip-hdr">0</span> IP)</div>
+      <div class="sub-tabs">
+        <button class="sub-btn act" onclick="setInfSub(0,this)">Upgrades</button>
+        <button class="sub-btn" onclick="setInfSub(1,this)">Generators</button>
+        <button class="sub-btn" onclick="setInfSub(2,this)">Challenges</button>
+        <button id="sub-stars-btn" class="sub-btn" style="display:none" onclick="setInfSub(3,this)">Stars ★</button>
+      </div>
+      <div id="inf-sub-0" class="sub-pane act"><div id="inf-grid"></div></div>
+      <div id="inf-sub-1" class="sub-pane">
+        <div class="gen-top">
+          <div><div>You have <b id="gp-val">0</b> GP</div><div style="font-size:.75rem;color:#fdba74">Multiplies Mult gain by <b id="gp-mult">x1.00</b> (<span id="gp-shop">x1.00</span>)</div></div>
+          <div class="gen-lights" id="gen-lights"></div>
+          <button id="gen-buy-mode" style="background:#fff;color:#000;padding:5px 10px" onclick="cycleBuy()">MAX</button>
+        </div>
+        <div id="gen-list" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+      <div id="inf-sub-2" class="sub-pane">
+        <div class="ic-top">
+          <div><div class="ic-bars" id="ic-bars"></div><div style="font-size:.75rem;margin-top:4px">Completed: <b id="ic-done">0/9</b> (+1 IP Mult each)</div></div>
+          <div style="text-align:right"><button id="brk-inf-btn" style="background:#ea580c;color:#fff;padding:7px 10px" disabled onclick="toggleBreakInf()">Break Infinity</button><div id="brk-inf-txt" style="font-size:.7rem;color:#fdba74;margin-top:3px">Complete 9/9 Challenges</div></div>
+        </div>
+        <div class="ic-grid" id="ic-grid"></div>
+        <div id="ic-detail" class="p-card"></div>
+      </div>
+      <div id="inf-sub-3" class="sub-pane">
+        <div class="stars-wrap">
+          <div class="star-box">
+            <div style="font-size:1.1rem;font-weight:900;color:#facc15">Stars: <span id="star-cnt">0</span> ★</div>
+            <div style="font-size:2.4rem;margin:6px 0">⭐</div>
+            <button id="buy-star-btn" style="background:#ca8a04;color:#fff;width:100%;padding:8px" onclick="buyStar()">Buy Star (1.00e3 ⊙)</button>
+            <div style="font-size:.76rem;margin-top:8px;color:#fde047">Generating <b id="sd-rate">0</b> Stardust/s</div>
+          </div>
+          <div class="star-box" style="text-align:left">
+            <div style="display:flex;justify-content:space-between"><span>Stardust: <b id="sd-val">0</b></span><span>Gen Mult: <b id="sd-mult">x1.00</b></span></div>
+            <div class="star-grid" id="star-upgs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <div id="tab-2" class="view">
+    <div class="thdr" style="background:#581c87;color:#f3e8ff">Eternity</div>
+    <div class="empty-tab"><div class="et-card" style="border-color:#9333ea"><h2 style="color:#c084fc">Eternity Layer</h2><p>Reach <b>1e10 &#8857;</b> Score to Eternate and earn <b>EP</b>.</p><p class="muted">Eternity upgrades, Cats, Experiments, and Dilation coming soon!</p></div></div>
+  </div>
+  <div id="tab-3" class="view">
+    <div class="thdr" style="background:#14532d;color:#dcfce7">Reality</div>
+    <div class="empty-tab"><div class="et-card" style="border-color:#16a34a"><h2 style="color:#4ade80">Reality Layer</h2><p>Reach <b>1e200 &#8857;</b> Score to trigger Reality and bake <b>Cookies</b>.</p><p class="muted">Cookies and Reality perks coming soon!</p></div></div>
+  </div>
+  <div id="tab-4" class="view">
+    <div class="thdr" style="background:#374151;color:#f3f4f6">Automation</div>
+    <div class="subbar" id="auto-sub">
+      <button class="stab active" onclick="setSub('auto',0)">Spinny</button>
+      <button class="stab" onclick="setSub('auto',1)">Infinity</button>
+      <button class="stab" onclick="setSub('auto',2)">Eternity</button>
+      <button class="stab" onclick="setSub('auto',3)">Reality</button>
+    </div>
+    <div id="auto-body" class="auto-wrap"></div>
+  </div>
+<section id="tab-5" class="tab">
+<div class="subbar" style="background:#713f12"><b>Time Flux</b></div>
+<div class="g2" style="padding:10px;gap:10px;overflow-y:auto;flex:1">
+<div class="card">
+<div class="row"><span>Time Flux:</span><b id="tf-val">(0%) 00:00 / 10:00</b></div>
+<div class="row"><span>Time Flux per hour:</span><b id="tf-rate">01:00</b></div>
+<div class="row"><span>Full In:</span><b id="tf-full">09:00:00</b></div>
+<div class="row"><span>Spending:</span><b id="tf-spend">0s of TF/s</b></div>
+<hr style="border-color:#262b38;margin:8px 0">
+<div style="font-size:12px;color:#94a3b8;margin-bottom:6px"><b>Game Speed</b></div>
+<div class="row" style="gap:6px">
+<button class="btn tf-spd active" id="spd-1" onclick="setSpd(1)">x1</button>
+<button class="btn tf-spd" id="spd-2" onclick="setSpd(2)">x2</button>
+<button class="btn tf-spd" id="spd-3" onclick="setSpd(3)">x3</button>
+<button class="btn tf-spd" id="spd-c" onclick="setSpd(S.tfCust)">x4</button>
+<button class="btn" onclick="editSpd()" title="Custom 4-60">&#9998;</button>
+</div>
+</div>
+<div class="col" style="gap:8px">
+<div class="card">
+<b>Increase TF Capacity</b>
+<div id="tf-cap-d" style="color:#94a3b8;font-size:12px;margin:4px 0">10:00 &rarr; 20:00</div>
+<button class="btn" id="tf-cap-b" onclick="buyTfCap()">Cost: 08:00 TF</button>
+</div>
+<div class="card">
+<b>Increase TF Gain</b>
+<div id="tf-gain-d" style="color:#94a3b8;font-size:12px;margin:4px 0">01:00/h &rarr; 02:00/h</div>
+<button class="btn" id="tf-gain-b" onclick="buyTfGain()">Cost: 02:00 TF</button>
+</div>
+</div>
+</div>
+</section>
+<section id="tab-6" class="tab">
+<div class="subbar" style="background:#14532d">
+<button class="btn" style="padding:3px 7px;font-size:11px" onclick="S.hideAch=!S.hideAch;renderAch()">&#128065;</button>
+<b id="ach-head" style="margin-left:8px">You have 0/25 achievements!</b>
+</div>
+<div class="subbar">
+<button class="subbtn active" onclick="setSub(6,0,this)">Spinny</button>
+<button class="subbtn" onclick="setSub(6,1,this)">Infinity</button>
+<button class="subbtn" onclick="setSub(6,2,this)">Eternity</button>
+<button class="subbtn" onclick="setSub(6,3,this)">Reality</button>
+<button class="subbtn" onclick="setSub(6,4,this)">Secrets</button>
+</div>
+<div class="row" style="flex:1;overflow:hidden;align-items:stretch">
+<div id="ach-side" class="card" style="width:210px;border-radius:0;display:flex;flex-direction:column;justify-content:space-between;font-size:11px"></div>
+<div id="ach-grid" class="g5" style="flex:1;padding:10px;overflow-y:auto;align-content:start"></div>
+</div>
+</section>
+<section id="tab-7" class="tab">
+<div class="subbar"><b>Statistics</b></div>
+<div class="subbar">
+<button class="subbtn active" onclick="setSub(7,0,this)">General</button>
+<button class="subbtn" onclick="setSub(7,1,this)">Infinity</button>
+<button class="subbtn" onclick="setSub(7,2,this)">Eternity</button>
+<button class="subbtn" onclick="setSub(7,3,this)">Reality</button>
+</div>
+<div id="stats-body" class="g2" style="padding:10px;overflow-y:auto;flex:1;align-content:start"></div>
+</section>
+<div id="tab-8" class="tab"><div class="hdr" style="background:#1e293b">Options</div><div class="subbar"><button class="subbtn active" onclick="setSub(8,0,this)">General</button><button class="subbtn" onclick="setSub(8,1,this)">Display</button><button class="subbtn" onclick="setSub(8,2,this)">Gameplay</button></div><div id="sub-8-0" class="sub active grid2"><div class="card"><div class="ctitle">Audio & Notation</div><div class="row"><span>Music Volume</span><input type="range" id="opt-mus" min="0" max="100" value="50" oninput="updOpt()"></div><div class="row"><span>Sound Volume</span><input type="range" id="opt-snd" min="0" max="100" value="70" oninput="updOpt()"></div><div class="row"><span>Notation</span><select id="opt-not" onchange="updOpt()"><option value="sci">Scientific</option><option value="eng">Engineering</option><option value="let">Letters</option></select></div></div><div class="card"><div class="ctitle">Save & Account</div><div class="row"><button class="btn" onclick="chgUser()">Change Name</button><button class="btn" onclick="expSave()">Export Save</button><button class="btn" onclick="impSave()">Import Save</button></div><button class="btn" style="background:#dc2626;color:#fff;width:100%;margin-top:8px;padding:8px" onclick="wipeSave()">Clear Save</button></div></div><div id="sub-8-1" class="sub card"><div class="ctitle">Display Settings</div><div class="row"><span>Solid Ring at 10+ Laps/s</span><input type="checkbox" id="opt-sol" checked onchange="updOpt()"></div><div class="row"><span>FPS Limit</span><select id="opt-fps" onchange="updOpt()"><option value="60">60 FPS</option><option value="120">120 FPS</option><option value="0">Unlimited</option></select></div></div><div id="sub-8-2" class="sub grid2"><div class="card"><div class="ctitle">Confirmations</div><div class="row"><span>Confirm Prestige</span><input type="checkbox" id="opt-cp" onchange="updOpt()"></div><div class="row"><span>Confirm Promote</span><input type="checkbox" id="opt-cpm" onchange="updOpt()"></div><div class="row"><span>Confirm Infinity</span><input type="checkbox" id="opt-ci" onchange="updOpt()"></div></div><div class="card"><div class="ctitle">Hotkeys (Click to Rebind)</div><div id="hk-list" class="col"></div><button class="btn" style="margin-top:6px" onclick="rstHk()">Reset Defaults</button></div></div></div>
+<div id="tab-9" class="tab"><div class="hdr" style="background:#1d4ed8">Help & Guide</div><div class="subbar"><button class="subbtn active" onclick="setSub(9,0,this)">General</button><button class="subbtn" onclick="setSub(9,1,this)">Time Flux</button><button class="subbtn" onclick="setSub(9,2,this)">Infinity</button><button class="subbtn" onclick="setSub(9,3,this)">Eternity & Reality</button></div><div id="sub-9-0" class="sub active col"><div class="card" style="text-align:center"><div class="ctitle">Welcome to Spinny Idle!</div><p style="font-size:.82rem;color:#cbd5e1">Each time a ring completes a full rotation, its multiplier increases by its Mult Gain. All 10 multipliers (plus Prestige & Shop) multiply together and raise to the Common Exponent to boost your Score (⊙) from 1e-100 up to 1.79e308!</p><p style="font-size:.8rem;color:#94a3b8;margin-top:6px">Reach max level on a ring to Ascend (+10 max level, x1.1 power). Unlock Prestige at 1e-80 ⊙ and Promote at 1e-50 ⊙.</p></div><div class="card"><div class="ctitle">Acronyms & Abbreviations</div><div class="grid3" style="font-size:.75rem;color:#cbd5e1"><div><b>SC:</b> Spinny Score (⊙)</div><div><b>Mult:</b> Multiplier</div><div><b>Rev:</b> Revolution</div><div><b>Asc:</b> Ascension</div><div><b>TF:</b> Time Flux</div><div><b>INF:</b> Infinity (1 ⊙)</div><div><b>P.Mult:</b> Prestige Mult</div><div><b>Prom:</b> Promotion</div><div><b>ET:</b> Eternity (1e10 ⊙)</div><div><b>IP:</b> Infinity Point</div><div><b>GP:</b> Generator Power</div><div><b>EP:</b> Eternity Point</div><div><b>CP:</b> Cat Point</div><div><b>ExP:</b> Experiment Point</div><div><b>RL:</b> Reality (1e200 ⊙)</div></div><div style="text-align:center;margin-top:12px"><a href="https://discord.gg/aUbDYX5Z3a" target="_blank" class="btn" style="background:#5865F2;color:#fff;text-decoration:none;padding:8px 18px;display:inline-block">Ask a Question on Discord</a></div></div></div><div id="sub-9-1" class="sub card"><div class="ctitle">Time Flux Guide</div><p style="font-size:.82rem;color:#cbd5e1">Time Flux accumulates while offline (starting at 1 min/hr, max 10 min capacity). Spend TF to boost game speed up to x60!</p></div><div id="sub-9-2" class="sub card"><div class="ctitle">Infinity Guide</div><p style="font-size:.82rem;color:#cbd5e1">Reach 1 ⊙ Score to Infinite for IP. Unlock the 5x5 grid (outer ring -> inner 3x3 -> center Stars core), buy 10 cascading Generators, and beat all 9 Challenges to Break Infinity!</p></div><div id="sub-9-3" class="sub card"><div class="ctitle">Eternity & Reality Guide</div><p style="font-size:.82rem;color:#cbd5e1">Eternity unlocks at 1e10 ⊙ and Reality (Cookies) unlocks at 1e200 ⊙. Break each layer to push all the way to 1.79e308 ⊙!</p></div></div>
+<div id="tab-10" class="tab"><div class="hdr" style="background:#854d0e;display:flex;justify-content:space-between;align-items:center"><button class="btn" style="background:#334155;color:#fff" onclick="openMod('m-code')">Add Code</button><span>Chocolate Shop</span><span style="color:#fde047"><span id="choc-bal">0</span> 🍫</span></div><div class="subbar"><button class="subbtn active" onclick="setSub(10,0,this)">Boosts</button><button class="subbtn" onclick="setSub(10,1,this)">Skins</button></div><div id="sub-10-0" class="sub active col"><div class="card" style="border-color:#3b82f6"><div class="ctitle" style="color:#60a5fa">Game Boost Summary</div><div id="shop-sum" class="grid3" style="font-size:.75rem"></div></div><div id="shop-cards" class="grid3"></div></div><div id="sub-10-1" class="sub col"><div class="ctitle" style="text-align:center">Spinny Skins</div><div class="grid2"><div class="card" style="text-align:center"><div style="font-size:2rem;color:#ef4444">◎</div><b>Ring (Default)</b><br><button id="skin-0" class="btn" style="margin-top:8px" onclick="setSkin(0)">Current</button></div><div class="card" style="text-align:center"><div style="font-size:2rem;color:#38bdf8">回</div><b>Square</b><br><button id="skin-1" class="btn" style="margin-top:8px" onclick="setSkin(1)">Buy (5,000 🍫)</button></div></div></div></div>
+<div id="tab-11" class="tab"><div class="hdr" style="background:#9d174d">Credits</div><div class="grid2"><div class="card col" style="justify-content:space-between"><div><div style="font-size:2rem;margin-bottom:6px">🍪🌀</div><div class="ctitle">Spinny Idle</div><p style="font-size:.85rem">Game made by <b style="color:#facc15">thecoolcookie366</b></p><p style="font-size:.78rem;color:#94a3b8;margin-top:4px">Inspired by Revolution Idle & Antimatter Dimensions.</p></div><div class="row" style="margin-top:16px"><div><div style="font-size:.75rem;color:#94a3b8">Version: #1.000</div><button class="btn" style="margin-top:4px" onclick="openMod('m-patch')">Patch Notes</button></div><a href="https://discord.gg/aUbDYX5Z3a" target="_blank" class="btn" style="background:#5865F2;color:#fff;text-decoration:none;padding:10px 14px">Discord</a></div></div><div class="card"><div class="ctitle">Team & Special Thanks</div><div class="grid3" style="font-size:.78rem"><div><b style="color:#4ade80">Creator</b><br>thecoolcookie366</div><div><b style="color:#f87171">Community</b><br>Discord Helpers</div><div><b style="color:#60a5fa">Testers</b><br>Early Spinners</div></div></div></div></div>
+</div>
+<div id="nav">
+<button class="nbtn active" onclick="setTab(0,this)" title="Spinny">⊙</button>
+<button class="nbtn" style="color:#fb923c" onclick="setTab(1,this)" title="Infinity">∞</button>
+<button class="nbtn" style="color:#c084fc" onclick="setTab(2,this)" title="Eternity">Σ</button>
+<button class="nbtn" style="color:#4ade80" onclick="setTab(3,this)" title="Reality">ℝ</button>
+<button class="nbtn" onclick="setTab(4,this)" title="Automation">🤖</button>
+<button class="nbtn" style="color:#facc15" onclick="setTab(5,this)" title="Time Flux">⏱</button>
+<button class="nbtn" style="color:#22c55e" onclick="setTab(6,this)" title="Achievements">🎖</button>
+<button class="nbtn" style="color:#ef4444" onclick="setTab(7,this)" title="Statistics">📊</button>
+<button class="nbtn" style="color:#94a3b8" onclick="setTab(8,this)" title="Settings">⚙</button>
+<button class="nbtn" style="color:#38bdf8" onclick="setTab(9,this)" title="Help">❓</button>
+<button class="nbtn" style="color:#eab308" onclick="setTab(10,this)" title="Shop">💰</button>
+<button class="nbtn" style="color:#ec4899" onclick="setTab(11,this)" title="Credits">ℹ</button>
+</div>
+</div>
+<div id="m-user" class="modal"><div class="mbox" style="border-color:#eab308;background:#1c1917"><div class="mhdr" style="color:#facc15"><span>Welcome to Spinny Idle!</span></div><p style="font-size:.82rem;margin-bottom:8px">Choose a username (2–20 characters):</p><input id="inp-user" maxlength="20" placeholder="Enter username..." style="width:100%;padding:8px;border-radius:4px;border:1px solid #eab308;background:#0f172a;color:#fff" oninput="valUser()"><div id="err-user" style="font-size:.72rem;color:#f87171;margin-top:4px">Must be 2–20 characters.</div><button id="btn-user" class="btn" style="background:#eab308;color:#000;width:100%;margin-top:10px;padding:8px" disabled onclick="saveUser()">Start Spinning</button></div></div>
+<div id="m-off" class="modal"><div class="mbox" style="border-color:#2563eb;background:#0f172a"><div class="mhdr" style="color:#60a5fa"><span id="off-title">Welcome back!</span><button class="xbtn" onclick="closeMod('m-off')">X</button></div><p id="off-since" style="font-size:.82rem;color:#cbd5e1;margin-bottom:8px"></p><p id="off-tf" style="font-size:.8rem;color:#facc15;margin-bottom:10px"></p><div id="off-daily" style="background:#1e3a8a;padding:8px;border-radius:5px;text-align:center;font-size:.8rem;margin-bottom:10px;cursor:pointer" onclick="closeMod('m-off');openMod('m-daily')">Your daily is ready!</div><button class="btn" style="background:#2563eb;color:#fff;width:100%;padding:8px" onclick="closeMod('m-off')">Continue</button></div></div>
+<div id="m-daily" class="modal"><div class="mbox" style="border-color:#22c55e"><div class="mhdr" style="color:#4ade80"><span>Daily Reward</span><button class="xbtn" onclick="closeMod('m-daily')">X</button></div><div id="daily-grid" class="grid7" style="margin-bottom:10px"></div><div class="row"><span id="daily-tmr" style="font-size:.78rem;color:#94a3b8"></span><button id="btn-daily" class="btn" style="background:#22c55e;color:#000" onclick="claimDaily()">Claim</button></div></div></div>
+<div id="m-boost" class="modal"><div class="mbox" style="border-color:#4f46e5"><div class="mhdr" style="color:#818cf8"><span>Boost Window</span><button class="xbtn" onclick="closeMod('m-boost')">X</button></div><div id="boost-grid" class="grid2" style="font-size:.78rem"></div></div></div>
+<div id="m-lb" class="modal"><div class="mbox" style="border-color:#06b6d4"><div class="mhdr" style="color:#22d3ee"><span>Leaderboard</span><button class="xbtn" onclick="closeMod('m-lb')">X</button></div><div id="lb-list" class="col" style="max-height:55dvh;overflow-y:auto;font-size:.8rem"></div></div></div>
+<div id="m-promo" class="modal"><div class="mbox" style="border-color:#22c55e;background:#0d1f14"><div class="mhdr" style="color:#4ade80"><span>Promotions Window</span><button class="xbtn" onclick="closeMod('m-promo')">X</button></div><div id="promo-grid" class="grid2"></div></div></div>
+<div id="m-code" class="modal"><div class="mbox" style="border-color:#eab308"><div class="mhdr" style="color:#facc15"><span>Redeem Code</span><button class="xbtn" onclick="closeMod('m-code')">X</button></div><input id="inp-code" placeholder="Enter code..." style="width:100%;padding:8px;border-radius:4px;border:1px solid #475569;background:#0f172a;color:#fff;margin-bottom:8px"><div id="msg-code" style="font-size:.75rem;margin-bottom:8px"></div><button class="btn" style="background:#eab308;color:#000;width:100%;padding:8px" onclick="useCode()">Redeem</button></div></div>
+<div id="m-patch" class="modal"><div class="mbox" style="border-color:#ec4899"><div class="mhdr" style="color:#f472b6"><span>Patch Notes - v1.000</span><button class="xbtn" onclick="closeMod('m-patch')">X</button></div><p style="font-size:.8rem;color:#cbd5e1">- Initial release of Spinny Idle by thecoolcookie366!<br>- Added 10 concentric rings, Ascensions, Prestige & 4 Promotions.<br>- Added Infinity (5x5 Upgrades, 10 Generators, 9 Challenges, Break Infinity & Stars).<br>- Added Time Flux, Achievements, Chocolate Shop, Skins & Responsive Mobile/PC UI.</p></div></div>
+<div id="tip"></div>
+<script>
+const MAX_SC=1.79e308,MAX_CH=2147483647;
+const clampSc=n=>(!Number.isFinite(n)||n>MAX_SC)?MAX_SC:(n<1e-100?1e-100:n);
+const clampCh=n=>Math.max(0,Math.min(MAX_CH,Math.floor(n||0)));
+const COLS=[
+{n:"Red",c:"#ef4444",bc:1e-100,bs:0.55},
+{n:"Orange",c:"#f97316",bc:1e-95,bs:0.42},
+{n:"Yellow",c:"#eab308",bc:1e-88,bs:0.32},
+{n:"Green",c:"#22c55e",bc:1e-79,bs:0.24},
+{n:"Turquoise",c:"#14b8a6",bc:1e-68,bs:0.18},
+{n:"Cyan",c:"#06b6d4",bc:1e-55,bs:0.14},
+{n:"Blue",c:"#3b82f6",bc:1e-40,bs:0.10},
+{n:"Purple",c:"#a855f7",bc:1e-24,bs:0.07},
+{n:"Pink",c:"#ec4899",bc:1e-10,bs:0.05},
+{n:"White",c:"#f8fafc",bc:1e-2,bs:0.035}
+];
+const BUY_MODES=[1,5,10,25,100,"MAX"];
+const INF_UPG_DATA=[
+// 0..24 in 5x5 grid. Center=12. Inner 3x3=6,7,8,11,13,16,17,18. Outer=rest.
+{t:"Red Speed",d:"Red laps/s x2",cost:1},{t:"Orange Speed",d:"Orange laps/s x2",cost:1},{t:"Mult Boost I",d:"All mult gain x2",cost:2},{t:"Prestige Boost",d:"P.Mult gain x2.5",cost:2},{t:"Yellow Speed",d:"Yellow laps/s x2",cost:3},
+{t:"Green Speed",d:"Green laps/s x2",cost:3},{t:"Inner Core I",d:"Common Exp +0.02",cost:25},{t:"Inner Core II",d:"IP gain x2",cost:30},{t:"Inner Core III",d:"Ascension power +0.02",cost:35},{t:"Turq Speed",d:"Turquoise laps/s x2",cost:4},
+{t:"Cyan Speed",d:"Cyan laps/s x2",cost:5},{t:"Inner Core IV",d:"All laps/s x1.5",cost:40},{t:"STAR CORE",d:"Unlocks Stars & Stardust",cost:150},{t:"Inner Core V",d:"Gen power mult x3",cost:45},{t:"Blue Speed",d:"Blue laps/s x2",cost:6},
+{t:"Purple Speed",d:"Purple laps/s x2",cost:8},{t:"Inner Core VI",d:"Promo power x1.2",cost:50},{t:"Inner Core VII",d:"Start Prestige unlocked",cost:60},{t:"Inner Core VIII",d:"Mult gain x5",cost:75},{t:"Pink Speed",d:"Pink laps/s x2",cost:10},
+{t:"White Speed",d:"White laps/s x2",cost:12},{t:"Auto-Color",d:"Unlock Auto-Buy Colors",cost:15},{t:"Auto-Ascend",d:"Unlock Auto-Ascend",cost:18},{t:"Auto-Prestige",d:"Unlock Auto-Prestige",cost:20},{t:"IP Doubler",d:"IP gain x2",cost:22}
+];
+const CHAL_DATA=[
+{n:"C1: Slow Motion",d:"All ring speeds /5.",r:"+1 IP Mult",goal:1},
+{n:"C2: Heavy Cost",d:"Ring upgrade costs ^1.25.",r:"+1 IP Mult",goal:1},
+{n:"C3: No Prestige",d:"Prestige is disabled.",r:"+1 IP Mult",goal:1},
+{n:"C4: No Promotions",d:"Promotions are disabled.",r:"+1 IP Mult",goal:1},
+{n:"C5: Weak Ascensions",d:"Ascension base is x1.02 instead of x1.1.",r:"+1 IP Mult",goal:1},
+{n:"C6: Red Only",d:"Only Red ring produces mult.",r:"+1 IP Mult",goal:1},
+{n:"C7: Exponential Tax",d:"Common Exponent -0.15.",r:"+1 IP Mult",goal:1},
+{n:"C8: No Generators",d:"Generator Power is disabled.",r:"+1 IP Mult",goal:1},
+{n:"C9: Ultimate Trial",d:"Speed /3, Costs ^1.15, no Promotions.",r:"+1 IP Mult & Break Infinity",goal:1}
+];
+const SHOP_ITEMS=[
+{id:"tfGain",n:"Time Flux Gain",desc:"+25% offline TF gain",base:200,step:150,max:20,val:0.25},
+{id:"income",n:"Score Income",desc:"+50% Score gain",base:150,step:120,max:25,val:0.5},
+{id:"mults",n:"Color Multipliers",desc:"+40% mult gain",base:180,step:140,max:25,val:0.4},
+{id:"laps",n:"Lap Speed",desc:"+20% laps/s",base:250,step:200,max:20,val:0.2},
+{id:"ascPow",n:"Ascension Power",desc:"+5% Asc. Power",base:400,step:350,max:15,val:0.05},
+{id:"pExp",n:"P. Exponent",desc:"+0.01 Common Exp",base:600,step:500,max:10,val:0.01},
+{id:"pMult",n:"P. Mult Gain",desc:"+35% P.Mult gain",base:220,step:180,max:20,val:0.35},
+{id:"ipGain",n:"IP Gain",desc:"+50% IP on reset",base:500,step:400,max:20,val:0.5},
+{id:"genMult",n:"Generator Mult",desc:"+60% GP effect",base:550,step:450,max:20,val:0.6},
+{id:"stardust",n:"Stardust Gain",desc:"+50% Stardust/s",base:700,step:600,max:15,val:0.5}
+];
+const ACH_LIST=[
+{id:"a1",cat:"spinny",n:"First Spin",d:"Complete 1 Red lap",chk:s=>s.stats.laps>=1,rew:"x1.1 Mult"},
+{id:"a2",cat:"spinny",n:"Spectrum",d:"Unlock all 10 colors",chk:s=>s.rings.every(r=>r.lv>0),rew:"x1.25 Speed"},
+{id:"a3",cat:"spinny",n:"Rising Up",d:"Ascend any ring once",chk:s=>s.rings.some(r=>r.asc>0),rew:"x1.2 Mult"},
+{id:"a4",cat:"spinny",n:"Prestigious",d:"Reach 1e-80 Score & Prestige",chk:s=>s.stats.prestiges>=1,rew:"+0.01 Exp"},
+{id:"a5",cat:"spinny",n:"Promoted",d:"Buy any Promotion",chk:s=>s.promos.some(p=>p>0),rew:"x1.5 Mult"},
+{id:"a6",cat:"spinny",n:"Blur",d:"Reach 10+ Laps/s on Red",chk:s=>getRingSpeed(0)>=10,rew:"x1.2 Speed"},
+{id:"a7",cat:"infinity",n:"To Infinity",d:"Reach 1 Score and Infinite",chk:s=>s.infs>=1,rew:"x1.5 IP"},
+{id:"a8",cat:"infinity",n:"Grid Master",d:"Buy 16 outer Infinity upgrades",chk:s=>countOuterInf()>=16,rew:"x2 GP"},
+{id:"a9",cat:"infinity",n:"Starlight",d:"Unlock Stars",chk:s=>s.infUpg[12],rew:"x2 Stardust"},
+{id:"a10",cat:"infinity",n:"Limitless",d:"Break Infinity",chk:s=>s.brokenInf,rew:"x3 IP"},
+{id:"a11",cat:"eternity",n:"Timeless",d:"Reach 1e10 Score",chk:s=>s.maxScore>=1e10,rew:"+50 Choc"},
+{id:"a12",cat:"reality",n:"Cookie Baker",d:"Reach 1e200 Score",chk:s=>s.maxScore>=1e200,rew:"+200 Choc"},
+{id:"s1",cat:"secrets",n:"Cookie Monster",d:"Redeem a secret creator code",chk:s=>s.codes.length>0,rew:"+100 Choc"},
+{id:"s2",cat:"secrets",n:"Speed Demon",d:"Run game speed at x60",chk:s=>s.gameSpeed===60,rew:"+5m TF"},
+{id:"s3",cat:"secrets",n:"Square Dance",d:"Equip the Square skin",chk:s=>s.skin==="square",rew:"x1.05 Mult"}
+];
+
+let S={
+user:"",lastSeen:Date.now(),score:1e-100,maxScore:1e-100,
+rings:COLS.map((c,i)=>({lv:i===0?1:0,prog:0,mult:1,asc:0})),
+buyIdx:5,pMult:1,pExp:0,promos:[0,0,0,0],
+ip:0,infs:0,ep:0,eters:0,cp:0,exp:0,dp:0,reals:0,
+infUpg:Array(25).fill(false),
+gens:Array(10).fill(0).map((_,i)=>({amt:0,bought:0})),genBuyIdx:5,gp:0,
+chals:Array(9).fill(false),chalTimes:Array(9).fill(null),activeChal:-1,brokenInf:false,brokenEt:false,brokenReal:false,
+stars:0,stardust:0,starBaseLv:0,starExpLv:0,sdUpg:[0,0,0,0],
+auto:{colors:false,asc:false,pres:false,prom:false,inf:false,gens:false,stars:false},
+tf:600,tfCapLv:0,tfGainLv:0,gameSpeed:1,customSpeed:10,
+choc:0,shop:{},skins:{ring:true,square:false},skin:"ring",codes:[],
+dailyDay:0,dailyStreak:0,lastDaily:0,
+achs:{},stats:{laps:0,prestiges:0,playtime:0,unscaled:0},
+opts:{music:80,sfx:80,minMusic:true,minSfx:true,notation:"sci",solid10:true,fps:60,confPres:false,confInf:false},
+keys:{buyAll:"b",pres:"p",inf:"i",auto:"a"}
+};
+
+let ui={tab:0,infSub:"upgs",autoSub:"spinny",achSub:"spinny",hideDoneAch:false,statSub:"gen",optSub:"gen",helpSub:"gen",shopSub:"boosts",selChal:0,showMini:true,paused:false,rebindKey:null};
+
+function save(){S.lastSeen=Date.now();try{localStorage.setItem("spinnyIdleSave",JSON.stringify(S));}catch(e){}}
+function load(){
+try{
+const raw=localStorage.getItem("spinnyIdleSave");
+if(!raw){openModal("modal-user");return;}
+const d=JSON.parse(raw);
+Object.assign(S,d);
+if(!S.rings||S.rings.length!==10)S.rings=COLS.map((c,i)=>({lv:i===0?1:0,prog:0,mult:1,asc:0}));
+S.choc=clampCh(S.choc);S.score=clampSc(S.score);
+const dt=Math.max(0,(Date.now()-(S.lastSeen||Date.now()))/1000);
+if(S.user){
+const tfEarned=Math.min(getTfCap()-S.tf,(dt/3600)*getTfRate());
+S.tf=Math.min(getTfCap(),S.tf+tfEarned);
+document.getElementById("wb-title").textContent="Welcome back, "+S.user;
+const dtStr=new Date(S.lastSeen).toISOString().replace("T"," ").slice(0,16);
+document.getElementById("wb-sub").textContent="You have been offline since "+dtStr+" (+"+fmtTime(tfEarned)+" TF)";
+updateDailyBar();
+openModal("modal-wb");
+}else openModal("modal-user");
+}catch(e){openModal("modal-user");}
+}
+
+function fmt(n){
+if(!Number.isFinite(n))return"1.79e308";
+if(n===0)return"0.00";
+const abs=Math.abs(n);
+if(abs>=1e-3&&abs<1e6)return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const exp=Math.floor(Math.log10(abs));
+const mant=n/Math.pow(10,exp);
+return mant.toFixed(2)+"e"+exp;
+}
+function fmtInt(n){return Math.floor(n).toLocaleString("en-US");}
+function fmtTime(sec){
+sec=Math.max(0,Math.floor(sec));
+const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+function shopBoost(id){
+const item=SHOP_ITEMS.find(x=>x.id===id);
+return item?(S.shop[id]||0)*item.val:0;
+}
+function promoPower(){return (1+S.promos[3]*0.15)*(S.infUpg[16]?1.2:1);}
+function promoMult(i){
+const p=promoPower();
+if(i===0)return Math.pow(1.6,S.promos[0]*p);
+if(i===1)return Math.pow(1.35,S.promos[1]*p);
+if(i===2)return 1+S.promos[2]*0.05*p;
+return 1+S.promos[3]*0.15;
+}
+function getAscBase(){return(S.activeChal===4?1.02:1.1)+promoMult(2)-1+(S.infUpg[8]?0.02:0)+shopBoost("ascPow");}
+function getAscPower(i){return Math.pow(getAscBase(),S.rings[i].asc);}
+function getRingSpeed(i){
+const r=S.rings[i];if(r.lv<=0)return 0;
+let sp=COLS[i].bs*(1+(r.lv-1)*0.25)*promoMult(1)*(1+shopBoost("laps"));
+if(S.infUpg[11])sp*=1.5;
+const spdMap=[0,1,4,5,9,10,14,15,19,20];
+if(S.infUpg[spdMap[i]])sp*=2;
+if(S.achs.a2)sp*=1.25;if(S.achs.a6)sp*=1.2;
+if(S.activeChal===0)sp/=5;
+if(S.activeChal===8)sp/=3;
+return sp;
+}
+function getGpMult(){
+if(S.activeChal===7||S.gp<=0)return 1;
+return Math.pow(1+S.gp,0.45)*(S.infUpg[13]?3:1)*(1+shopBoost("genMult"));
+}
+function getMultGain(i){
+if(S.activeChal===5&&i>0)return 0;
+let mg=0.15*getAscPower(i)*promoMult(0)*getGpMult()*(1+shopBoost("mults"));
+if(S.infUpg[2])mg*=2;if(S.infUpg[18])mg*=5;
+if(S.achs.a1)mg*=1.1;if(S.achs.a3)mg*=1.2;if(S.achs.a5)mg*=1.5;if(S.achs.s3)mg*=1.05;
+return mg;
+}
+function getCommonExp(){
+let e=1+S.pExp+(S.infUpg[6]?0.02:0)+shopBoost("pExp")+(S.achs.a4?0.01:0);
+if(S.activeChal===6)e-=0.15;
+return Math.max(0.1,e);
+}
+function getTopProduct(){
+let prod=1;
+for(let i=0;i<10;i++)prod=clampSc(prod*S.rings[i].mult);
+prod=clampSc(prod*S.pMult);
+return prod;
+}
+function getRevGain(){
+const base=getTopProduct();
+let gain=Math.pow(base,getCommonExp())*(1+shopBoost("income"))*Math.pow(1.5,S.sdUpg[3]);
+return clampSc(gain);
+}
+function getRingCost(i,lv=S.rings[i].lv){
+let exp=1.22+i*0.03;
+if(S.activeChal===1)exp*=1.25;
+if(S.activeChal===8)exp*=1.15;
+return clampSc(COLS[i].bc*Math.pow(exp,lv+S.rings[i].asc*10));
+}
+function getBuyCount(i){
+const r=S.rings[i],cap=(r.asc+1)*10,rem=Math.max(0,cap-r.lv);
+const mode=BUY_MODES[S.buyIdx];
+if(mode!=="MAX")return Math.min(rem,mode);
+let cnt=0,sc=S.score;
+while(cnt<rem){const c=getRingCost(i,r.lv+cnt);if(sc>=c){sc-=c;cnt++;}else break;}
+return cnt;
+}
+
+function buyRing(i,forceOne=false){
+const r=S.rings[i],cap=(r.asc+1)*10;
+let cnt=forceOne?1:getBuyCount(i);
+if(cnt<=0&&r.lv<cap&&S.score>=getRingCost(i))cnt=1;
+for(let k=0;k<cnt;k++){
+const c=getRingCost(i);
+if(S.score>=c&&r.lv<cap){S.score=clampSc(S.score-c);r.lv++;}else break;
+}
+if(r.lv>=cap){r.lv=1;r.asc++;r.prog=0;}
+}
+function buyAllRings(){for(let i=0;i<10;i++)buyRing(i);}
+
+function getPresGain(){
+if(S.score<1e-80||S.activeChal===2)return{mult:0,exp:0};
+const log=Math.log10(S.score)+80;
+const m=(1+Math.pow(log,1.4))*(S.infUpg[3]?2.5:1)*(1+shopBoost("pMult"));
+const e=0.01+log*0.0015;
+return{mult:m,exp:e};
+}
+function doPrestige(){
+const g=getPresGain();if(g.mult<=0)return;
+S.pMult=clampSc(S.pMult+g.mult);S.pExp+=g.exp;
+S.stats.prestiges++;
+resetSpinnyLayer();
+}
+function resetSpinnyLayer(){
+S.score=1e-100;
+S.rings.forEach((r,i)=>{r.lv=i===0?1:0;r.prog=0;r.mult=1;r.asc=0;});
+}
+
+function getPromoReq(idx){return 1e-50*Math.pow(1e12,S.promos[idx]+idx*0.5);}
+function doPromote(idx){
+if(S.activeChal===3||S.activeChal===8||S.score<getPromoReq(idx))return;
+S.promos[idx]++;
+S.pMult=1;S.pExp=0;
+resetSpinnyLayer();
+closeModal("modal-promo");
+}
+
+function getScoreCap(){
+if(S.activeChal>=0)return 1;
+if(!S.brokenInf)return 1;
+if(!S.brokenEt)return 1e10;
+if(!S.brokenReal)return 1e200;
+return MAX_SC;
+}
+function getIpGain(){
+if(S.score<1)return 0;
+let base=Math.pow(10,Math.log10(S.score)*0.25);
+const chalMult=1+S.chals.filter(Boolean).length;
+base*=chalMult*(S.infUpg[7]?2:1)*(S.infUpg[24]?2:1)*(1+shopBoost("ipGain"))*Math.pow(1.4,S.sdUpg[2])*(S.achs.a7?1.5:1)*(S.achs.a10?3:1);
+return Math.floor(base);
+}
+function doInfinity(){
+if(S.score<1)return;
+if(S.activeChal>=0){
+S.chals[S.activeChal]=true;
+if(S.activeChal===8&&S.chals.every(Boolean))S.brokenInf=true;
+S.activeChal=-1;
+}
+const gain=getIpGain();
+S.ip=clampSc(S.ip+gain);
+const infGain=Math.pow(1.5,S.sdUpg[1]);
+S.infs+=infGain;
+S.promos=[0,0,0,0];S.pMult=1;S.pExp=0;
+S.gens.forEach(g=>g.amt=g.bought);
+resetSpinnyLayer();
+}
+function doEternity(){
+if(S.score<1e10)return;
+const gain=Math.floor(Math.pow(Math.log10(S.score)/10,2));
+S.ep=clampSc(S.ep+Math.max(1,gain));S.eters++;
+S.ip=0;S.gp=0;S.gens.forEach(g=>{g.amt=0;g.bought=0;});
+S.promos=[0,0,0,0];S.pMult=1;S.pExp=0;
+resetSpinnyLayer();
+}
+function doReality(){
+if(S.score<1e200)return;
+S.reals++;S.ep=0;S.eters=0;S.ip=0;S.infs=0;S.gp=0;
+S.gens.forEach(g=>{g.amt=0;g.bought=0;});
+S.promos=[0,0,0,0];S.pMult=1;S.pExp=0;
+resetSpinnyLayer();
+}
+
+function countOuterInf(){
+const outer=[0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24];
+return outer.filter(i=>S.infUpg[i]).length;
+}
+function countInnerInf(){
+const inner=[6,7,8,11,13,16,17,18];
+return inner.filter(i=>S.infUpg[i]).length;
+}
+function isInfUpgUnlocked(idx){
+if(idx===12)return countInnerInf()>=8;
+const inner=[6,7,8,11,13,16,17,18];
+if(inner.includes(idx))return countOuterInf()>=16;
+return true;
+}
+function buyInfUpg(idx){
+if(S.infUpg[idx]||!isInfUpgUnlocked(idx))return;
+const c=INF_UPG_DATA[idx].cost;
+if(S.ip>=c){S.ip-=c;S.infUpg[idx]=true;}
+}
+
+function getGenCost(i){return Math.pow(10,i+1)*Math.pow(3+i,S.gens[i].bought);}
+function getGenMult(i){return Math.pow(2,S.gens[i].bought)*getStardustMult();}
+function buyGen(i){
+const mode=BUY_MODES[S.genBuyIdx];
+const limit=mode==="MAX"?100:mode;
+for(let k=0;k<limit;k++){
+const c=getGenCost(i);
+if(S.ip>=c){S.ip-=c;S.gens[i].bought++;S.gens[i].amt++;}else break;
+}
+}
+
+function getStarCost(){return 1e3*Math.pow(2,S.stars);}
+function getStarBaseCost(){return 5e3*Math.pow(3,S.starBaseLv);}
+function getStarExpCost(){return 5e4*Math.pow(5,S.starExpLv);}
+function getStarExp(){return Math.min(0.95,0.45+S.starExpLv*0.03);}
+function getStardustRate(){
+if(S.stars<=0)return 0;
+return S.stars*(1+S.starBaseLv*0.5)*Math.pow(1.5,S.sdUpg[0])*(1+shopBoost("stardust"))*(S.achs.a9?2:1);
+}
+function getStardustMult(){
+if(S.stardust<=0)return 1;
+let raw=1+Math.pow(S.stardust,getStarExp());
+if(raw>1e12)raw=1e12*Math.pow(raw/1e12,0.35);
+return raw;
+}
+function buyStar(){const c=getStarCost();if(S.score>=c){S.score-=c;S.stars++;}}
+function buyStarUpg(t){
+if(t===0){const c=getStarBaseCost();if(S.score>=c){S.score-=c;S.starBaseLv++;}}
+else{const c=getStarExpCost();if(S.score>=c){S.score-=c;S.starExpLv++;}}
+}
+function getSdUpgCost(i){return [10,25,50,100][i]*Math.pow(3.5,S.sdUpg[i]);}
+function buySdUpg(i){const c=getSdUpgCost(i);if(S.stardust>=c){S.stardust-=c;S.sdUpg[i]++;}}
+
+function getTfCap(){return 600*Math.pow(2,S.tfCapLv);}
+function getTfRate(){
+const base=60*(1+shopBoost("tfGain"));
+const bonus=3540*(1-Math.exp(-S.tfGainLv*0.18));
+return Math.min(3600,base+bonus);
+}
+function buyTfUpg(t){
+if(t===0){const c=getTfCap()*0.8;if(S.tf>=c){S.tf-=c;S.tfCapLv++;}}
+else{const c=120*Math.pow(5,S.tfGainLv);if(S.tf>=c){S.tf-=c;S.tfGainLv++;}}
+}
+function setGameSpeed(spd){
+if(spd===4){
+const v=parseInt(prompt("Enter custom speed (4 - 60):",S.customSpeed),10);
+if(v>=4&&v<=60)S.customSpeed=v;
+spd=S.customSpeed;
+}
+S.gameSpeed=spd;
+}
+
+function openModal(id){document.getElementById(id).classList.add("open");}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+function confirmUsername(){
+const val=document.getElementById("user-in").value.trim();
+if(val.length<2||val.length>20)return;
+S.user=val;save();closeModal("modal-user");
+}
+function updateDailyBar(){
+const ready=(Date.now()-S.lastDaily)>=86400000;
+const txt=ready?"Your daily is ready!":"Next daily in "+fmtTime((86400000-(Date.now()-S.lastDaily))/1000);
+const b1=document.getElementById("wb-daily"),b2=document.getElementById("daily-timer");
+if(b1)b1.textContent=txt;if(b2)b2.textContent=txt;
+const btn=document.getElementById("btn-claim-daily");if(btn)btn.disabled=!ready;
+}
+function claimDaily(){
+if((Date.now()-S.lastDaily)<86400000)return;
+const day=S.dailyDay%14;
+const mult=1+Math.min(10,S.dailyStreak)*0.05;
+if(day===6)S.choc=clampCh(S.choc+750*mult);
+else if(day===13)S.choc=clampCh(S.choc+1500*mult);
+else if(day%2===0)S.tf=Math.min(getTfCap(),S.tf+300);
+else S.choc=clampCh(S.choc+250*mult);
+S.dailyDay++;S.dailyStreak++;S.lastDaily=Date.now();
+renderDailyGrid();updateDailyBar();save();
+}
+function redeemCode(){
+const inp=document.getElementById("code-in");
+const code=inp.value.trim().toUpperCase();
+const msg=document.getElementById("code-msg");
+if(S.codes.includes(code)){msg.textContent="Code already redeemed!";return;}
+if(code==="OHMYGODITSANEWGAME"){
+S.choc=clampCh(S.choc+50000);S.codes.push(code);
+msg.textContent="Redeemed +50,000 Chocolate!";inp.value="";save();
+}else msg.textContent="Invalid code.";
+}
+function buyShopItem(id){
+const item=SHOP_ITEMS.find(x=>x.id===id);
+const lv=S.shop[id]||0;if(lv>=item.max)return;
+const cost=item.base+lv*item.step;
+if(S.choc>=cost){S.choc=clampCh(S.choc-cost);S.shop[id]=lv+1;renderShop();save();}
+}
+function buyOrEquipSkin(sk){
+if(sk==="square"&&!S.skins.square){
+if(S.choc>=5000){S.choc=clampCh(S.choc-5000);S.skins.square=true;S.skin="square";}
+}else if(S.skins[sk])S.skin=sk;
+renderShop();save();
+}
+
+const canvas=document.getElementById("cv"),ctx=canvas.getContext("2d");
+let cvSize=300;
+new ResizeObserver(()=>{
+const wrap=document.getElementById("cv-wrap");if(!wrap)return;
+const r=wrap.getBoundingClientRect();
+cvSize=Math.max(140,Math.min(r.width,r.height)-10);
+const dpr=window.devicePixelRatio||1;
+canvas.style.width=cvSize+"px";canvas.style.height=cvSize+"px";
+canvas.width=cvSize*dpr;canvas.height=cvSize*dpr;
+ctx.setTransform(dpr,0,0,dpr,0,0);
+}).observe(document.getElementById("cv-wrap"));
+
+function drawStage(){
+ctx.clearRect(0,0,cvSize,cvSize);
+const cx=cvSize/2,cy=cvSize/2,maxR=cvSize/2-10;
+const step=maxR/10.5,lw=Math.max(5,step*0.72);
+for(let i=9;i>=0;i--){
+const rad=step*(i+1.1),sp=getRingSpeed(i);
+const solid=(S.opts.solid10&&sp>=10)||S.rings[i].prog>=1;
+const pct=S.rings[i].lv<=0?0:(solid?1:S.rings[i].prog);
+ctx.strokeStyle=COLS[i].c;ctx.fillStyle=COLS[i].c;ctx.lineWidth=lw;ctx.lineCap="butt";
+if(S.skin==="square"){
+const s=rad*1.75,h=s/2;
+if(i===0){
+if(pct>0){ctx.globalAlpha=0.25+0.75*pct;ctx.fillRect(cx-h,cy-h,s,s);ctx.globalAlpha=1;}
+}else if(pct>0){
+ctx.beginPath();
+const per=s*4,len=per*pct;
+let rem=len;
+ctx.moveTo(cx,cy-h);
+const segs=[[cx+h,cy-h,h],[cx+h,cy+h,s],[cx-h,cy+h,s],[cx-h,cy-h,s],[cx,cy-h,h]];
+for(const[tx,ty,sl]of segs){
+if(rem<=0)break;
+if(rem>=sl){ctx.lineTo(tx,ty);rem-=sl;}
+else{const t=rem/sl;ctx.lineTo(ctx.currentX||cx,cy-h);break;}
+}
+if(pct>=0.999)ctx.strokeRect(cx-h,cy-h,s,s);
+else{
+ctx.beginPath();
+const a=-Math.PI/2,b=a+Math.PI*2*pct;
+ctx.rect(cx-h,cy-h,s,s);
+ctx.save();ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,maxR*2,a,b);ctx.closePath();ctx.clip();
+ctx.strokeRect(cx-h,cy-h,s,s);ctx.restore();
+}
+}
+}else{
+if(i===0){
+if(pct>0){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,step*0.95,-Math.PI/2,-Math.PI/2+Math.PI*2*pct);ctx.closePath();ctx.fill();}
+}else if(pct>0){
+ctx.beginPath();ctx.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*pct);ctx.stroke();
+}
+}
+}
+}
+
+function buildStaticUI(){
+// Nav rail
+const navIcons=["⊙","∞","❖","ℝ","🤖","⏱","★","📊","⚙","?","💰","ℹ"];
+document.getElementById("nav").innerHTML=navIcons.map((ic,idx)=>`<button class="nav-btn ${idx===0?"active":""}" onclick="switchTab(${idx})">${ic}</button>`).join("");
+// Top formula bar
+document.getElementById("top-bar").innerHTML=COLS.map((c,i)=>`<span id="tb-${i}" style="color:${c.c}">1.00</span>`).join(" × ")+` × <span id="tb-p" style="color:#9ca3af">1.00</span>`;
+// Color buttons
+document.getElementById("col-btns").innerHTML=COLS.map((c,i)=>`
+<button class="c-btn" id="cb-${i}" style="background:${c.c}" onclick="buyRing(${i})" onmouseenter="showTip(event,${i})" onmouseleave="hideTip()">
+<div id="cbl1-${i}">Laps/s: 0.00 [+0.00]</div>
+<div id="cbl2-${i}">${fmt(c.bc)} ⊙</div>
+</button>`).join("");
+// Inf 5x5 grid
+document.getElementById("inf-grid").innerHTML=INF_UPG_DATA.map((u,i)=>`
+<button class="upg-cell" id="iu-${i}" onclick="buyInfUpg(${i})">
+<b>${u.t}</b><span>${u.d}</span><span id="iuc-${i}">${u.cost} IP</span>
+</button>`).join("");
+// Gens
+document.getElementById("gen-lights").innerHTML=COLS.map((c,i)=>`<span class="g-light" id="gl-${i}" style="--gc:${c.c}"></span>`).join("");
+document.getElementById("gen-list").innerHTML=COLS.map((c,i)=>`
+<div class="gen-card" style="background:${c.c}">
+<div><b>#${i+1} ${c.n}</b> <span id="ga-${i}">0 (0)</span><div id="gr-${i}">0/s</div></div>
+<button onclick="buyGen(${i})" id="gb-${i}">Cost: ${fmt(getGenCost(i))} IP</button>
+</div>`).join("");
+// Challenges
+document.getElementById("chal-grid").innerHTML=CHAL_DATA.map((c,i)=>`
+<button class="chal-card" id="cc-${i}" onclick="ui.selChal=${i};renderChals()">
+<b>${c.n}</b><span id="cs-${i}">Incomplete</span>
+</button>`).join("");
+// Sd upgrades
+const sdNames=["Stardust Gain","Infinity Gain","IP Gain","Score Boost"];
+document.getElementById("sd-upgs").innerHTML=sdNames.map((n,i)=>`
+<button class="upg-cell" id="sdu-${i}" onclick="buySdUpg(${i})"><b>${n}</b><span id="sduc-${i}">10 SD</span></button>`).join("");
+// Shop
+renderShop();
+renderDailyGrid();
+renderAuto();
+}
+
+function renderShop(){
+document.getElementById("shop-boost-box").innerHTML=SHOP_ITEMS.map(x=>`<div>${x.n}: <b>+${Math.round(shopBoost(x.id)*100)}%</b></div>`).join("");
+document.getElementById("boost-win-grid").innerHTML=SHOP_ITEMS.map(x=>`<div>${x.n}: <b>+${Math.round(shopBoost(x.id)*100)}%</b></div>`).join("");
+document.getElementById("shop-cards").innerHTML=SHOP_ITEMS.map(x=>{
+const lv=S.shop[x.id]||0,cost=x.base+lv*x.step;
+return `<div class="shop-card"><div><b>${x.n}</b> (${lv}/${x.max})<div>${x.desc}</div></div><button onclick="buyShopItem('${x.id}')" ${lv>=x.max?"disabled":""}>${lv>=x.max?"MAX":fmtInt(cost)+" Choc"}</button></div>`;
+}).join("");
+document.getElementById("skin-cards").innerHTML=`
+<div class="shop-card"><b>Ring (Default)</b><button onclick="buyOrEquipSkin('ring')">${S.skin==="ring"?"Current":"Operate"}</button></div>
+<div class="shop-card"><b>Square</b><button onclick="buyOrEquipSkin('square')">${!S.skins.square?"5,000 Choc":(S.skin==="square"?"Current":"Operate")}</button></div>`;
+}
+function renderDailyGrid(){
+let html="";
+for(let d=0;d<14;d++){
+const done=d<(S.dailyDay%14);
+const rew=d===6?"750 Choc":(d===13?"1,500 Choc":(d%2===0?"5m TF":"250 Choc"));
+html+=`<div class="d-tile ${done?"done":""}"><b>Day ${d+1}</b><span>${rew}</span></div>`;
+}
+document.getElementById("daily-grid").innerHTML=html;
+}
+function renderAuto(){
+const items=[["colors","Auto-Buy Colors",S.infUpg[21]],["asc","Auto-Ascend",S.infUpg[22]],["pres","Auto-Prestige",S.infUpg[23]],["inf","Auto-Infinity",S.brokenInf]];
+document.getElementById("auto-list").innerHTML=items.map(([k,n,unl])=>`
+<div class="auto-row"><span>${n} ${unl?"":"(Locked)"}</span><input type="checkbox" ${S.auto[k]?"checked":""} ${unl?"":"disabled"} onchange="S.auto['${k}']=this.checked"></div>`).join("");
+}
+function renderChals(){
+const c=CHAL_DATA[ui.selChal];
+document.getElementById("chal-det").innerHTML=`<h3>${c.n}</h3><p>${c.d}</p><p>Reward: ${c.r}</p>
+<button onclick="startOrExitChal()">${S.activeChal===ui.selChal?"Exit Challenge":"Start Challenge"}</button>`;
+CHAL_DATA.forEach((_,i)=>{
+const el=document.getElementById("cc-"+i);if(el)el.classList.toggle("done",S.chals[i]);
+const st=document.getElementById("cs-"+i);if(st)st.textContent=S.chals[i]?"Completed":(S.activeChal===i?"ACTIVE":"Incomplete");
+});
+}
+function startOrExitChal(){
+if(S.activeChal===ui.selChal){S.activeChal=-1;resetSpinnyLayer();return;}
+S.activeChal=ui.selChal;S.promos=[0,0,0,0];S.pMult=1;S.pExp=0;resetSpinnyLayer();switchTab(0);
+}
+
+function switchTab(idx){
+ui.tab=idx;
+document.querySelectorAll(".tab-view").forEach((el,i)=>el.classList.toggle("active",i===idx));
+document.querySelectorAll(".nav-btn").forEach((el,i)=>el.classList.toggle("active",i===idx));
+if(idx===5)renderAchs();
+if(idx===6)renderStats();
+}
+function switchSub(grp,sub,el){
+el.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+el.classList.add("active");
+if(grp==="inf"){
+["upgs","gens","chals","stars"].forEach(s=>document.getElementById("inf-"+s).style.display=s===sub?"block":"none");
+if(sub==="chals")renderChals();
+}else if(grp==="shop"){
+document.getElementById("shop-boosts").style.display=sub==="boosts"?"block":"none";
+document.getElementById("shop-skins").style.display=sub==="skins"?"block":"none";
+}else if(grp==="ach"){ui.achSub=sub;renderAchs();}
+else if(grp==="stat"){ui.statSub=sub;renderStats();}
+else if(grp==="opt"){
+["gen","disp","play"].forEach(s=>document.getElementById("opt-"+s).style.display=s===sub?"block":"none");
+}else if(grp==="help"){
+["gen","tf","ach","inf","et","real"].forEach(s=>{const d=document.getElementById("help-"+s);if(d)d.style.display=s===sub?"block":"none";});
+}
+}
+function renderAchs(){
+const list=ACH_LIST.filter(a=>a.cat===ui.achSub&&(!ui.hideDoneAch||!S.achs[a.id]));
+const totalDone=Object.keys(S.achs).length;
+document.getElementById("ach-hdr").textContent=`You have ${totalDone}/${ACH_LIST.length} achievements!`;
+document.getElementById("ach-grid").innerHTML=list.map(a=>{
+const done=!!S.achs[a.id],sec=a.cat==="secrets";
+return `<div class="ach-tile ${done?(sec?"sec-done":"done"):""}"><b>${a.n}</b><div>${sec&&!done?"???":a.d}</div><small>${a.rew}</small></div>`;
+}).join("");
+}
+function renderStats(){
+document.getElementById("stat-cols").innerHTML=`
+<div><div>Playtime: ${fmtTime(S.stats.playtime)}</div><div>Unscaled: ${fmtTime(S.stats.unscaled)}</div><div>Achievements: ${Object.keys(S.achs).length}/${ACH_LIST.length}</div><div>Ascension Power: x${fmt(getAscBase())}</div></div>
+<div><div>Max Score: ${fmt(S.maxScore)} ⊙</div><div>Infinities: ${fmtInt(S.infs)} ∞</div><div>Eternities: ${fmtInt(S.eters)} Σ</div><div>Realities: ${fmtInt(S.reals)} ℝ</div></div>`;
+}
+function showTip(e,i){
+const t=document.getElementById("tip"),r=S.rings[i],cap=(r.asc+1)*10;
+t.style.background=COLS[i].c;t.style.display="block";
+t.innerHTML=`<b>${COLS[i].n} Asc. #${r.asc}</b><hr>Asc. Power: x${fmt(getAscPower(i))} (x${(1+shopBoost("ascPow")).toFixed(2)})<br>Level: ${r.lv}/${cap}<br>Mult Gain: +${fmt(getMultGain(i))}`;
+t.style.left=Math.min(window.innerWidth-210,e.clientX+12)+"px";
+t.style.top=Math.min(window.innerHeight-110,e.clientY+12)+"px";
+}
+function hideTip(){document.getElementById("tip").style.display="none";}
+
+function exportSave(){save();prompt("Copy your save string:",btoa(localStorage.getItem("spinnyIdleSave")||""));}
+function importSave(){const s=prompt("Paste save string:");if(!s)return;try{localStorage.setItem("spinnyIdleSave",atob(s));location.reload();}catch(e){alert("Invalid save.");}}
+function hardReset(){if(confirm("Wipe ALL progress?")){localStorage.removeItem("spinnyIdleSave");location.reload();}}
+
+document.addEventListener("keydown",e=>{
+if(e.target.tagName==="INPUT")return;
+const k=e.key.toLowerCase();
+if(k===S.keys.buyAll)buyAllRings();
+else if(k===S.keys.pres)doPrestige();
+else if(k===S.keys.inf)doInfinity();
+});
+
+let lastT=performance.now();
+function tick(now){
+const rawDt=Math.min(0.25,(now-lastT)/1000);lastT=now;
+if(!ui.paused){
+let mult=1;
+if(S.gameSpeed>1){
+const need=(S.gameSpeed-1)*rawDt;
+if(S.tf>=need){S.tf-=need;mult=S.gameSpeed;}else{S.gameSpeed=1;}
+}
+const dt=rawDt*mult;
+S.stats.unscaled+=rawDt;S.stats.playtime+=dt;
+// Auto
+if(S.auto.colors&&S.infUpg[21])buyAllRings();
+if(S.auto.pres&&S.infUpg[23]&&getPresGain().mult>S.pMult*0.5)doPrestige();
+if(S.auto.inf&&S.brokenInf&&S.score>=1&&getIpGain()>S.ip*0.25)doInfinity();
+// Rings
+let revSum=0;
+for(let i=0;i<10;i++){
+const r=S.rings[i];if(r.lv<=0)continue;
+const sp=getRingSpeed(i);
+r.prog+=sp*dt;
+if(r.prog>=1){
+const laps=Math.floor(r.prog);
+r.prog-=laps;S.stats.laps+=laps;
+r.mult=clampSc(r.mult+getMultGain(i)*laps);
+revSum+=laps;
+}
+}
+if(revSum>0){
+const cap=getScoreCap();
+S.score=Math.min(cap,clampSc(S.score+getRevGain()*revSum));
+if(S.score>S.maxScore)S.maxScore=S.score;
+if(S.score>=1&&!S.brokenInf&&S.activeChal<0)doInfinity();
+}
+// Gens
+if(S.activeChal!==7){
+for(let i=9;i>=1;i--){
+if(S.gens[i].amt>0)S.gens[i-1].amt=clampSc(S.gens[i-1].amt+S.gens[i].amt*getGenMult(i)*dt);
+}
+if(S.gens[0].amt>0)S.gp=clampSc(S.gp+S.gens[0].amt*getGenMult(0)*dt);
+}
+// Stars
+if(S.infUpg[12]&&S.stars>0)S.stardust=clampSc(S.stardust+getStardustRate()*dt);
+// Achievements check
+ACH_LIST.forEach(a=>{if(!S.achs[a.id]&&a.chk(S))S.achs[a.id]=true;});
+}
+drawStage();
+updateHUD();
+requestAnimationFrame(tick);
+}
+
+function updateHUD(){
+document.getElementById("score-txt").textContent=fmt(S.score)+" ⊙";
+document.getElementById("rate-top").innerHTML=`+${fmt(getTopProduct())}<sup>^${getCommonExp().toFixed(2)}</sup>`;
+document.getElementById("rate-rev").textContent=`+${fmt(getRevGain())} / rev`;
+for(let i=0;i<10;i++){
+const el=document.getElementById("tb-"+i);if(el)el.textContent=fmt(S.rings[i].mult);
+const b=document.getElementById("cb-"+i);
+if(b){
+const cnt=getBuyCount(i),c=getRingCost(i);
+b.disabled=S.score<c&&cnt===0;
+document.getElementById("cbl1-"+i).textContent=`Laps/s: ${fmt(getRingSpeed(i))} [+${cnt}]`;
+document.getElementById("cbl2-"+i).textContent=`${fmt(c)} ⊙`;
+}
+}
+document.getElementById("tb-p").textContent=fmt(S.pMult);
+document.getElementById("buy-mode-btn").textContent=BUY_MODES[S.buyIdx];
+// Prestige & Promo
+const pw=document.getElementById("pres-box");
+if(S.score>=1e-80||S.pMult>1||S.pExp>0){
+pw.style.display="block";
+const g=getPresGain();
+document.getElementById("pres-exp").textContent=`P. Exponent: ^${(1+S.pExp).toFixed(2)} -> ^${(1+S.pExp+g.exp).toFixed(2)}`;
+document.getElementById("pres-mult").textContent=`P. Mult: x${fmt(S.pMult)} -> x${fmt(S.pMult+g.mult)}`;
+document.getElementById("pres-btn").disabled=g.mult<=0;
+}else pw.style.display="none";
+const pb=document.getElementById("promo-open-btn");
+if(pb)pb.style.display=(S.score>=1e-50||S.promos.some(p=>p>0))?"block":"none";
+// Reset buttons
+const bInf=document.getElementById("btn-inf"),bEt=document.getElementById("btn-et"),bReal=document.getElementById("btn-real");
+bInf.disabled=S.score<1;bInf.textContent=`Infinite for ${fmtInt(getIpGain())} IP`;
+bEt.disabled=S.score<1e10;bEt.textContent=`Eternate for ${fmtInt(Math.max(1,Math.floor(Math.pow(Math.max(0,Math.log10(S.score))/10,2))))} EP`;
+bReal.disabled=S.score<1e200;bReal.textContent=`Reality for Cookie Lv.${S.reals+1}`;
+// Progress bar
+const pct=Math.min(100,Math.max(0,((Math.log10(S.score)+100)/100)*100));
+document.getElementById("prog-fill").style.width=pct+"%";
+document.getElementById("prog-txt").textContent=`Progress to Infinity: ${pct.toFixed(1)}%`;
+// Mini summary
+document.getElementById("mini-sum").innerHTML=`
+<span style="color:#4ade80">#1 Lv.${S.promos[0]}</span><span style="color:#4ade80">#2 Lv.${S.promos[1]}</span>
+<span style="color:#4ade80">#3 Lv.${S.promos[2]}</span><span style="color:#4ade80">#4 Lv.${S.promos[3]}</span>
+<span style="color:#f472b6">${fmt(S.ip)} IP</span><span>${fmtInt(S.infs)} ∞</span>
+<span style="color:#60a5fa">${fmt(S.ep)} EP</span><span>${fmtInt(S.eters)} Σ</span>
+<span style="color:#fb923c">${fmtInt(S.cp)} CP</span><span style="color:#4ade80">${fmtInt(S.exp)} ExP</span>
+<span style="color:#818cf8">${fmtInt(S.dp)} DP</span><span style="color:#34d399">${fmtInt(S.reals)} ℝ</span>`;
+// Tab specific
+if(ui.tab===1){
+document.getElementById("inf-star-sub").style.display=S.infUpg[12]?"inline-block":"none";
+INF_UPG_DATA.forEach((u,i)=>{
+const el=document.getElementById("iu-"+i);if(!el)return;
+const unl=isInfUpgUnlocked(i);
+el.classList.toggle("owned",S.infUpg[i]);el.classList.toggle("locked",!unl);
+el.disabled=S.infUpg[i]||!unl||S.ip<u.cost;
+});
+document.getElementById("gp-txt").textContent=`You have ${fmt(S.gp)} GP (x${fmt(getGpMult())} Mult)`;
+COLS.forEach((_,i)=>{
+const gl=document.getElementById("gl-"+i);if(gl)gl.classList.toggle("lit",S.gens[i].bought>0);
+const ga=document.getElementById("ga-"+i);if(ga)ga.textContent=`${fmt(S.gens[i].amt)} (${S.gens[i].bought})`;
+const gb=document.getElementById("gb-"+i);if(gb){gb.textContent=`Cost: ${fmt(getGenCost(i))} IP`;gb.disabled=S.ip<getGenCost(i);}
+});
+if(S.infUpg[12]){
+document.getElementById("star-cnt").textContent=`Stars: ${S.stars} ★`;
+document.getElementById("sd-txt").textContent=`Stardust: ${fmt(S.stardust)} (+${fmt(getStardustRate())}/s) → Gens x${fmt(getStardustMult())}`;
+document.getElementById("btn-buy-star").textContent=`Buy Star (${fmt(getStarCost())} ⊙)`;
+document.getElementById("btn-sb").textContent=`Star Base Lv.${S.starBaseLv} (${fmt(getStarBaseCost())} ⊙)`;
+document.getElementById("btn-se").textContent=`Star Exp Lv.${S.starExpLv} (${fmt(getStarExpCost())} ⊙)`;
+for(let k=0;k<4;k++)document.getElementById("sduc-"+k).textContent=`Lv.${S.sdUpg[k]} (${fmt(getSdUpgCost(k))} SD)`;
+}
+}else if(ui.tab===4){
+document.getElementById("tf-stat").textContent=`Time Flux: ${fmtTime(S.tf)} / ${fmtTime(getTfCap())} (${fmtTime(getTfRate())}/hr)`;
+document.getElementById("tf-u1").textContent=`Cap x2 (${fmtTime(getTfCap()*0.8)} TF)`;
+document.getElementById("tf-u2").textContent=`Gain + (${fmtTime(120*Math.pow(5,S.tfGainLv))} TF)`;
+}else if(ui.tab===9){
+document.getElementById("choc-bal").textContent=fmtInt(S.choc)+" Choc";
+}
+}
+
+buildStaticUI();
+load();
+setInterval(save,10000);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
