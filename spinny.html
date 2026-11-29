@@ -196,13 +196,181 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
   to{opacity:0;transform:translateX(30px)}
 }
 
-/* Mobile */
+/* Mobile Layout */
 @media (max-width:780px){
-  .ach-wrap{flex-direction:column;overflow-y:auto}
-  .ach-side{width:100%;border-right:none;border-bottom:1px solid var(--bdr);max-height:210px;padding:10px 12px}
-  .ach-emblem{width:46px;height:46px;font-size:1.4rem;margin:0 auto 4px}
-  .ach-main{overflow:visible;flex:none}
-  #ach-grid{grid-template-columns:1fr;overflow:visible}
+  body{overflow:hidden}
+  #top-formula{
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    white-space:nowrap !important;
+    overflow-x:auto !important;
+    justify-content:flex-start !important;
+    height:auto !important;
+    padding:4px 8px;
+    font-size:.74rem;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  #top-formula::-webkit-scrollbar{display:none}
+
+  /* Mobile Bottom Navigation Bar */
+  #app{
+    display:flex !important;
+    flex-direction:column !important;
+    height:calc(100dvh - 28px) !important;
+    overflow:hidden !important;
+  }
+  #main-view{
+    order:1 !important;
+    flex:1 1 auto !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    overflow-y:auto !important;
+  }
+  #app > div:last-child{
+    order:2 !important;
+    position:static !important;
+    width:100% !important;
+    height:46px !important;
+    min-height:46px !important;
+    flex:0 0 46px !important;
+    display:flex !important;
+    flex-direction:row !important;
+    justify-content:flex-start !important;
+    align-items:center !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    border-left:none !important;
+    border-top:1px solid var(--bdr) !important;
+    padding:4px 6px !important;
+    gap:4px !important;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  #app > div:last-child::-webkit-scrollbar{display:none}
+  .nav-btn{
+    width:36px !important;
+    height:36px !important;
+    flex:0 0 36px !important;
+    font-size:1rem !important;
+  }
+  #btn-dbg{bottom:54px !important;left:8px !important}
+
+  /* Stack Spinny Tab Vertically */
+  #tab-0{
+    flex-direction:column !important;
+    height:auto !important;
+    overflow-y:visible !important;
+    gap:10px;
+    padding:8px !important;
+  }
+  #center-col{
+    order:1;
+    width:100% !important;
+    flex:none !important;
+    min-height:240px;
+  }
+  #score-disp{font-size:1.35rem !important}
+  #cv-wrap{height:185px !important}
+
+  #right-col{
+    order:2;
+    width:100% !important;
+    flex:none !important;
+    display:grid !important;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+  }
+  #right-col .rate-box,
+  #right-col .quick-row,
+  #btn-promote,
+  #prestige-box.hidden ~ #mini-box{grid-column:1 / -1}
+
+  .rate-box{text-align:center !important}
+  .quick-row{display:flex !important;justify-content:center !important;gap:10px !important}
+  .q-btn{flex:1 !important;width:auto !important;max-width:72px;height:36px !important;border-radius:8px !important}
+  #mini-grid{grid-template-columns:repeat(4,1fr) !important;gap:4px 8px}
+
+  #ring-col{
+    order:3;
+    width:100% !important;
+    height:auto !important;
+    margin-right:0 !important;
+    flex:none !important;
+    gap:5px;
+  }
+  .ring-row{height:42px}
+  #ring-col > .ring-row:first-child .r-btn{padding-right:58px}
+  #buy-mode{
+    left:auto !important;
+    right:4px !important;
+    top:4px !important;
+    bottom:4px !important;
+    width:50px !important;
+  }
+
+  /* Mobile Achievements */
+  .ach-banner{padding:8px 10px 8px 42px;font-size:.94rem}
+  .ach-eye{left:8px;padding:3px 7px}
+  .ach-wrap{flex-direction:column !important;overflow-y:auto !important}
+  .ach-side{
+    width:100% !important;
+    max-height:none !important;
+    border-right:none !important;
+    border-bottom:1px solid var(--bdr) !important;
+    padding:10px 12px !important;
+    flex-shrink:0 !important;
+  }
+  .ach-emblem{width:46px !important;height:46px !important;font-size:1.4rem !important;margin:0 auto 4px !important}
+  .ach-main{overflow:visible !important;flex:none !important;width:100% !important}
+  .ach-cat-btn{font-size:.76rem;padding:8px 2px}
+  #ach-grid{grid-template-columns:1fr !important;overflow:visible !important;padding:8px !important}
+  
+  /* Mobile Chocolate Shop */
+  #tab-10 > div:first-child{
+    flex-wrap:wrap !important;
+    gap:6px !important;
+  }
+  #tab-10 > div:first-child h2{
+    font-size:1.05rem !important;
+    white-space:nowrap !important;
+  }
+  #tab-10 > div:first-child button,
+  #tab-10 > div:first-child div{
+    white-space:nowrap !important;
+    font-size:.82rem !important;
+  }
+
+  /* Mobile Infinity Upgrades */
+  #inf-grid{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:6px !important;
+  }
+  .inf-mob-hdr{
+    grid-column:1 / -1;
+    font-size:.82rem;
+    font-weight:900;
+    color:#fdba74;
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:6px;
+    padding:6px 10px;
+    margin-top:4px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    text-align:center;
+  }
+  #inf-grid > .inf-center-card{
+    grid-column:1 / -1 !important;
+  }
+  #inf-grid > button, #inf-grid > div:not(.inf-mob-hdr){
+    min-height:auto !important;
+    padding:8px 8px !important;
+    font-size:.76rem !important;
+    line-height:1.25 !important;
+  }
 }
 
 </style>
@@ -280,7 +448,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
         <div id="inf-hdr-stats" style="font-weight:800;font-size:.85rem;color:#fdba74">0 IP | 0 ∞</div>
       </div>
       <div class="sub-bar">
-        <button class="sub-btn active" onclick="setInfSub(0,this)">Upgrades (5×5)</button>
+        <button class="sub-btn active" onclick="setInfSub(0,this)">Upgrades</button>
         <button class="sub-btn" onclick="setInfSub(1,this)">Generators</button>
         <button class="sub-btn" onclick="setInfSub(2,this)">Challenges</button>
         <button id="sub-stars-btn" class="sub-btn hidden" onclick="setInfSub(3,this)">★ Stars</button>
@@ -791,8 +959,44 @@ function defState(){
     playTime:0,realTime:0,debug:false
   };
 }
+function layoutInfGrid(){
+  const g=document.getElementById("inf-grid");
+  if(!g||!g.children.length)return;
+  if(!g.dataset.tagged){
+    Array.from(g.children).forEach((el,i)=>{el.dataset.idx=String(i);});
+    g.dataset.tagged="1";
+  }
+  const isMob=window.innerWidth<=780;
+  if(g.dataset.mob===String(isMob))return;
+  g.dataset.mob=String(isMob);
+  g.querySelectorAll(".inf-mob-hdr").forEach(h=>h.remove());
+  const cards=Array.from(g.children).sort((a,b)=>Number(a.dataset.idx)-Number(b.dataset.idx));
+  if(!isMob){
+    cards.forEach(c=>{c.classList.remove("inf-center-card");g.appendChild(c);});
+    return;
+  }
+  const outer=Array.of(0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24);
+  const inner=Array.of(6,7,8,11,13,16,17,18);
+  const center=Array.of(12);
+  const addSec=(title,idxs,isCenter=false)=>{
+    const h=document.createElement("div");
+    h.className="inf-mob-hdr";
+    h.textContent=title;
+    g.appendChild(h);
+    idxs.forEach(i=>{
+      const card=cards.at(i);
+      if(card){
+        card.classList.toggle("inf-center-card",isCenter);
+        g.appendChild(card);
+      }
+    });
+  };
+  addSec("Outer Ring (16)",outer);
+  addSec("Inner Ring (8)",inner);
+  addSec("Center (1)",center,true);
+}
+window.addEventListener("resize",layoutInfGrid);
 let S=defState(),curTab=0,curInfSub=0,curAutoSub=0,curAchSub=0,hovRing=-1;
-
 function isTabUnlocked(t){
   if(t===1)return S.infs>0||S.ip>0||S.maxScore>=1;
   if(t===2)return S.etrs>0||S.ep>0||S.maxScore>=1e10;
@@ -986,6 +1190,14 @@ function buyInfUpg(id){
   S.ip=Math.max(0,S.ip-u.cost);
   S.infUpgs.push(id);
   playSfx("upg");
+}
+function canBuyInfUpg(id){
+  const u=INF_UPGS[id];
+  if(!u)return false;
+  if(!u.req)return true;
+  if(typeof u.req==="function")return u.req(S);
+  if(Array.isArray(u.req))return u.req.every(r=>S.infUpgs.includes(r));
+  return S.infUpgs.includes(u.req);
 }
 function genCost(i){return clamp(Math.pow(10,i*1.5)*Math.pow(2.5,S.gens[i].bought));}
 function buyGen(i,manual=true){
@@ -1608,6 +1820,7 @@ function loadGame(){
   document.getElementById("wb-daily").textContent=rem<=0?"Your daily is ready!":`Next daily in ${fmtTime(rem/1000)}`;
   openModal("m-wb");
 }
+window.addEventListener("resize", layoutInfGrid);
 buildStatic();loadGame();requestAnimationFrame(loop);
 </script>
 <div id="m-dlg" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:999;padding:16px">
