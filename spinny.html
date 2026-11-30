@@ -1281,7 +1281,7 @@ function ascendAll(manual=true){
 }
 function prestigeGain(){
   if(S.score<1e-90)return{exp:S.pExp,mult:S.pMult,can:false};
-  const x=Math.max(0,Math.log10(S.score)+80);
+  const x=Math.max(0,Math.log10(S.score)+90);
   const newExp=+(1+Math.pow(x,0.55)*0.04).toFixed(2);
   const newMult=clamp(Math.pow(Math.pow(1.35,x),achPerk().pPow));
   const exp=Math.max(S.pExp,newExp);
