@@ -479,13 +479,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
   <div id="main-view">
     <!-- TAB 0: SPINNY -->
     <div id="tab-0" class="tab-pane active">
-      <div style="display:flex;flex-direction:column;gap:6px;min-height:0">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <button class="act-btn" style="background:#16a34a;color:#fff;padding:7px;font-weight:800" onpointerdown="buyAllRings()" onclick="buyAllRings()">Buy All</button>
-          <button class="act-btn" style="background:#2563eb;color:#fff;padding:7px;font-weight:800" onpointerdown="ascendAllRings()" onclick="ascendAllRings()">Ascend All</button>
-        </div>
-        <div id="ring-col" style="flex:1;min-height:0;overflow-y:auto"></div>
-      </div>
+      <div id="ring-col"></div>
       <div id="center-col">
         <div id="score-disp">1.00e-100 ⊙</div>
         <div id="cv-wrap"><canvas id="cv"></canvas></div>
@@ -1274,23 +1268,6 @@ function ascendRing(i,manual=true){
   if(r.lv<cap)return;
   r.lv=1;r.asc++;r.prog=0;
   if(manual)playSfx("asc");
-}
-function buyAllRings(){
-  let bought=true;
-  while(bought){
-    bought=false;
-    for(let i=9;i>=0;i--){
-      if(ringCost(i)<=S.score&&S.rings.at(i).lv<ringCap(i)){
-        buyRing(i,false);
-        bought=true;
-      }
-    }
-  }
-}
-function ascendAllRings(){
-  for(let i=0;i<10;i++){
-    if(S.rings.at(i).lv>=ringCap(i))ascendRing(i,false);
-  }
 }
 function ascendAll(manual=true){
   let did=false;
