@@ -401,7 +401,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
   .ach-cat-btn{font-size:.76rem;padding:8px 2px}
   #ach-grid{grid-template-columns:1fr !important;overflow:visible !important;padding:8px !important}
   
-  /* Mobile Chocolate Shop */
+  /* Mobile Tokens Shop */
   #tab-10 > div:first-child{
     flex-wrap:wrap !important;
     gap:6px !important;
@@ -460,7 +460,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
       <button class="act-btn" style="background:#2563eb" onclick="S.score=clamp(S.score===0?1e-50:S.score*1e10)">Score ×1e10</button>
       <button class="act-btn" style="background:#7c3aed" onclick="S.ip=clamp(S.ip+1e6);S.infs=Math.max(1,S.infs)">+1.00e6 IP</button>
       <button class="act-btn" style="background:#0891b2" onclick="S.ep=clamp(S.ep+1e4);S.etrs=Math.max(1,S.etrs)">+10,000 EP</button>
-      <button class="act-btn" style="background:#eab308;color:#000" onclick="S.choc=MAX_CHOC">+Max Chocolate ♦</button>
+      <button class="act-btn" style="background:#eab308;color:#000" onclick="S.choc=MAX_CHOC">+Max Tokens ♦</button>
       <button class="act-btn" style="background:#16a34a" onclick="S.tf=S.tfCap">Fill Time Flux</button>
       <button class="act-btn" style="background:#db2777" onclick="S.realTime=(S.realTime||0)+300">+5:00 Real Time</button>
       <button class="act-btn" style="background:#ea580c" onclick="for(let i=0;i<10;i++)S.rings[i].lv=ringCap(i)">Cap All Rings</button>
@@ -705,8 +705,11 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
     <div id="tab-10" class="tab-pane">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <button class="act-btn" style="background:#eab308;color:#000;padding:5px 10px" onclick="openModal('m-code')">Add Code</button>
-        <h2 style="color:#fbbf24">Chocolate Shop</h2>
-        <div id="choc-disp" style="font-weight:900;color:#fde047">0 ◈</div>
+        <h2 style="color:#fbbf24">Tokens Shop</h2>
+        <div style="display:flex;align-items:center;gap:12px;font-weight:900">
+          <span id="shop-stoks" style="color:#e879f9">0 ❖</span>
+          <span id="choc-disp" style="color:#fbbf24">0 ◈</span>
+        </div>
       </div>
       <div class="sub-bar">
         <button class="sub-btn active" onclick="setShopSub(0,this)">Boosts</button>
@@ -902,7 +905,7 @@ const ACHS=[
   {cat:0,ico:"◎",tag:"Lv500",n:"Spinny Legend",desc:"Reach Level 500 on Red",rew:"+1,000 ♦",perk:"x1.50 to all Mult gains",c:s=>s.rings[0].lv>=500,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1000);}},
   {cat:0,ico:"◎",tag:"Lv1K",n:"4 digits is INSANE!",desc:"Reach Level 1,000 on Red",rew:"+1,500 ♦",perk:"x1.75 to all Mult gains",c:s=>s.rings[0].lv>=1000,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
   {cat:0,ico:"■",tag:"White10",n:"Blinding Light",desc:"Reach Level 10 on the White ring",rew:"+1,200 ♦",perk:"x1.20 Loop Speed",c:s=>s.rings[9]?.lv>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
-  {cat:1,ico:"∞",tag:"I1",n:"To Infinity!",desc:"Go Infinite for the first time",rew:"+300 ♦",perk:"x1.5 IP gain",c:s=>s.infs>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
+  {cat:1,ico:"∞",tag:"I1",n:"To Infinity!",desc:"Go Infinite for the first time",rew:"+300 ◈ & +1 S-Token",perk:"x1.5 IP gain",c:s=>s.infs>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);s.sTokens=(s.sTokens||0)+1;}},
   {cat:1,ico:"⚙︎",tag:"G1",n:"Automated Power",desc:"Buy your first Generator",rew:"+250 ♦",perk:"x1.25 Generator gain",c:s=>s.gens.some(g=>g.bought>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);}},
   {cat:1,ico:"⚔︎",tag:"IC1",n:"Challenger",desc:"Complete your first Infinity Challenge",rew:"+30:00 TF",perk:"x1.5 IP gain",c:s=>s.chals.length>=1,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+1800);}},
   {cat:1,ico:"✦",tag:"Break",n:"Limit Breaker",desc:"Complete all 9 ICs & Break Infinity",rew:"+500 ♦",perk:"x2 IP gain",c:s=>s.breakInf,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
@@ -918,7 +921,7 @@ const ACHS=[
   {cat:1,ico:"✦",tag:"1e6SD",n:"Stardust Cloud",desc:"Accumulate 1.00e6 Stardust",rew:"+650 ♦",perk:"x2 Stardust gain",c:s=>s.sd>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+650);}},
   {cat:1,ico:"⊙",tag:"1e10",n:"Beyond The Limit",desc:"Reach 1.00e10 Score",rew:"+800 ♦",perk:"x2 IP gain",c:s=>s.maxScore>=1e10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+800);}},
   //...Array.from({length:35},(_,k)=>({cat:1,ico:"⚿",tag:"WIP",n:`Infinity Milestone #${k+16}`,desc:"Placeholder - Unlocks in a future Infinity update.",rew:"+500 ♦",perk:"No effect yet",c:()=>false})),
-  {cat:2,ico:"Σ",tag:"E1",n:"Time is relative.",desc:"Eternate for the first time",rew:"+750 ♦",perk:"x1.5 EP gain",c:s=>s.etrs>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+750);}},
+  {cat:2,ico:"Σ",tag:"E1",n:"Time is relative.",desc:"Eternate for the first time",rew:"+750 ◈ & +1 S-Token",perk:"x1.5 EP gain",c:s=>s.etrs>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+750);s.sTokens=(s.sTokens||0)+1;}},
   {cat:2,ico:"^.^",tag:"Cats",n:"Who's this little guy?",desc:"Reach 100 EP",rew:"+500 ♦",perk:"x1.25 Cat Power",c:s=>s.ep>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
   {cat:2,ico:"⚗︎",tag:"Lab",n:"I told you already, time is relative.",desc:"Reach 1.00e100 Score",rew:"+1:00:00 TF",perk:"x1.25 Experiment speed",c:s=>s.maxScore>=1e100,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+3600);}},
   {cat:2,ico:"Σ",tag:"E5",n:"Finally, a finished automator!",desc:"Reach 5 Eternities",rew:"+800 ♦",perk:"x1.5 EP gain",c:s=>s.etrs>=5,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+800);}},
@@ -929,7 +932,7 @@ const ACHS=[
   {cat:2,ico:"⚗︎",tag:"ExP1",n:"Mad Scientist",desc:"Gain your first Experiment Point",rew:"+900 ♦",perk:"x1.5 Experiment speed",c:s=>s.exp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
   {cat:2,ico:"⏳",tag:"DP1",n:"Time Dilation",desc:"Gain your first Dilation Point",rew:"+1,200 ♦",perk:"x1.5 DP gain",c:s=>s.dp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
   //...Array.from({length:65},(_,k)=>({cat:2,ico:"⚿",tag:"WIP",n:`Eternity Milestone #${k+11}`,desc:"Placeholder - Unlocks in a future Eternity update.",rew:"+1,000 ♦",perk:"No effect yet",c:()=>false})),
-  {cat:3,ico:"ℝ",tag:"R1",n:"Snap Back To Reality",desc:"Trigger your first Reality",rew:"+1,500 ♦",perk:"x1.25 Cookie Level",c:s=>s.reas>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
+  {cat:3,ico:"ℝ",tag:"R1",n:"Snap Back To Reality",desc:"Trigger your first Reality",rew:"+1,500 ◈ & +1 S-Token",perk:"x1.25 Cookie Level",c:s=>s.reas>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);s.sTokens=(s.sTokens||0)+1;}},
   {cat:3,ico:"◈",tag:"TI",n:"It's over... or is it?",desc:"Reach 1.79e308 Score",rew:"+25,000 ♦",perk:"x2 Reality gain",c:s=>s.maxScore>=1.79e308,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+25000);}},
   {cat:3,ico:"ℝ",tag:"R5",n:"Yo, chill.",desc:"Trigger 5 Realities",rew:"+2,500 ♦",perk:"x1.5 Reality gain",c:s=>s.reas>=5,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+2500);}},
   {cat:3,ico:"ℝ",tag:"R25",n:"Not Real",desc:"Trigger 25 Realities",rew:"+5,000 ♦",perk:"x2 Reality gain",c:s=>s.reas>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+5000);}},
@@ -1011,7 +1014,7 @@ function renderAchs(){
   const resEl=document.getElementById("ach-res-summary");
   if(resEl){
     let html="";
-    if(totChoc>0)html+=`<div style="color:#fbbf24">Chocolate collected: <span style="color:#fde047">${gotChoc.toLocaleString()} / ${totChoc.toLocaleString()} ♦</span></div>`;
+    if(totChoc>0)html+=`<div style="color:#fbbf24">Tokens collected: <span style="color:#fde047">${gotChoc.toLocaleString()} / ${totChoc.toLocaleString()} ♦</span></div>`;
     if(totTf>0)html+=`<div style="color:#38bdf8">TF collected: <span style="color:#7dd3fc">${fmtTime(gotTf)} / ${fmtTime(totTf)}</span></div>`;
     resEl.innerHTML=html;
   }
@@ -1098,7 +1101,7 @@ function defState(){
     ep:0,etrs:0,breakEtr:false,reas:0,breakRea:false,cookies:0,
     auto:{rings:false,asc:false,pres:false,inf:false,gens:false},
     tf:0,tfCap:600,tfGainLv:0,spd:1,custSpd:4,
-    choc:0,shop:{},skin:"ring",skins:["ring"],codes:[],
+    choc:0,sTokens:0,sTokMigrated:true,shop:{},skin:"ring",skins:["ring"],codes:[],
     dailyDay:0,lastDaily:0,achs:[],not:"sci",solid10:true,showMini:true,
     playTime:0,realTime:0,debug:false
   };
@@ -1426,23 +1429,69 @@ function buyShop(id){
   playSfx("shop");
 }
 function buySkin(id,cost){
-  if(S.skins.includes(id)){S.skin=id;return;}
-  if(S.choc>=cost){S.choc-=cost;S.skins.push(id);S.skin=id;}
+  if(id==="ring"||S.skins.includes(id)){S.skin=id;return;}
+  if((S.sTokens||0)>=cost){S.sTokens-=cost;S.skins.push(id);S.skin=id;}
 }
 function redeemCode(){
   const code=document.getElementById("inp-code").value.trim().toUpperCase(),msg=document.getElementById("code-msg");
   if(S.codes.includes(code)){msg.textContent="Already redeemed!";msg.style.color="#f87171";return;}
-  if(code==="OHMYGODITSANEWGAME"){S.codes.push(code);S.choc=Math.min(MAX_CHOC,S.choc+50000);msg.textContent="+50,000 Chocolate! ◈";msg.style.color="#4ade80";}
-  else{msg.textContent="Invalid code.";msg.style.color="#f87171";}
+
+  const PROMOS={
+    OHMYGODITSANEWGAME:{
+      req:()=>true,
+      hint:"",
+      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+10000);S.sTokens=(S.sTokens||0)+2;},
+      ok:"+10,000 Tokens ◈ & +2 S-Tokens! ❖"
+    },
+    TOINFINITY:{
+      req:()=>S.infs>=1,
+      hint:"Requires at least 1 Infinity (∞)!",
+      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+2500);S.tf=Math.min(S.tfCap,S.tf+1800);},
+      ok:"+2,500 Tokens ◈ & +30:00 TF!"
+    },
+    LIMITBREAKER:{
+      req:()=>!!S.breakInf,
+      hint:"Requires Broken Infinity!",
+      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+5000);S.sTokens=(S.sTokens||0)+1;},
+      ok:"+5,000 Tokens ◈ & +1 S-Token! ❖"
+    },
+    ETERNAL:{
+      req:()=>S.etrs>=1,
+      hint:"Requires at least 1 Eternity (Σ)!",
+      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+10000);S.tf=Math.min(S.tfCap,S.tf+3600);},
+      ok:"+10,000 Tokens ◈ & +1:00:00 TF!"
+    },
+    BACKTOREALITY:{
+      req:()=>S.reas>=1,
+      hint:"Requires at least 1 Reality (ℝ)!",
+      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+25000);S.sTokens=(S.sTokens||0)+2;},
+      ok:"+25,000 Tokens ◈ & +2 S-Tokens! ❖"
+    }
+  };
+
+  const p=PROMOS[code];
+  if(!p){msg.textContent="Invalid code.";msg.style.color="#f87171";return;}
+  if(!p.req()){msg.textContent=p.hint;msg.style.color="#fbbf24";return;}
+
+  S.codes.push(code);
+  p.run();
+  msg.textContent=p.ok;
+  msg.style.color="#4ade80";
+  if(typeof saveGame==="function")saveGame();
 }
 function claimDaily(){
   const now=Date.now();
   if(now-(S.lastDaily||0)<86400000)return;
   S.lastDaily=now;
   S.dailyDay=(S.dailyDay||0)+1;
-  const chocRew=Math.min(MAX_CHOC,500*S.dailyDay);
-  S.choc=Math.min(MAX_CHOC,(S.choc||0)+chocRew);
-  S.tf=Math.min(S.tfCap,(S.tf||0)+1800);
+  const cycleDay=((S.dailyDay-1)%14)+1;
+  if(cycleDay%2)S.tf=Math.min(S.tfCap,(S.tf||0)+300);
+  else S.choc=Math.min(MAX_CHOC,(S.choc||0)+250);
+  const dg=document.getElementById("daily-grid");
+  if(dg){
+    dg.innerHTML="";
+    for(let d=1;d<=14;d++)dg.innerHTML+=`<div style="padding:6px;border-radius:6px;text-align:center;font-size:.7rem;background:${S.dailyDay>=d?"#14532d":"#1e293b"}">D${d}<br>${d%2?"5m TF":"250◈"}</div>`;
+  }
   if(typeof playSfx==="function")playSfx("ach");
   if(typeof saveGame==="function")saveGame();
   if(typeof renderRest==="function")renderRest();
@@ -2032,26 +2081,28 @@ function renderRest(){
   document.getElementById("stat-grid").innerHTML=`
     <div class="box"><b>Global Stats</b><div>Playtime: ${fmtTime(S.playTime)}</div><div>Real Time: ${fmtTime(S.realTime)}</div><div>Prestiges: ${S.prestiges}</div></div>
     <div class="box"><b>Records</b><div>Max Score: ${fmt(S.maxScore)} ⊙</div><div>Infinities: ${fmt(S.infs)} ∞</div><div>Eternities: ${fmt(S.etrs)} Σ</div><div>Realities: ${S.reas} ℝ</div></div>`;
-
   document.getElementById("choc-disp").textContent=`${S.choc.toLocaleString()} ◈`;
+  const stEl=document.getElementById("shop-stoks");
+  if(stEl)stEl.textContent=`${(S.sTokens||0).toLocaleString()} ❖`;
   setHtml(document.getElementById("shop-boosts"),SHOP_DEFS.map(d=>{
     const lv=S.shop[d.id]||0,c=Math.floor(d.base*Math.pow(d.mult,lv)),pct=Math.round((sb(d.id)-1)*100);
     return`<div class="box"><b>${d.n} [${lv}/${d.max}]</b><div style="font-size:.76rem">Bonus: <span class="${lv>0?"grad-boost":""}">+${pct}%</span></div><button class="act-btn" style="background:#eab308;color:#000" ${lv>=d.max||S.choc<c?"disabled":""} onclick="buyShop('${d.id}')">${lv>=d.max?"MAXED":c.toLocaleString()+" ◈"}</button></div>`;
   }).join(""));
   const skinBtn=(id,cost)=>{
     const own=id==="ring"||S.skins.includes(id),cur=S.skin===id;
-    const bg=cur?"#16a34a":(own?"#2563eb":"#eab308"),col=own?"#fff":"#000";
-    const lbl=cur?"Current":(own?"Operate":`${cost.toLocaleString()} ◈`);
+    const can=(S.sTokens||0)>=cost;
+    const bg=cur?"#16a34a":(own?"#2563eb":(can?"#c084fc":"#334155")),col=(own||!can)?"#fff":"#090d16";
+    const lbl=cur?"Current":(own?"Operate":`${cost} S-Token${cost>1?"s":""} ❖`);
     return`<button class="act-btn" style="background:${bg};color:${col}" onclick="buySkin('${id}',${cost})">${lbl}</button>`;
   };
   setHtml(document.getElementById("shop-sub-1"),`
     <div class="box"><b>Ring</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">The classic shape.</p>${skinBtn("ring",0)}</div>
-    <div class="box"><b>Square</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">All right angles.</p>${skinBtn("square",5000)}</div>
-    <div class="box"><b>Hexagon</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">The bestagons.</p>${skinBtn("hex",5000)}</div>
-    <div class="box"><b>Diamond</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Expensive and worth it.</p>${skinBtn("diamond",5000)}</div>
-    <div class="box"><b>Star</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Five directions, huh?</p>${skinBtn("star",5000)}</div>
-    <div class="box"><b>Neon</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">It's so bright!</p>${skinBtn("neon",5000)}</div>
-    <div class="box"><b>Cookie</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Who's this little guy?</p>${skinBtn("cookie",25000)}</div>`);
+    <div class="box"><b>Square</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">All right angles.</p>${skinBtn("square",1)}</div>
+    <div class="box"><b>Hexagon</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">The bestagons.</p>${skinBtn("hex",1)}</div>
+    <div class="box"><b>Diamond</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Expensive and worth it.</p>${skinBtn("diamond",1)}</div>
+    <div class="box"><b>Star</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Five directions, huh?</p>${skinBtn("star",1)}</div>
+    <div class="box"><b>Neon</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">It's so bright!</p>${skinBtn("neon",1)}</div>
+    <div class="box"><b>Cookie</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Who's this little guy?</p>${skinBtn("cookie",3)}</div>`);
   if(!document.getElementById("m-daily").classList.contains("hidden")){
     const rem=86400000-(Date.now()-S.lastDaily);
     document.getElementById("daily-stat").textContent=`Streak: ${S.dailyDay}d`+(rem>0?` (Next in ${fmtTime(rem/1000)})`:"");
@@ -2381,6 +2432,13 @@ function playSfx(type){
 function loadGame(){
   const raw=localStorage.getItem("spinny_save");if(!raw){openModal("m-user");return;}
   try{Object.assign(S,JSON.parse(raw));}catch(e){}
+  S.sTokens=S.sTokens||0;
+  if(!S.sTokMigrated){
+    S.sTokMigrated=true;
+    if(S.infs>=1)S.sTokens++;
+    if(S.etrs>=1)S.sTokens++;
+    if(S.reas>=1)S.sTokens++;
+  }
   if(!S.user){openModal("m-user");return;}
   const offSec=Math.max(0,(Date.now()-S.lastSave)/1000),gained=Math.min(S.tfCap-S.tf,(offSec/3600)*tfGainRate());
   S.tf+=Math.max(0,gained);
