@@ -100,6 +100,80 @@ body{background:var(--bg);color:#f1f5f9;height:100dvh;display:flex;flex-directio
 #btn-star-base:disabled,#btn-star-exp:disabled{filter:brightness(.45) saturate(.6)}
 #sd-upg-grid .act-btn{background:linear-gradient(135deg,#fd4747,#f50b0b) !important;color:#090d16 !important;font-weight:900}
 #sd-upg-grid .act-btn:disabled{filter:brightness(.42) saturate(.6)}
+#inf-grid button *, #gen-list button *, #sd-upg-grid button *, .chal-grid button * {
+  pointer-events: none;
+}
+#gen-list *, #inf-grid button *, #sd-upg-grid button *, .chal-grid button * {
+  pointer-events: none;
+}
+#gen-list button {
+  pointer-events: auto;
+}
+.chal-grid * {
+  pointer-events: none;
+}
+.chal-grid > div, .chal-grid > button, .chal-grid button {
+  pointer-events: auto;
+}
+
+/* Automation Cards */
+.auto-grid-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  width:100%;
+  align-items:start;
+}
+.auto-body{
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.auto-card{background:#0f172a;border:1px solid var(--bdr);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.auto-hdr{display:flex;align-items:center;justify-content:space-between;background:#1e293b;padding:8px 10px;border-bottom:1px solid var(--bdr);font-weight:900;font-size:.88rem;color:#f8fafc}
+.auto-hdr-l{display:flex;align-items:center;gap:7px}
+.auto-all-btn{padding:4px 10px;border:none;border-radius:5px;font-weight:900;font-size:.74rem;cursor:pointer;background:#ef4444;color:#fff}
+.auto-all-btn.on{background:#22c55e;color:#052e16}
+.auto-chk-btn{width:26px;height:26px;border-radius:5px;border:1px solid #334155;background:#1e293b;color:#64748b;font-weight:900;cursor:pointer;display:grid;place-items:center}
+.auto-chk-btn.on{background:#22c55e;color:#052e16;border-color:#4ade80}
+.col-strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;text-align:center}
+.col-lbl{font-size:.66rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.col-pct-btn{height:34px;border-radius:5px;border:1px solid rgba(0,0,0,.35);font-weight:900;font-size:.7rem;cursor:pointer;color:#052e16;transition:background .15s}
+.col-asc-btn{height:34px;border-radius:5px;border:1px solid #334155;background:#1e293b;color:transparent;font-weight:900;font-size:.95rem;cursor:pointer;display:grid;place-items:center}
+.col-asc-btn.on{color:#052e16;border-color:rgba(255,255,255,.4)}
+.auto-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:700;color:#e2e8f0}
+.auto-inp{width:120px;background:#f8fafc;color:#0f172a;border:1px solid #94a3b8;border-radius:4px;padding:4px 6px;font-weight:800;font-size:.8rem;text-align:right}
+.prom-rule{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#14532d;border:1px solid #22c55e;border-radius:6px;padding:5px 8px;font-size:.76rem;font-weight:800;color:#f0fdf4}
+.prom-del{background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-weight:800;font-size:.72rem;cursor:pointer}
+@media (max-width:780px){
+  .auto-grid-2{grid-template-columns:1fr}
+  .col-strip{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+}
+.auto-card.prom{
+  background:linear-gradient(180deg,#064e3b 0%,#052e16 100%);
+  border-color:#16a34a;
+}
+.auto-card.prom .auto-hdr{
+  background:#065f46;
+  border-bottom-color:#16a34a;
+}
+.auto-card.inf{
+  background:linear-gradient(180deg,#3b0764 0%,#1e0536 100%);
+  border-color:#a855f7;
+}
+.auto-card.inf .auto-hdr{
+  background:linear-gradient(90deg,#6b21a8 0%,#7e22ce 100%);
+  border-bottom-color:#a855f7;
+}
+.auto-card.inf .auto-chk-btn{
+  background:#2e1065;
+  border-color:#a855f7;
+}
+.auto-card.inf .auto-chk-btn.on{
+  background:#22c55e;
+  border-color:#4ade80;
+}
 
 /* Modals & Tooltip */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:1000;padding:14px}
@@ -278,8 +352,8 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
     order:2;
     width:100% !important;
     flex:none !important;
-    display:grid !important;
-    grid-template-columns:1fr 1fr;
+    display:flex !important;
+    flex-direction:column !important;
     gap:6px;
   }
   #right-col .rate-box,
@@ -587,13 +661,13 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
           <label style="font-size:.8rem"><input id="opt-solid" type="checkbox" checked onchange="S.solid10=this.checked"> Solid Rings at 10+ Loops/s</label>
         </div>
         <div class="box"><div class="box-title"><span>Save &amp; Hotkeys</span></div>
-          <div style="font-size:.75rem;color:#94a3b8">Hotkeys: [B] Buy Max | [P] Prestige | [I] Infinity | [E] Eternity | [R] Reality</div>
+          <div style="font-size:.75rem;color:#94a3b8">Hotkeys: [B] Buy Max | [A] Ascend All | [P] Prestige | [I] Infinity | [E] Eternity | [R] Reality</div>
           <button class="act-btn" style="background:#2563eb" onclick="exportSave()">Export Save</button>
           <button class="act-btn" style="background:#0d9488" onclick="importSave()">Import Save</button>
           <button class="act-btn" style="background:#dc2626" onclick="hardReset()">Clear Save</button>
         </div>
         <div class="box">
-          <h3>Audio &amp; Sound Effects</h3>
+          <div class="box-title"><span>Audio &amp; Sound Effects</span></div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.85rem;color:#cbd5e1">
             <span style="width:46px">Music:</span>
             <button id="btn-bgm" class="act-btn" style="width:74px;padding:5px 8px;background:#2563eb" onclick="toggleBgm()">OFF</button>
@@ -754,7 +828,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
 <script>
 const gradTag=(id)=>(S.shop[id]||0)>0?` <span class="grad-boost">(x${sb(id).toFixed(2)})</span>`:"";
 const MAX_NUM=1.79e308,MAX_CHOC=2147483647,START_SC=1e-100;
-const clamp=(n,m=MAX_NUM)=>!Number.isFinite(n)?m:Math.min(m,Math.max(0,n));
+const clamp=(n,m=MAX_NUM)=>Number.isNaN(n)?0:(!Number.isFinite(n)?(n>0?m:0):Math.min(m,Math.max(0,n)));
 const COLS=[
   {n:"Red",c:"#ef4444",bc:1e-100,cs:1.35,bs:0.35,bm:1e-100},
   {n:"Orange",c:"#f97316",bc:1e-95,cs:1.42,bs:0.28,bm:1},
@@ -790,10 +864,10 @@ const INF_UPGS=(()=>{
     return{id:i,ring,cost,n:ring===2?"A Star In The Sky":names[i%3],desc:ring===2?"Unlocks Stars & Stardust":types[i%3]};
   });
 })();
-const CHALS=Array.from({length:9},(_,i)=>({id:i,n:`Challenge #${i+1}`,desc:[
+const CHALS=Array.from({length:9},(_,i)=>({id:i,n:`Challenge #${i+1}`,desc:Array.of(
   "Ring speeds divided by 4","Ascensions give half power","Prestige Mult disabled","Promotions disabled",
-  "Only first 5 rings active","Common Exponent -0.25","Ring costs scale 1.5x faster","Generators disabled","All penalties combined (lighter)"
-][i]}));
+  "Only first 5 rings active","Common Exponent -0.25","Ring costs scale 1.5x faster","Generators disabled","Rings cannot Ascend and are capped at Level 1"
+).at(i)}));
 let achCat=0,hideDoneAchs=false;
 const ACH_CATS=[
   {n:"Spinny",sym:"⊙",bg:"linear-gradient(180deg,#065f46 0%,#090d16 140px)"},
@@ -807,32 +881,66 @@ const ACHS=[
   {cat:0,ico:"▲",tag:"A1",n:"First Ascension",desc:"Ascend any ring once",rew:"+200 ♦",perk:"x1.05 Loop Speed",c:s=>s.rings.some(r=>r.asc>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
   {cat:0,ico:"RGB",tag:"Blue",n:"RGB Spectrum",desc:"Buy the Blue ring",rew:"+200 ♦",perk:"x1.15 first 3 Colors' Mult",c:s=>s.rings[4]?.lv>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
   {cat:0,ico:"↗",tag:"Pres.",n:"Let's Prestige",desc:"Prestige for the first time",rew:"+15:00 TF",perk:"P. Mult gain ^1.01",c:s=>s.prestiges>=1,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+900);}},
-  {cat:0,ico:"✖",tag:"1,000",n:"More Than 1K",desc:"Make a Ring Mult exceed 1,000",rew:"+200 ♦",perk:"x1.10 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1000),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
-  {cat:0,ico:"▲▲",tag:"A2",n:"Second Ascension",desc:"Reach Ascension 2 on any ring",rew:"+15:00 TF",perk:"x1.05 Loop Speed",c:s=>s.rings.some(r=>r.asc>=2),fn:s=>{s.tf=Math.min(s.tfCap,s.tf+900);}},
-  {cat:0,ico:"⚡︎",tag:"x2",n:"Double Prestige",desc:"Prestige twice",rew:"+250 ♦ & +30:00 TF",perk:"x1.10 to all Mult gains",c:s=>s.prestiges>=2,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);s.tf=Math.min(s.tfCap,s.tf+1800);}},
-  {cat:0,ico:"★",tag:"Prom.",n:"Time for Promotions",desc:"Buy your first Promotion",rew:"+250 ♦",perk:"Promotions are 5% stronger",c:s=>s.proms.some(p=>p>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);}},
-  {cat:0,ico:"■",tag:"White",n:"Full Spectrum",desc:"Buy the White ring",rew:"+300 ♦",perk:"x1.20 to all Mult gains",c:s=>s.rings[9]?.lv>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
-  {cat:0,ico:"<",tag:"0.01",n:"Almost There",desc:"Reach 0.01 Score",rew:"+500 ♦",perk:"x1.25 to all Mult gains",c:s=>s.maxScore>=0.01,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
-
+  {cat:0,ico:"◎",tag:"Lv25",n:"Quarterway",desc:"Reach Level 25 on Red",rew:"+150 ♦",perk:"x1.05 Loop Speed",c:s=>s.rings[0].lv>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+150);}},
+  {cat:0,ico:"◎",tag:"Lv50",n:"Halfway",desc:"Reach Level 50 on Red",rew:"+200 ♦",perk:"x1.10 to all Mult gains",c:s=>s.rings[0].lv>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
+  {cat:0,ico:"◎",tag:"Lv100",n:"Three Digits",desc:"Reach Level 100 on any ring",rew:"+300 ♦",perk:"x1.15 to all Mult gains",c:s=>s.rings.some(r=>r.lv>=100),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
+  {cat:0,ico:"▲",tag:"A5",n:"Fifth Ascension",desc:"Reach Ascension 5 on any ring",rew:"+20:00 TF",perk:"x1.08 Loop Speed",c:s=>s.rings.some(r=>r.asc>=5),fn:s=>{s.tf=Math.min(s.tfCap,s.tf+1200);}},
+  {cat:0,ico:"▲",tag:"A10",n:"A LOT of Ascensions",desc:"Reach Ascension 10 on any ring",rew:"+400 ♦",perk:"x1.20 to all Mult gains",c:s=>s.rings.some(r=>r.asc>=10),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+400);}},
+  {cat:0,ico:"✖",tag:"1M",n:"Millionaire Circle",desc:"Make a Ring Mult exceed 1.00e6",rew:"+350 ♦",perk:"x1.15 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e6),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
+  {cat:0,ico:"✖",tag:"1B",n:"Billionaire Circle",desc:"Make a Ring Mult exceed 1.00e9",rew:"+450 ♦",perk:"x1.20 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e9),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+450);}},
+  {cat:0,ico:"⚡︎",tag:"x10",n:"Prestige Veteran",desc:"Prestige 10 times",rew:"+300 ♦",perk:"x1.15 to all Mult gains",c:s=>s.prestiges>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
+  {cat:0,ico:"⚡︎",tag:"x50",n:"Prestige Master",desc:"Prestige 50 times",rew:"+500 ♦",perk:"x1.25 to all Mult gains",c:s=>s.prestiges>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:0,ico:"★",tag:"P10",n:"Professional",desc:"Reach Level 10 in any Promotion",rew:"+300 ♦",perk:"Promotions are 5% stronger",c:s=>s.proms.some(p=>p>=10),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
+  {cat:0,ico:"★",tag:"P25",n:"This is ridiculous.",desc:"Reach Level 25 in all 4 Promotions",rew:"+600 ♦",perk:"Promotions are 10% stronger",c:s=>s.proms.every(p=>p>=25),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
+  {cat:0,ico:"≫",tag:"10/s",n:"Blurred",desc:"Reach 10 Loops/s on Red",rew:"+250 ♦",perk:"x1.05 Loop Speed",c:s=>ringSpeed(0)>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);}},
+  {cat:0,ico:"⋙",tag:"100/s",n:"Too Fast",desc:"Reach 100 Loops/s on Red",rew:"+400 ♦",perk:"x1.10 Loop Speed",c:s=>ringSpeed(0)>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+400);}},
+  {cat:0,ico:"✺",tag:"10x50",n:"Rainbow Power",desc:"Reach Level 50 on all 10 rings",rew:"+500 ♦",perk:"x1.25 to all Mult gains",c:s=>s.rings.every(r=>r.lv>=50),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:0,ico:"<",tag:"1e-40",n:"Microscopic",desc:"Reach 1.00e-40 Score",rew:"+200 ♦",perk:"x1.10 to all Mult gains",c:s=>s.maxScore>=1e-40,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
+  {cat:0,ico:"<",tag:"1e-10",n:"On The Brink",desc:"Reach 1.00e-10 Score",rew:"+350 ♦",perk:"x1.15 to all Mult gains",c:s=>s.maxScore>=1e-10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
+  {cat:0,ico:"✖",tag:"1e15",n:"Quadrillion Spin",desc:"Make a Ring Mult exceed 1.00e15",rew:"+600 ♦",perk:"x1.25 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e15),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
+  {cat:0,ico:"▲",tag:"A25",n:"Ascension Overlord",desc:"Reach Ascension 25 on any ring",rew:"+750 ♦",perk:"x1.15 Loop Speed",c:s=>s.rings.some(r=>r.asc>=25),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+750);}},
+  {cat:0,ico:"◎",tag:"Lv500",n:"Spinny Legend",desc:"Reach Level 500 on Red",rew:"+1,000 ♦",perk:"x1.50 to all Mult gains",c:s=>s.rings[0].lv>=500,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1000);}},
+  {cat:0,ico:"◎",tag:"Lv1K",n:"4 digits is INSANE!",desc:"Reach Level 1,000 on Red",rew:"+1,500 ♦",perk:"x1.75 to all Mult gains",c:s=>s.rings[0].lv>=1000,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
+  {cat:0,ico:"■",tag:"White10",n:"Blinding Light",desc:"Reach Level 10 on the White ring",rew:"+1,200 ♦",perk:"x1.20 Loop Speed",c:s=>s.rings[9]?.lv>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
   {cat:1,ico:"∞",tag:"I1",n:"To Infinity!",desc:"Go Infinite for the first time",rew:"+300 ♦",perk:"x1.5 IP gain",c:s=>s.infs>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
   {cat:1,ico:"⚙︎",tag:"G1",n:"Automated Power",desc:"Buy your first Generator",rew:"+250 ♦",perk:"x1.25 Generator gain",c:s=>s.gens.some(g=>g.bought>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);}},
   {cat:1,ico:"⚔︎",tag:"IC1",n:"Challenger",desc:"Complete your first Infinity Challenge",rew:"+30:00 TF",perk:"x1.5 IP gain",c:s=>s.chals.length>=1,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+1800);}},
   {cat:1,ico:"✦",tag:"Break",n:"Limit Breaker",desc:"Complete all 9 ICs & Break Infinity",rew:"+500 ♦",perk:"x2 IP gain",c:s=>s.breakInf,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
   {cat:1,ico:"★",tag:"Stars",n:"Starlight",desc:"Unlock the Star Core & buy a Star",rew:"+500 ♦",perk:"x1.5 Stardust gain",c:s=>s.stars>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
-
+  {cat:1,ico:"∞",tag:"I10",n:"Like 10 of Them",desc:"Reach 10 Infinities",rew:"+350 ♦",perk:"x1.5 IP gain",c:s=>s.infs>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
+  {cat:1,ico:"∞",tag:"I100",n:"3 Digits, Again",desc:"Reach 100 Infinities",rew:"+500 ♦",perk:"x2 IP gain",c:s=>s.infs>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:1,ico:"⚙︎",tag:"G5",n:"Mid-Tier",desc:"Buy Generator #5",rew:"+350 ♦",perk:"x1.5 Generator gain",c:s=>s.gens[4]?.bought>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
+  {cat:1,ico:"⚙︎",tag:"G10",n:"White Generator",desc:"Buy Generator #10",rew:"+600 ♦",perk:"x2 Generator gain",c:s=>s.gens[9]?.bought>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
+  {cat:1,ico:"◈",tag:"1e6IP",n:"Megapoints",desc:"Accumulate 1.00e6 IP",rew:"+450 ♦",perk:"x1.5 IP gain",c:s=>s.ip>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+450);}},
+  {cat:1,ico:"◈",tag:"1e12IP",n:"Terapoints",desc:"Accumulate 1.00e12 IP",rew:"+700 ♦",perk:"x2 IP gain",c:s=>s.ip>=1e12,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+700);}},
+  {cat:1,ico:"⚔︎",tag:"IC5",n:"Halfway Challenger",desc:"Complete 5 Infinity Challenges",rew:"+45:00 TF",perk:"x1.5 IP gain",c:s=>s.chals.length>=5,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+2700);}},
+  {cat:1,ico:"★",tag:"S10",n:"Constellation",desc:"Own 10 Stars",rew:"+600 ♦",perk:"x1.5 Stardust gain",c:s=>s.stars>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
+  {cat:1,ico:"✦",tag:"1e6SD",n:"Stardust Cloud",desc:"Accumulate 1.00e6 Stardust",rew:"+650 ♦",perk:"x2 Stardust gain",c:s=>s.sd>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+650);}},
+  {cat:1,ico:"⊙",tag:"1e10",n:"Beyond The Limit",desc:"Reach 1.00e10 Score",rew:"+800 ♦",perk:"x2 IP gain",c:s=>s.maxScore>=1e10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+800);}},
+  //...Array.from({length:35},(_,k)=>({cat:1,ico:"⚿",tag:"WIP",n:`Infinity Milestone #${k+16}`,desc:"Placeholder — Unlocks in a future Infinity update.",rew:"+500 ♦",perk:"No effect yet",c:()=>false})),
   {cat:2,ico:"Σ",tag:"E1",n:"Time is relative.",desc:"Eternate for the first time",rew:"+750 ♦",perk:"x1.5 EP gain",c:s=>s.etrs>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+750);}},
   {cat:2,ico:"^.^",tag:"Cats",n:"Who's this little guy?",desc:"Reach 100 EP",rew:"+500 ♦",perk:"x1.25 Cat Power",c:s=>s.ep>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
   {cat:2,ico:"⚗︎",tag:"Lab",n:"I told you already, time is relative.",desc:"Reach 1.00e100 Score",rew:"+1:00:00 TF",perk:"x1.25 Experiment speed",c:s=>s.maxScore>=1e100,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+3600);}},
-
+  {cat:2,ico:"Σ",tag:"E5",n:"Finally, a finished automator!",desc:"Reach 5 Eternities",rew:"+800 ♦",perk:"x1.5 EP gain",c:s=>s.etrs>=5,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+800);}},
+  {cat:2,ico:"Σ",tag:"E25",n:"Timeless Grinder",desc:"Reach 25 Eternities",rew:"+1,000 ♦",perk:"x2 EP gain",c:s=>s.etrs>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1000);}},
+  {cat:2,ico:"Σ",tag:"E100",n:"Eternal Grinder",desc:"Reach 100 Eternities",rew:"+1,500 ♦",perk:"x2.5 EP gain",c:s=>s.etrs>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
+  {cat:2,ico:"◈",tag:"1e6EP",n:"Mega Eternity",desc:"Accumulate 1.00e6 EP",rew:"+1,200 ♦",perk:"x2 EP gain",c:s=>s.ep>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
+  {cat:2,ico:"^.^",tag:"CP1",n:"Purrfect Start",desc:"Gain your first Cat Point",rew:"+900 ♦",perk:"x1.5 Cat Power",c:s=>s.cp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
+  {cat:2,ico:"⚗︎",tag:"ExP1",n:"Mad Scientist",desc:"Gain your first Experiment Point",rew:"+900 ♦",perk:"x1.5 Experiment speed",c:s=>s.exp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
+  {cat:2,ico:"⏳",tag:"DP1",n:"Time Dilation",desc:"Gain your first Dilation Point",rew:"+1,200 ♦",perk:"x1.5 DP gain",c:s=>s.dp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
+  //...Array.from({length:65},(_,k)=>({cat:2,ico:"⚿",tag:"WIP",n:`Eternity Milestone #${k+11}`,desc:"Placeholder — Unlocks in a future Eternity update.",rew:"+1,000 ♦",perk:"No effect yet",c:()=>false})),
   {cat:3,ico:"ℝ",tag:"R1",n:"Snap Back To Reality",desc:"Trigger your first Reality",rew:"+1,500 ♦",perk:"x1.25 Cookie Level",c:s=>s.reas>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
   {cat:3,ico:"◈",tag:"TI",n:"It's over... or is it?",desc:"Reach 1.79e308 Score",rew:"+25,000 ♦",perk:"x2 Reality gain",c:s=>s.maxScore>=1.79e308,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+25000);}},
-
-  {cat:4,ico:"</>",tag:"Devs",n:"Check the Devs",desc:"Open the Credits tab",rew:"+100 ♦",perk:"Dev appreciation +100%",c:s=>!!s.seenCredits,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+100);}},
+  {cat:3,ico:"ℝ",tag:"R5",n:"Yo, chill.",desc:"Trigger 5 Realities",rew:"+2,500 ♦",perk:"x1.5 Reality gain",c:s=>s.reas>=5,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+2500);}},
+  {cat:3,ico:"ℝ",tag:"R25",n:"Not Real",desc:"Trigger 25 Realities",rew:"+5,000 ♦",perk:"x2 Reality gain",c:s=>s.reas>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+5000);}},
+  {cat:3,ico:"🍪",tag:"Bake",n:"Cooked Batch",desc:"Bake your first Reality Cookie",rew:"+2,000 ♦",perk:"x1.25 Cookie Level",c:s=>(s.cookies?.length||0)>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+2000);}},
+  {cat:3,ico:"💥",tag:"BreakR",n:"BREAK IT!!!",desc:"Break Reality",rew:"+10,000 ♦",perk:"x3 Reality gain",c:s=>!!s.breakRea,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+10000);}},
+  //...Array.from({length:94},(_,k)=>({cat:3,ico:"⚿",tag:"WIP",n:`Reality Milestone #${k+7}`,desc:"Placeholder — Unlocks in a future Reality update.",rew:"+2,500 ♦",perk:"No effect yet",c:()=>false})),
+  {cat:4,ico:"&lt;/&gt;",tag:"Devs",n:"Check the Devs",desc:"Open the Credits tab",rew:"+100 ♦",perk:"Dev appreciation +100%",c:s=>!!s.seenCredits,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+100);}},
   {cat:4,ico:"⧗",tag:"Fast",n:"Too Fast",desc:"Set Time Flux speed to x3600",rew:"+15:00 TF",perk:"x1.05 TF gain",c:s=>s.spd>=3600,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+900);}},
   {cat:4,ico:"❖",tag:"Code",n:"One More Code",desc:"Redeem a valid secret code",rew:"+200 ♦",perk:"Whatever you got from that code, lol",c:s=>(s.codes&&s.codes.length>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
   {cat:4,ico:"⊙",tag:"Tap",n:"Wrong Game",desc:"Tap the red circle 50 times",rew:"+500 ♦",perk:"Realization that you're not in Cookie Clicker.",c:s=>(s.cvTaps||0)>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}}
 ];
-
 function achMult(){
   return Math.pow(1.15,S.achs.length);
 }
@@ -867,8 +975,26 @@ function renderAchs(){
 
   const perksEl=document.getElementById("ach-perks");
   if(perksEl){
-    const unlockedPerks=list.filter(a=>a.done&&a.perk).map(a=>`<div>- ${a.perk}</div>`).join("");
-    perksEl.innerHTML=unlockedPerks||`<div style="color:#64748b">Unlock achievements in ${meta.n} to reveal category perks!</div>`;
+    const mults=new Map(),pows=new Map(),pcts=new Map(),misc=[];
+    list.filter(a=>a.done&&a.perk&&a.perk!=="No effect yet").forEach(a=>{
+      let m;
+      if((m=a.perk.match(/^x([\d.]+)\s+(.+)$/i))){
+        mults.set(m[2],(mults.get(m[2])||1)*parseFloat(m[1]));
+      }else if((m=a.perk.match(/^(.+?)\s*\^([\d.]+)$/))){
+        pows.set(m[1],(pows.get(m[1])||1)*parseFloat(m[2]));
+      }else if((m=a.perk.match(/^(.+?)\s+(\d+(?:\.\d+)?)%\s+stronger$/i))){
+        pcts.set(m[1],(pcts.get(m[1])||0)+parseFloat(m[2]));
+      }else if(!misc.includes(a.perk)){
+        misc.push(a.perk);
+      }
+    });
+    const stacked=[
+      ...[...mults.entries()].map(([k,v])=>`<div>- x${v>=100?fmt(v):v.toFixed(2)} ${k}</div>`),
+      ...[...pows.entries()].map(([k,v])=>`<div>- ${k} ^${v.toFixed(2)}</div>`),
+      ...[...pcts.entries()].map(([k,v])=>`<div>- ${k} ${v}% stronger</div>`),
+      ...misc.map(v=>`<div>- ${v}</div>`)
+    ].join("");
+    perksEl.innerHTML=stacked||`<div style="color:#64748b">Unlock achievements in ${meta.n} to reveal category perks!</div>`;
   }
 
   let totChoc=0,gotChoc=0,totTf=0,gotTf=0;
@@ -943,6 +1069,24 @@ function fmtAchRew(rew,done=true){
     .replace(/(\+[\d,]+\s*♦)/g,'<span style="color:#fbbf24">$1</span>')
     .replace(/(\+\d+:\d+(?::\d+)?\s*TF)/g,'<span style="color:#38bdf8">$1</span>');
 }
+function achPerk(){
+  const res={mult:1,spd:1,rgb:1,pPow:1,prom:1,ip:1,gen:1,sd:1,ep:1};
+  S.achs.forEach(idx=>{
+    const p=ACHS.at(idx)?.perk;
+    if(!p)return;
+    let m;
+    if((m=p.match(/^x([\d.]+)\s+to all Mult gains$/i)))res.mult*=parseFloat(m.at(1));
+    else if((m=p.match(/^x([\d.]+)\s+Loop Speed$/i)))res.spd*=parseFloat(m.at(1));
+    else if((m=p.match(/^x([\d.]+)\s+first 3 Colors' Mult$/i)))res.rgb*=parseFloat(m.at(1));
+    else if((m=p.match(/^P\. Mult gain \^([\d.]+)$/i)))res.pPow*=parseFloat(m.at(1));
+    else if((m=p.match(/^Promotions are (\d+(?:\.\d+)?)% stronger$/i)))res.prom+=parseFloat(m.at(2))/100;
+    else if((m=p.match(/^x([\d.]+)\s+IP gain$/i)))res.ip*=parseFloat(m.at(1));
+    else if((m=p.match(/^x([\d.]+)\s+Generator gain$/i)))res.gen*=parseFloat(m.at(1));
+    else if((m=p.match(/^x([\d.]+)\s+Stardust gain$/i)))res.sd*=parseFloat(m.at(1));
+    else if((m=p.match(/^x([\d.]+)\s+EP gain$/i)))res.ep*=parseFloat(m.at(1));
+  });
+  return res;
+}
 function defState(){
   return{
     user:"",lastSave:Date.now(),score:START_SC,maxScore:START_SC,buyIdx:5,
@@ -1001,7 +1145,7 @@ function isTabUnlocked(t){
   if(t===1)return S.infs>0||S.ip>0||S.maxScore>=1;
   if(t===2)return S.etrs>0||S.ep>0||S.maxScore>=1e10;
   if(t===3)return S.reas>0||(S.cookies&&S.cookies.length>0)||S.maxScore>=1e200;
-  if(t===4)return S.prestiges>0||S.maxScore>=1e-80;
+  if(t===4)return S.prestiges>0||S.maxScore>=1e-90;
   if(t===5)return S.infs>0;
   if(t===10)return (S.realTime||0)>=300;
   return true;
@@ -1037,15 +1181,14 @@ function fmtTime(sec){
   return h>0?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
 }
 const sb=(id)=>1+(S.shop[id]||0)*(SHOP_DEFS.find(x=>x.id===id)?.step||0);
-const promMult=(i)=>1+S.proms[i]*(i===3?0.25:0.5)*(1+S.proms[3]*0.25);
+const promMult=(i)=>1+S.proms.at(i)*(i===3?0.25:0.5)*(1+S.proms.at(3)*0.25)*achPerk().prom;
 const infUpgCount=(mod)=>S.infUpgs.filter(id=>id<24&&id%3===mod).length;
 
 function canDebug(){
   const u=String(S.name||S.user||S.username||"").trim().toLowerCase();
   return u==="thecoolcookie366"&&S.debug===true;
 }
-
-function ringCap(i){return 10+S.rings[i].asc*10;}
+function ringCap(i){return S.runChal===8?1:10+S.rings[i].asc*10;}
 function ringCost(i,lv=S.rings[i].lv){
   const cs=COLS[i].cs*(S.runChal===6?1.5:1);
   if(lv===0&&S.rings[i].asc===0)return COLS[i].bc;
@@ -1054,15 +1197,15 @@ function ringCost(i,lv=S.rings[i].lv){
 function ringSpeed(i){
   const r=S.rings[i];if(r.lv<=0)return 0;
   if(S.runChal===4&&i>=5)return 0;
-  let spd=COLS[i].bs*(1+r.lv*0.35)*promMult(1)*sb("spd")*Math.pow(1.5,infUpgCount(1));
+  let spd=COLS[i].bs*(1+r.lv*0.35)*promMult(1)*sb("spd")*Math.pow(1.5,infUpgCount(1))*achPerk().spd;
   if(S.runChal===0)spd/=4;
   return spd;
 }
 function ringGain(i){
-  const r=S.rings[i];
+  const r=S.rings[i],pk=achPerk();
   const ascPow=Math.pow(1.1*(S.runChal===1?0.5:1)*promMult(2)*sb("asc"),r.asc);
   const gpBoost=S.runChal===7?1:(1+Math.pow(S.gp+1,0.35)-1)*sb("gen");
-  return clamp(COLS[i].bm*ascPow*promMult(0)*achMult()*gpBoost*Math.pow(2.5,infUpgCount(0)));
+  return clamp(COLS[i].bm*ascPow*promMult(0)*achMult()*pk.mult*(i<3?pk.rgb:1)*gpBoost*Math.pow(2.5,infUpgCount(0)));
 }
 function commonExp(){
   let e=S.pExp+(S.shop.pexp||0)*0.02-(S.runChal===5?0.25:0)+S.sdUpgs[3]*0.03;
@@ -1087,12 +1230,14 @@ function calcRevGain(tp,ce){
   let g=clamp(tp<1?Math.pow(tp,1/ce):Math.pow(tp,ce));
   if(g>1e200&&S.breakRea){
     const ex=Math.log10(g)-200;
-    g=Math.pow(10,200+Math.pow(ex,0.32));
-  }else if(g>1e10&&S.breakEtr&&!S.breakRea){
+    g=Math.pow(10,200+Math.pow(ex,0.1));
+  }
+  else if(g>1e10&&S.breakEtr&&!S.breakRea){
     const ex=Math.log10(g)-10;
-    g=Math.pow(10,10+Math.pow(ex,0.38));
-  }else if(g>1&&S.breakInf&&!S.breakEtr){
-    g=Math.pow(10,Math.pow(Math.log10(g),0.45));
+    g=Math.pow(10,10+Math.pow(ex,0.2));
+  }
+  else if(g>1&&S.breakInf&&!S.breakEtr){
+    g=Math.pow(10,Math.pow(Math.log10(g),0.3));
   }
   return clamp(g);
 }
@@ -1103,6 +1248,7 @@ function addScore(add){
   if(S.score>=1&&!S.breakInf)doInfinity(true);
 }
 function buyRing(i,manual=true){
+  if(S.runChal===8&&S.rings.at(i).lv>=1)return;
   const r=S.rings[i],cap=ringCap(i),mode=BUY_MODES[S.buyIdx];
   let left=mode==="MAX"?cap-r.lv:Math.min(mode,cap-r.lv),bought=0;
   while(left-->0){
@@ -1114,16 +1260,27 @@ function buyRing(i,manual=true){
   if(manual&&bought>0)playSfx("buy");
 }
 function ascendRing(i,manual=true){
+  if(S.runChal===8)return;
   const r=S.rings[i],cap=ringCap(i);
   if(r.lv<cap)return;
   r.lv=1;r.asc++;r.prog=0;
   if(manual)playSfx("asc");
 }
+function ascendAll(manual=true){
+  let did=false;
+  for(let i=0;i<10;i++){
+    if(S.rings.at(i).lv>=ringCap(i)){
+      ascendRing(i,false);
+      did=true;
+    }
+  }
+  if(manual&&did)playSfx("asc");
+}
 function prestigeGain(){
-  if(S.score<1e-80)return{exp:S.pExp,mult:S.pMult,can:false};
+  if(S.score<1e-90)return{exp:S.pExp,mult:S.pMult,can:false};
   const x=Math.max(0,Math.log10(S.score)+80);
   const newExp=+(1+Math.pow(x,0.55)*0.04).toFixed(2);
-  const newMult=clamp(Math.pow(1.35,x));
+  const newMult=clamp(Math.pow(Math.pow(1.35,x),achPerk().pPow));
   const exp=Math.max(S.pExp,newExp);
   const mult=Math.max(S.pMult,newMult);
   return{exp,mult,can:exp>S.pExp||mult>S.pMult};
@@ -1147,7 +1304,7 @@ function buyProm(i){
 function ipGain(){
   if(S.score<1)return 0;
   const base=Math.pow(10,Math.log10(S.score)*0.45);
-  return clamp(Math.floor(base*(1+S.chals.length)*sb("ip")*Math.pow(2,infUpgCount(2))*(1+S.sdUpgs[2]*0.5)));
+  return clamp(Math.floor(base*(1+S.chals.length)*sb("ip")*Math.pow(2,infUpgCount(2))*(1+S.sdUpgs.at(2)*0.5)*achPerk().ip));
 }
 function doInfinity(forced=false){
   if(S.score<1)return;
@@ -1185,19 +1342,21 @@ function doReality(){
   playSfx("rea");
 }
 function buyInfUpg(id){
-  const u=INF_UPGS[id];
-  if(!u||S.infUpgs.includes(id)||!canBuyInfUpg(id)||S.ip<u.cost)return;
-  S.ip=Math.max(0,S.ip-u.cost);
+  const u=INF_UPGS.at(id);
+  const cost=u?.cost??u?.c??Infinity;
+  if(!u||S.infUpgs.includes(id)||!canBuyInfUpg(id)||S.ip<cost)return;
+  S.ip=Math.max(0,S.ip-cost);
   S.infUpgs.push(id);
   playSfx("upg");
 }
 function canBuyInfUpg(id){
-  const u=INF_UPGS[id];
+  const u=INF_UPGS.at(id);
   if(!u)return false;
-  if(!u.req)return true;
-  if(typeof u.req==="function")return u.req(S);
-  if(Array.isArray(u.req))return u.req.every(r=>S.infUpgs.includes(r));
-  return S.infUpgs.includes(u.req);
+  const outer=Array.of(0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24);
+  const inner=Array.of(6,7,8,11,13,16,17,18);
+  if(inner.includes(id))return outer.every(r=>S.infUpgs.includes(r));
+  if(id===12)return inner.every(r=>S.infUpgs.includes(r));
+  return true;
 }
 function genCost(i){return clamp(Math.pow(10,i*1.5)*Math.pow(2.5,S.gens[i].bought));}
 function buyGen(i,manual=true){
@@ -1237,7 +1396,7 @@ function buyStarUpg(t){
   if(t===0)S.starBase++;else S.starExp++;
   playSfx("star");
 }
-function sdRate(){return S.stars*(1+S.starBase*0.75)*(1+S.sdUpgs[1]*0.5);}
+function sdRate(){return S.stars*(1+S.starBase*0.75)*(1+S.sdUpgs.at(1)*0.5)*achPerk().sd;}
 function sdBoost(){
   const p=Math.min(0.85,0.35+S.starExp*0.04);
   let b=Math.pow(S.sd+1,p);
@@ -1376,7 +1535,10 @@ function importSave(){
   });
 }
 function buildStatic(){
-  document.getElementById("cv").onclick=()=>{S.cvTaps=(S.cvTaps||0)+1;};
+  document.getElementById("cv").onclick=()=>{
+    S.cvTaps=(S.cvTaps||0)+1;
+    if(S.skin==="cookie"){window._lastCookieTap=performance.now();playSfx("buy");}
+  };
   const rc=document.getElementById("ring-col");
   COLS.forEach((c,i)=>{
     const row=document.createElement("div");row.className="ring-row";
@@ -1411,9 +1573,10 @@ function moveTip(e){
 }
 window.addEventListener("mousemove",moveTip);
 window.addEventListener("keydown",e=>{
-  if(e.target.tagName==="INPUT")return;
+  if(e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(k==="b")for(let i=9;i>=0;i--)buyRing(i);
+  if(k==="a")ascendAll(true);
   if(k==="p")doPrestige();if(k==="i")doInfinity();if(k==="e")doEternity();if(k==="r")doReality();
 });
 function renderModals(){
@@ -1494,7 +1657,7 @@ function renderUI(){
   document.getElementById("prog-fill").style.width=pct+"%";
   document.getElementById("prog-txt").textContent=`Progress to Infinity: ${pct.toFixed(1)}%`;
 
-  document.getElementById("prestige-box").classList.toggle("hidden",S.maxScore<1e-80&&S.prestiges===0);
+  document.getElementById("prestige-box").classList.toggle("hidden",S.maxScore<1e-90&&S.prestiges===0);
   const pg=prestigeGain();
   document.getElementById("p-exp-prev").innerHTML=`P. Exponent: ^${S.pExp.toFixed(2)} → ^${pg.exp.toFixed(2)}${gradTag("pexp")}`;
   document.getElementById("p-mult-prev").innerHTML=`P. Mult: x${fmt(S.pMult)} → x${fmt(pg.mult)}${gradTag("pmult")}`;
@@ -1522,10 +1685,10 @@ function renderUI(){
   COLS.forEach((c,i)=>{
     document.getElementById("gdot-"+i).style.opacity=S.gens[i].bought>0?"1":"0.2";
     const cost=genCost(i);
-    document.getElementById("grow-"+i).innerHTML=`<span>#${i+1} ${c.n}: ${fmt(S.gens[i].amt)} (${S.gens[i].bought})</span><button class="act-btn" style="background:#000;color:#fff;padding:4px 8px" ${S.ip<cost?"disabled":""} onclick="buyGen(${i})">${fmt(cost)} IP</button>`;
+    document.getElementById("grow-"+i).innerHTML=`<span>#${i+1} ${c.n}: ${fmt(S.gens[i].amt)} (${S.gens[i].bought})</span><button class="act-btn" style="background:#000;color:#fff;padding:4px 8px" ${S.ip<cost?"disabled":""} onpointerdown="buyGen(${i})">${fmt(cost)} IP</button>`;
   });
   document.getElementById("chal-prog").textContent=`Completed: ${S.chals.length}/9 (+${S.chals.length} IP Mult)`;
-  const bbi=document.getElementById("btn-break-inf");bbi.disabled=S.chals.length<9;bbi.textContent=S.breakInf?"Fix Infinity":"Break Infinity (9/9)";
+  const bbi=document.getElementById("btn-break-inf");bbi.disabled=S.chals.length<9;bbi.textContent=S.breakInf?"Fix Infinity":"Break Infinity";
   CHALS.forEach(ch=>{
     const el=document.getElementById("ch-"+ch.id);
     el.className="chal-card"+(S.chals.includes(ch.id)?" done":"")+(S.runChal===ch.id?" running":"");
@@ -1578,12 +1741,265 @@ function renderUI(){
   }).join(""));
 }
 const setHtml=(el,h)=>{if(el&&el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;}};
+const AUTO_PCTS=Array.of(0,10,25,50,100);
+const PCT_COLORS=Object.freeze({0:"#f8fafc",10:"#bbf7d0",25:"#86efac",50:"#4ade80",100:"#22c55e"});
+const PROM_NAMES=Array.of("#1 Mult Gain","#2 Loop Speed","#3 Ascension Power","#4 Promotion Power");
+function ensureSpinnyAuto(){
+  const a=S.auto||(S.auto={});
+  if(!Array.isArray(a.ringPcts)||a.ringPcts.length<10)a.ringPcts=Array.from({length:10},()=>a.rings?100:0);
+  if(!Array.isArray(a.ringAscs)||a.ringAscs.length<10)a.ringAscs=Array.from({length:10},()=>!!a.rings);
+  if(typeof a.presOn!=="boolean")a.presOn=!!a.pres;
+  if(typeof a.presExp!=="number")a.presExp=0;
+  if(typeof a.presMult!=="number")a.presMult=1.01;
+  if(typeof a.presTime!=="number")a.presTime=0;
+  if(typeof a.promOn!=="boolean")a.promOn=false;
+  if(!Array.isArray(a.promRules))a.promRules=[];
+  if(typeof a.infOn!=="boolean")a.infOn=!!a.inf;
+  if(typeof a.infMinIp!=="number"||!isFinite(a.infMinIp))a.infMinIp=1;
+  if(typeof a.infTime!=="number")a.infTime=0;
+  if(typeof a.ipAdjOn!=="boolean")a.ipAdjOn=false;
+  if(typeof a.ipAdjMult!=="number"||a.ipAdjMult<1)a.ipAdjMult=10;
+  if(typeof a.infUpgOuter!=="boolean")a.infUpgOuter=false;
+  if(typeof a.infUpgInner!=="boolean")a.infUpgInner=false;
+  if(typeof a.infUpgCenter!=="boolean")a.infUpgCenter=false;
+  if(!Array.isArray(a.genCols)||a.genCols.length<10)a.genCols=Array.from({length:10},()=>!!a.gens);
+  if(typeof a.starOn!=="boolean")a.starOn=false;
+  if(!Array.isArray(a.starUpgs)||a.starUpgs.length<2)a.starUpgs=Array.of(false,false);
+  if(!Array.isArray(a.sdUpgs)||a.sdUpgs.length<4)a.sdUpgs=Array.of(false,false,false,false);
+  return a;
+}
+function cycleAutoColPct(i){
+  const a=ensureSpinnyAuto();
+  const cur=a.ringPcts.at(i)||0;
+  const next=AUTO_PCTS.at((AUTO_PCTS.indexOf(cur)+1)%AUTO_PCTS.length);
+  a.ringPcts.splice(i,1,next);
+  renderRest();
+}
+function toggleAllAutoCols(){
+  const a=ensureSpinnyAuto();
+  const anyOn=a.ringPcts.some(p=>p>0);
+  a.ringPcts=Array.from({length:10},()=>anyOn?0:100);
+  renderRest();
+}
+function toggleAutoAsc(i){
+  const a=ensureSpinnyAuto();
+  a.ringAscs.splice(i,1,!a.ringAscs.at(i));
+  renderRest();
+}
+function toggleAllAutoAscs(){
+  const a=ensureSpinnyAuto();
+  const anyOn=a.ringAscs.some(Boolean);
+  a.ringAscs=Array.from({length:10},()=>!anyOn);
+  renderRest();
+}
+function addPromRule(){
+  const a=ensureSpinnyAuto();
+  const idx=Number(document.getElementById("auto-prom-sel")?.value||0);
+  const lv=Math.max(1,Math.floor(Number(document.getElementById("auto-prom-lv")?.value||1)));
+  const sec=Math.max(0,Number(document.getElementById("auto-prom-sec")?.value||0));
+  a.promRules.push({idx,lv,sec});
+  renderRest();
+}
+function delPromRule(rIdx){
+  const a=ensureSpinnyAuto();
+  a.promRules.splice(rIdx,1);
+  renderRest();
+}
+function toggleAutoGenCol(i){
+  const a=ensureSpinnyAuto();
+  a.genCols.splice(i,1,!a.genCols.at(i));
+  renderRest();
+}
+function toggleAllAutoGens(){
+  const a=ensureSpinnyAuto();
+  const anyOn=a.genCols.some(Boolean);
+  a.genCols=Array.from({length:10},()=>!anyOn);
+  renderRest();
+}
+function toggleAllAutoStars(){
+  const a=ensureSpinnyAuto();
+  const anyOn=a.starOn||a.starUpgs.some(Boolean)||a.sdUpgs.some(Boolean);
+  const next=!anyOn;
+  a.starOn=next;
+  a.starUpgs=Array.of(next,next);
+  a.sdUpgs=Array.of(next,next,next,next);
+  renderRest();
+}
 function renderRest(){
   const ap=document.getElementById("auto-panel")||document.getElementById("auto-list");
   const bg=Array.of("rgba(255,255,255,.04)","rgba(249,115,22,.08)","rgba(168,85,247,.08)","rgba(34,197,94,.08)")[curAutoSub];
   ap.style.background=bg;
-  if(curAutoSub===0)ap.innerHTML=`<label><input type="checkbox" ${S.auto.rings?"checked":""} onchange="S.auto.rings=this.checked"> Auto-Buy Rings</label><label><input type="checkbox" ${S.auto.pres?"checked":""} onchange="S.auto.pres=this.checked"> Auto-Prestige</label>`;
-  else if(curAutoSub===1)ap.innerHTML=`<label><input type="checkbox" ${S.auto.inf?"checked":""} onchange="S.auto.inf=this.checked"> Auto-Infinity</label><label><input type="checkbox" ${S.auto.gens?"checked":""} onchange="S.auto.gens=this.checked"> Auto-Buy Generators</label>`;
+  if(curAutoSub===0){
+    const a=ensureSpinnyAuto();
+    const uCol=S.infs>=1;
+    const uAsc=S.infs>=2;
+    const uPres=Array.of(0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24).every(r=>S.infUpgs.includes(r));
+    const uProm=S.infUpgs.includes(12);
+    const lockBox=msg=>`<div style="padding:18px 10px;text-align:center;color:#94a3b8;font-size:.82rem;font-weight:800">⚿ ${msg}</div>`;
+
+    const anyColOn=a.ringPcts.some(p=>p>0);
+    const anyAscOn=a.ringAscs.some(Boolean);
+    const colCells=COLS.map((c,i)=>{
+      const pct=a.ringPcts.at(i)||0;
+      return`<div>
+        <div class="col-lbl" style="color:${c.c}">${c.n}</div>
+        <button class="col-pct-btn" style="width:100%;background:${PCT_COLORS[pct]}" onclick="cycleAutoColPct(${i})">${pct>0?pct+"%":"OFF"}</button>
+      </div>`;
+    }).join("");
+    const ascCells=COLS.map((c,i)=>{
+      const on=!!a.ringAscs.at(i);
+      return`<div>
+        <div class="col-lbl" style="color:${c.c}">${c.n}</div>
+        <button class="col-asc-btn ${on?"on":""}" style="width:100%;background:${on?c.c:"#1e293b"}" onclick="toggleAutoAsc(${i})">✔</button>
+      </div>`;
+    }).join("");
+    const rulesHtml=a.promRules.length?a.promRules.map((r,ri)=>`
+      <div class="prom-rule">
+        <span>${PROM_NAMES.at(r.idx)||"Promotion "+(r.idx+1)}</span>
+        <span>+${r.lv} lvl</span>
+        <span>${r.sec} s</span>
+        <button class="prom-del" onclick="delPromRule(${ri})">Delete</button>
+      </div>`).join(""):`<div style="font-size:.76rem;color:#64748b;text-align:center;padding:4px">No promotion conditions added yet.</div>`;
+    setHtml(ap,`
+      <div class="auto-grid-2">
+        <div class="auto-card">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>⊙</span><span>Automate Purchases (Colors)</span></div>
+            ${uCol?`<button class="auto-all-btn ${anyColOn?"":"on"}" onclick="toggleAllAutoCols()">${anyColOn?"ALL OFF":"ALL ON"}</button>`:""}
+          </div>
+          <div class="auto-body">${uCol?`<div class="col-strip">${colCells}</div>`:lockBox("Locked: Reach 1 Infinity (∞)")}</div>
+        </div>
+
+        <div class="auto-card">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>⇈</span><span>Automate Ascensions</span></div>
+            ${uAsc?`<button class="auto-all-btn ${anyAscOn?"":"on"}" onclick="toggleAllAutoAscs()">${anyAscOn?"ALL OFF":"ALL ON"}</button>`:""}
+          </div>
+          <div class="auto-body">${uAsc?`<div class="col-strip">${ascCells}</div>`:lockBox("Locked: Reach 2 Infinities (∞)")}</div>
+        </div>
+
+        <div class="auto-card">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>↗</span><span>Automate Prestige</span></div>
+            ${uPres?`<button class="auto-chk-btn ${a.presOn?"on":""}" onclick="ensureSpinnyAuto().presOn=!ensureSpinnyAuto().presOn;renderRest()">${a.presOn?"✔":""}</button>`:""}
+          </div>
+          <div class="auto-body">${uPres?`
+            <div class="auto-row"><span>Min P. Exponent Gain (+)</span><input class="auto-inp" type="number" step="0.01" min="0" value="${a.presExp}" onchange="ensureSpinnyAuto().presExp=Math.max(0,Number(this.value)||0)"></div>
+            <div class="auto-row"><span>Min P. Mult Gain (x)</span><input class="auto-inp" type="number" step="0.01" min="1.01" value="${a.presMult}" onchange="const v=Math.max(1.01,Number(this.value)||1.01);this.value=v;ensureSpinnyAuto().presMult=v"></div>
+            <div class="auto-row"><span>Min Time (s)</span><input class="auto-inp" type="number" step="0.1" min="0" value="${a.presTime}" onchange="ensureSpinnyAuto().presTime=Math.max(0,Number(this.value)||0)"></div>
+          `:lockBox("Locked: Unlock the Inner Ring of Infinity Upgrades")}</div>
+        </div>
+
+        <div class="auto-card prom">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>★</span><span>Automate Promote</span></div>
+            ${uProm?`<button class="auto-chk-btn ${a.promOn?"on":""}" onclick="ensureSpinnyAuto().promOn=!ensureSpinnyAuto().promOn;renderRest()">${a.promOn?"✔":""}</button>`:""}
+          </div>
+          <div class="auto-body">${uProm?`
+            <div style="font-size:.74rem;color:#93c5fd;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);border-radius:5px;padding:5px 8px">ⓘ Add promotion conditions. Rules execute in list order when all fields are met.</div>
+            ${rulesHtml}
+            <div class="auto-row"><span>Promotion Type:</span>
+              <select id="auto-prom-sel" class="auto-inp" style="width:165px;text-align:left">
+                ${PROM_NAMES.map((n,idx)=>`<option value="${idx}">${n}</option>`).join("")}
+              </select>
+            </div>
+            <div class="auto-row"><span>Min Level Gain</span><input id="auto-prom-lv" class="auto-inp" type="number" min="1" step="1" value="10"></div>
+            <div class="auto-row"><span>Min Time (s)</span><input id="auto-prom-sec" class="auto-inp" type="number" min="0" step="0.5" value="0"></div>
+            <button class="act-btn" style="background:#22c55e;color:#052e16;margin-top:2px" onclick="addPromRule()">Add</button>
+          `:lockBox("Locked: Unlock Stars (A Star In The Sky)")}</div>
+        </div>
+      </div>`);
+  }
+  else if(curAutoSub===1){
+    const a=ensureSpinnyAuto();
+    const uEtr1=S.etrs>=1;
+    const uEtr2=S.etrs>=2;
+    const uEtr5=S.etrs>=5;
+    const lockBox=msg=>`<div style="padding:18px 10px;text-align:center;color:#d8b4fe;font-size:.82rem;font-weight:800">⚿ ${msg}</div>`;
+    const minIpVal=a.ipAdjOn?fmt(Math.max(1,S.ip)*a.ipAdjMult):fmt(a.infMinIp);
+    const anyGenOn=a.genCols.some(Boolean);
+    const anyStarOn=a.starOn||a.starUpgs.some(Boolean)||a.sdUpgs.some(Boolean);
+    const genCells=COLS.map((c,i)=>{
+      const on=!!a.genCols.at(i);
+      return`<div>
+        <div class="col-lbl" style="color:${c.c}">${c.n}</div>
+        <button class="col-asc-btn ${on?"on":""}" style="width:100%;background:${on?c.c:"#1e293b"}" onclick="toggleAutoGenCol(${i})">✔</button>
+      </div>`;
+    }).join("");
+    setHtml(ap,`
+      <div class="auto-grid-2">
+        <div class="auto-card inf">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>∞</span><span>Automate Infinity</span></div>
+            ${uEtr1?`<button class="auto-chk-btn ${a.infOn?"on":""}" onclick="ensureSpinnyAuto().infOn=!ensureSpinnyAuto().infOn;renderRest()">${a.infOn?"✔":""}</button>`:""}
+          </div>
+          <div class="auto-body">${uEtr1?`
+            ${!S.breakInf?`<div style="font-size:.74rem;color:#fca5a5;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.35);border-radius:5px;padding:5px 8px">⚠ Requires Broken Infinity to execute.</div>`:""}
+            <div class="auto-row"><span>Min IP</span><input class="auto-inp" type="text" ${a.ipAdjOn?"disabled":""} value="${minIpVal}" onchange="const v=Number(this.value);if(!isNaN(v)&&v>=0)ensureSpinnyAuto().infMinIp=v;renderRest()"></div>
+            <div class="auto-row"><span>Min Time (s)</span><input class="auto-inp" type="number" step="0.01" min="0" value="${a.infTime}" onchange="ensureSpinnyAuto().infTime=Math.max(0,Number(this.value)||0)"></div>
+          `:lockBox("Locked: Reach 1 Eternity (Σ)")}</div>
+        </div>
+
+        <div class="auto-card inf">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>∞</span><span>IP Adjuster</span></div>
+            ${uEtr1?`<button class="auto-chk-btn ${a.ipAdjOn?"on":""}" onclick="ensureSpinnyAuto().ipAdjOn=!ensureSpinnyAuto().ipAdjOn;renderRest()">${a.ipAdjOn?"✔":""}</button>`:""}
+          </div>
+          <div class="auto-body">${uEtr1?`
+            <div style="font-size:.74rem;color:#93c5fd;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);border-radius:5px;padding:5px 8px">ⓘ Continuously sets Auto Infinity's Minimum IP Gain to your current IP multiplied by this value. Example: with 1e100 current IP and x10, Auto Infinity waits for at least 1e101 IP gain.</div>
+            <div class="auto-row"><span>Current IP Multiplier (x)</span><input class="auto-inp" type="text" value="${fmt(a.ipAdjMult)}" onchange="const v=Number(this.value);if(!isNaN(v)&&v>=1)ensureSpinnyAuto().ipAdjMult=v;renderRest()"></div>
+          `:lockBox("Locked: Reach 1 Eternity (Σ)")}</div>
+        </div>
+
+        <div class="auto-card inf">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>∞</span><span>Auto-buy Infinity Upgrades</span></div>
+          </div>
+          <div class="auto-body">${uEtr2?`
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+              <button class="act-btn" style="background:${a.infUpgOuter?"#22c55e":"#1e293b"};color:${a.infUpgOuter?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgOuter=!ensureSpinnyAuto().infUpgOuter;renderRest()">Outer Ring: ${a.infUpgOuter?"ON":"OFF"}</button>
+              <button class="act-btn" style="background:${a.infUpgInner?"#22c55e":"#1e293b"};color:${a.infUpgInner?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgInner=!ensureSpinnyAuto().infUpgInner;renderRest()">Inner Ring: ${a.infUpgInner?"ON":"OFF"}</button>
+              <button class="act-btn" style="background:${a.infUpgCenter?"#22c55e":"#1e293b"};color:${a.infUpgCenter?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgCenter=!ensureSpinnyAuto().infUpgCenter;renderRest()">Center: ${a.infUpgCenter?"ON":"OFF"}</button>
+            </div>
+          `:lockBox("Locked: Reach 2 Eternities (Σ)")}</div>
+        </div>
+
+        <div class="auto-card inf">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>∞</span><span>Automate Generators</span></div>
+            ${uEtr2?`<button class="auto-all-btn ${anyGenOn?"":"on"}" onclick="toggleAllAutoGens()">${anyGenOn?"ALL OFF":"ALL ON"}</button>`:""}
+          </div>
+          <div class="auto-body">${uEtr2?`<div class="col-strip">${genCells}</div>`:lockBox("Locked: Reach 2 Eternities (Σ)")}</div>
+        </div>
+
+        <div class="auto-card inf">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>★</span><span>Automate Stars</span></div>
+            ${uEtr5?`<button class="auto-all-btn ${anyStarOn?"":"on"}" onclick="toggleAllAutoStars()">${anyStarOn?"ALL OFF":"ALL ON"}</button>`:""}
+          </div>
+          <div class="auto-body">${uEtr5?`
+            <div style="display:flex;justify-content:space-around;align-items:flex-start;gap:10px;text-align:center">
+              <div>
+                <div class="col-lbl" style="color:#38bdf8;margin-bottom:6px">Stars</div>
+                <button class="col-asc-btn ${a.starOn?"on":""}" style="width:36px;height:36px;margin:0 auto;background:${a.starOn?"#22d3ee":"#1e293b"}" onclick="ensureSpinnyAuto().starOn=!ensureSpinnyAuto().starOn;renderRest()">✔</button>
+              </div>
+              <div>
+                <div class="col-lbl" style="color:#60a5fa;margin-bottom:6px">Star Upgrades</div>
+                <div style="display:flex;gap:6px;justify-content:center">
+                  ${Array.of(0,1).map(idx=>`<button class="col-asc-btn ${a.starUpgs.at(idx)?"on":""}" style="width:36px;height:36px;background:${a.starUpgs.at(idx)?"#2563eb":"#1e293b"}" onclick="const s=ensureSpinnyAuto();s.starUpgs.splice(${idx},1,!s.starUpgs.at(${idx}));renderRest()">✔</button>`).join("")}
+                </div>
+              </div>
+              <div>
+                <div class="col-lbl" style="color:#c084fc;margin-bottom:6px">Stardust Upgrades</div>
+                <div style="display:flex;gap:6px;justify-content:center">
+                  ${Array.of(0,1,2,3).map(idx=>`<button class="col-asc-btn ${a.sdUpgs.at(idx)?"on":""}" style="width:36px;height:36px;background:${a.sdUpgs.at(idx)?"#7c3aed":"#1e293b"}" onclick="const s=ensureSpinnyAuto();s.sdUpgs.splice(${idx},1,!s.sdUpgs.at(${idx}));renderRest()">✔</button>`).join("")}
+                </div>
+              </div>
+            </div>
+          `:lockBox("Locked: Reach 5 Eternities (Σ)")}</div>
+        </div>
+      </div>`);
+  }
   else ap.innerHTML=`<div style="color:#94a3b8;font-size:.82rem">Unlocks with future Eternity & Reality expansions!</div>`;
 
   const setTxt=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
@@ -1607,6 +2023,7 @@ function renderRest(){
   setTxt("tf-gain-txt",`${fmtTime(tfGainRate())}/hr (Softcaps at 1h/hr)`);
   setTxt("btn-tf-gain",`Cost: ${fmtTime(120*Math.pow(5,S.tfGainLv))} TF`);
   if(!document.getElementById("tab-6")?.classList.contains("hidden"))renderAchs();
+  if(document.getElementById("tab-11")?.classList.contains("active"))S.seenCredits=true;
   document.getElementById("stat-grid").innerHTML=`
     <div class="box"><b>Global Stats</b><div>Playtime: ${fmtTime(S.playTime)}</div><div>Real Time: ${fmtTime(S.realTime)}</div><div>Prestiges: ${S.prestiges}</div></div>
     <div class="box"><b>Records</b><div>Max Score: ${fmt(S.maxScore)} ⊙</div><div>Infinities: ${fmt(S.infs)} ∞</div><div>Eternities: ${fmt(S.etrs)} Σ</div><div>Realities: ${S.reas} ℝ</div></div>`;
@@ -1616,9 +2033,20 @@ function renderRest(){
     const lv=S.shop[d.id]||0,c=Math.floor(d.base*Math.pow(d.mult,lv)),pct=Math.round((sb(d.id)-1)*100);
     return`<div class="box"><b>${d.n} [${lv}/${d.max}]</b><div style="font-size:.76rem">Bonus: <span class="${lv>0?"grad-boost":""}">+${pct}%</span></div><button class="act-btn" style="background:#eab308;color:#000" ${lv>=d.max||S.choc<c?"disabled":""} onclick="buyShop('${d.id}')">${lv>=d.max?"MAXED":c.toLocaleString()+" ◈"}</button></div>`;
   }).join(""));
+  const skinBtn=(id,cost)=>{
+    const own=id==="ring"||S.skins.includes(id),cur=S.skin===id;
+    const bg=cur?"#16a34a":(own?"#2563eb":"#eab308"),col=own?"#fff":"#000";
+    const lbl=cur?"Current":(own?"Operate":`${cost.toLocaleString()} ◈`);
+    return`<button class="act-btn" style="background:${bg};color:${col}" onclick="buySkin('${id}',${cost})">${lbl}</button>`;
+  };
   setHtml(document.getElementById("shop-sub-1"),`
-    <div class="box"><b>Ring (Default)</b><button class="act-btn" style="background:#16a34a" onclick="buySkin('ring',0)">${S.skin==="ring"?"Current":"Operate"}</button></div>
-    <div class="box"><b>Square Skin</b><button class="act-btn" style="background:#eab308;color:#000" onclick="buySkin('square',5000)">${S.skins.includes("square")?(S.skin==="square"?"Current":"Operate"):"5,000 ◈"}</button></div>`);
+    <div class="box"><b>Ring</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">The classic shape.</p>${skinBtn("ring",0)}</div>
+    <div class="box"><b>Square</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">All right angles.</p>${skinBtn("square",5000)}</div>
+    <div class="box"><b>Hexagon</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">The bestagons.</p>${skinBtn("hex",5000)}</div>
+    <div class="box"><b>Diamond</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Expensive and worth it.</p>${skinBtn("diamond",5000)}</div>
+    <div class="box"><b>Star</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Five directions, huh?</p>${skinBtn("star",5000)}</div>
+    <div class="box"><b>Neon</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">It's so bright!</p>${skinBtn("neon",5000)}</div>
+    <div class="box"><b>Cookie</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Who's this little guy?</p>${skinBtn("cookie",25000)}</div>`);
   if(!document.getElementById("m-daily").classList.contains("hidden")){
     const rem=86400000-(Date.now()-S.lastDaily);
     document.getElementById("daily-stat").textContent=`Streak: ${S.dailyDay}d`+(rem>0?` (Next in ${fmtTime(rem/1000)})`:"");
@@ -1633,36 +2061,99 @@ function renderRest(){
 function renderAch(t,b){curAchSub=t;b.parentNode.querySelectorAll(".sub-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");}
 
 const canvas=document.getElementById("cv"),ctx=canvas.getContext("2d");
+function drawPolyPath(ctx,cx,cy,r,sides,rot=-Math.PI/2,starRatio=0){
+  ctx.beginPath();
+  const pts=starRatio>0?sides*2:sides;
+  for(let k=0;k<=pts;k++){
+    const ang=rot+(k*Math.PI*2)/pts;
+    const rad=(starRatio>0&&k%2===1)?r*starRatio:r;
+    const x=cx+Math.cos(ang)*rad,y=cy+Math.sin(ang)*rad;
+    if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+}
 function drawCanvas(){
   const wrap=document.getElementById("cv-wrap"),sz=Math.max(120,Math.min(wrap.clientWidth,wrap.clientHeight)-12);
+  const tab0=document.getElementById("tab-0");
+  if(tab0)tab0.style.background=S.skin==="cookie"?"radial-gradient(circle at center,#451a03 0%,#1c0a00 85%)":"";
   if(canvas.width!==sz||canvas.height!==sz){canvas.width=sz;canvas.height=sz;}
   ctx.clearRect(0,0,sz,sz);
   const cx=sz/2,cy=sz/2,step=(sz*0.46)/10;
+  if(S.skin==="cookie"){
+    const pulse=Math.max(0,1-(performance.now()-(window._lastCookieTap||0))/140);
+    const r=sz*0.36*(1+pulse*0.07);
+    const spin=(S.rings.at(0)?.prog||0)*Math.PI*2;
+    ctx.save();
+    ctx.translate(cx,cy-10);
+    ctx.rotate(spin);
+    ctx.fillStyle="#d97706";ctx.strokeStyle="#92400e";ctx.lineWidth=Math.max(3,sz*0.02);
+    ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#451a03";
+    const chips=[[-0.42,-0.25,0.12],[0.35,-0.38,0.10],[0.45,0.18,0.13],[-0.15,0.42,0.11],[-0.05,-0.05,0.13],[0.15,0.22,0.09],[-0.45,0.25,0.09]];
+    chips.forEach(([ox,oy,cr])=>{
+      ctx.beginPath();ctx.arc(ox*r,oy*r,cr*r,0,Math.PI*2);ctx.fill();
+    });
+    ctx.restore();
+    ctx.fillStyle="#fde047";
+    ctx.font=`900 ${Math.max(13,Math.round(sz*0.075))}px system-ui,sans-serif`;
+    ctx.textAlign="center";
+    ctx.fillText(`cookies: ${(S.cvTaps||0).toLocaleString()}`,cx,sz-8);
+    return;
+  }
+
   for(let i=9;i>=0;i--){
-    const r=S.rings[i],spd=ringSpeed(i),solid=S.solid10&&spd>=10,prog=r.lv<=0?0:(solid?1:r.prog),rad=(i+1)*step;
+    const r=S.rings.at(i),spd=ringSpeed(i),solid=S.solid10&&spd>=10,prog=r.lv<=0?0:(solid?1:r.prog),rad=(i+1)*step;
+    const col=COLS.at(i).c;
     ctx.strokeStyle="#181c28";ctx.fillStyle="#181c28";ctx.lineWidth=step*0.72;
+    ctx.shadowBlur=0;
+
     if(S.skin==="square"){
       const s=rad*1.75;
-      if(i===0){ctx.fillRect(cx-s/2,cy-s/2,s,s);if(prog>0){ctx.fillStyle=COLS[0].c;ctx.fillRect(cx-s/2,cy-s/2,s*prog,s);}}
-      else{ctx.strokeRect(cx-s/2,cy-s/2,s,s);if(prog>0){ctx.strokeStyle=COLS[i].c;ctx.setLineDash([s*4*prog,s*4]);ctx.strokeRect(cx-s/2,cy-s/2,s,s);ctx.setLineDash([]);}}
+      if(i===0){ctx.fillRect(cx-s/2,cy-s/2,s,s);if(prog>0){ctx.fillStyle=col;ctx.fillRect(cx-s/2,cy-s/2,s*prog,s);}}
+      else{ctx.strokeRect(cx-s/2,cy-s/2,s,s);if(prog>0){ctx.strokeStyle=col;ctx.setLineDash([s*4*prog,s*4]);ctx.strokeRect(cx-s/2,cy-s/2,s,s);ctx.setLineDash([]);}}
+    }else if(S.skin==="hex"||S.skin==="diamond"||S.skin==="star"){
+      const sides=S.skin==="hex"?6:(S.skin==="diamond"?4:5);
+      const starR=S.skin==="star"?0.48:0;
+      const polyRad=S.skin==="star"?rad*1.12:rad;
+      const perim=polyRad*2*Math.PI;
+      if(i===0){
+        drawPolyPath(ctx,cx,cy,polyRad*0.95,sides,-Math.PI/2,starR);ctx.fill();
+        if(prog>0){
+          ctx.save();drawPolyPath(ctx,cx,cy,polyRad*0.95,sides,-Math.PI/2,starR);ctx.clip();
+          ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,polyRad*1.3,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.fill();
+          ctx.restore();
+        }
+      }else{
+        drawPolyPath(ctx,cx,cy,polyRad,sides,-Math.PI/2,starR);ctx.stroke();
+        if(prog>0){
+          ctx.strokeStyle=col;ctx.setLineDash([perim*prog,perim*2]);
+          drawPolyPath(ctx,cx,cy,polyRad,sides,-Math.PI/2,starR);ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
     }else if(i===0){
       ctx.beginPath();ctx.arc(cx,cy,rad*0.85,0,Math.PI*2);ctx.fill();
-      if(prog>0){ctx.fillStyle=COLS[0].c;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rad*0.85,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.fill();}
+      if(prog>0){
+        if(S.skin==="neon"){ctx.shadowBlur=16;ctx.shadowColor=col;}
+        ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rad*0.85,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.fill();
+      }
     }else{
       ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.stroke();
-      if(prog>0){ctx.strokeStyle=COLS[i].c;ctx.beginPath();ctx.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.stroke();}
+      if(prog>0){
+        if(S.skin==="neon"){ctx.shadowBlur=16;ctx.shadowColor=col;}
+        ctx.strokeStyle=col;ctx.beginPath();ctx.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.stroke();
+      }
     }
   }
+  ctx.shadowBlur=0;
 }
-
 let lastT=performance.now(),saveTimer=0;
 function loop(now){
   const realDt=Math.min(0.25,(now-lastT)/1000);lastT=now;S.realTime+=realDt;
-  S.realTime=(S.realTime||0)+realDt;
   if(S.spd>1){const d=(S.spd-1)*realDt;if(S.tf>=d)S.tf-=d;else{S.tf=0;S.spd=1;}}
   const dt=realDt*S.spd;S.playTime+=dt;
   if(S.runChal!==7){
-    const sdb=sdBoost()*sb("gen")*Math.pow(2,infUpgCount(2));
+    const sdb=sdBoost()*sb("gen")*Math.pow(2,infUpgCount(2))*achPerk().gen;
     for(let i=9;i>=1;i--)S.gens[i-1].amt=clamp(S.gens[i-1].amt+S.gens[i].amt*sdb*dt);
     S.gp=clamp(S.gp+S.gens[0].amt*sdb*dt);
   }
@@ -1677,10 +2168,86 @@ function loop(now){
       addScore(clamp(calcRevGain(topProduct(),ce)*loops));
     }
   }
-  if(S.auto.rings)for(let i=9;i>=0;i--)buyRing(i);
-  if(S.auto.pres&&S.score>=1e-80)doPrestige();
-  if(S.auto.inf&&S.score>=1)doInfinity();
-  if(S.auto.gens)for(let i=9;i>=0;i--)buyGen(i);
+
+  const au=ensureSpinnyAuto();
+  S.presRunTime=(S.presRunTime||0)+dt;
+  S.promRunTime=(S.promRunTime||0)+dt;
+  S.infRunTime=(S.infRunTime||0)+dt;
+
+  // --- SPINNY AUTOMATION ---
+  // 1. Automate Ascensions (Unlocks at 2 Infinities)
+  if(S.infs>=2){
+    for(let i=0;i<10;i++){
+      if(au.ringAscs.at(i)&&S.rings[i].lv>=ringCap(i))ascendRing(i,false);
+    }
+  }
+
+  // 2. Automate Purchases (Unlocks at 1 Infinity)
+  if(S.infs>=1){
+    for(let i=9;i>=0;i--){
+      const pct=au.ringPcts.at(i)||0;
+      if(pct>0&&ringCost(i)<=S.score*(pct/100))buyRing(i,false);
+    }
+  }
+
+  // 3. Automate Prestige (Unlocks with Inner Ring of Infinity Upgrades)
+  const uPres=Array.of(0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24).every(r=>S.infUpgs.includes(r));
+  if(uPres&&au.presOn){
+    const pg=prestigeGain();
+    if(pg.can&&(pg.exp-S.pExp)>=au.presExp&&(pg.mult/S.pMult)>=Math.max(1.01,au.presMult)&&S.presRunTime>=au.presTime){
+      doPrestige();
+      S.presRunTime=0;
+    }
+  }
+
+  // 4. Automate Promote (Unlocks with Stars / A Star In The Sky)
+  if(S.infUpgs.includes(12)&&au.promOn&&au.promRules.length){
+    for(const rule of au.promRules){
+      const gain=typeof promGain==="function"?promGain(rule.idx):1;
+      if(gain>=rule.lv&&S.promRunTime>=rule.sec&&S.score*1.0001>=promCost(rule.idx)){
+        buyProm(rule.idx);
+        S.promRunTime=0;
+        break;
+      }
+    }
+  }
+
+  // --- INFINITY AUTOMATION ---
+  // 5. Automate Infinity & IP Adjuster (Unlocks at 1 Eternity; Auto-Inf requires Broken Infinity)
+  if(S.etrs>=1){
+    if(au.ipAdjOn){
+      au.infMinIp=clamp(Math.max(1,S.ip)*Math.max(1,au.ipAdjMult));
+    }
+    if(au.infOn&&S.breakInf&&S.score>=1){
+      const ipGain=typeof infGain==="function"?ipGain():1;
+      if(ipGain>=au.infMinIp&&S.infRunTime>=au.infTime){
+        doInfinity();
+        S.infRunTime=0;
+      }
+    }
+  }
+
+  // 6. Auto-buy Infinity Upgrades & Automate Generators (Unlocks at 2 Eternities)
+  if(S.etrs>=2){
+    if(au.infUpgOuter)Array.of(0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24).forEach(id=>buyInfUpg(id));
+    if(au.infUpgInner)Array.of(6,7,8,11,13,16,17,18).forEach(id=>buyInfUpg(id));
+    if(au.infUpgCenter)buyInfUpg(12);
+    for(let i=9;i>=0;i--){
+      if(au.genCols.at(i))buyGen(i);
+    }
+  }
+
+  // 7. Automate Stars, Star Upgrades & Stardust Upgrades (Unlocks at 5 Eternities)
+  if(S.etrs>=5){
+    if(au.starOn&&typeof buyStar==="function")buyStar();
+    Array.of(0,1).forEach(idx=>{
+      if(au.starUpgs.at(idx)&&typeof buyStarUpg==="function")buyStarUpg(idx);
+    });
+    Array.of(0,1,2,3).forEach(idx=>{
+      if(au.sdUpgs.at(idx)&&typeof buySdUpg==="function")buySdUpg(idx);
+    });
+  }
+
   ACHS.forEach((a,idx)=>{
     if(!S.achs.includes(idx)&&a.c(S)){
       S.achs.push(idx);
@@ -1694,7 +2261,6 @@ function loop(now){
   saveTimer+=realDt;if(saveTimer>=10){saveTimer=0;saveGame();}
   requestAnimationFrame(loop);
 }
-
 let bgmCtx=null,bgmGain=null,sfxGain=null,bgmTimer=null,bgmOn=false,sfxOn=true;
 const BGM_CHORDS=[
   [146.83,220.00,261.63,329.63],
