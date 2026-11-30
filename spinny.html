@@ -30,6 +30,51 @@ body{background:var(--bg);color:#f1f5f9;height:100dvh;display:flex;flex-directio
 #buy-mode{position:absolute;left:calc(100% + 6px);top:0;bottom:0;width:52px;z-index:10;background:linear-gradient(180deg,#1e293b,#0f172a);color:#38bdf8;border:1px solid #334155;border-radius:6px;font-weight:900;font-size:.76rem;letter-spacing:.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .15s,color .15s,transform .08s;}
 #buy-mode:hover{border-color:#38bdf8;color:#f8fafc;}
 #buy-mode:active{transform:scale(.96);}
+.mob-bulk-col{display:none;}
+@media (max-width:780px){
+  .mob-bulk-col{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    position:absolute;
+    left:calc(100% + 6px);
+    top:42px;
+    width:52px;
+    z-index:10;
+  }
+  .mob-bulk-col button{
+    width:100%;
+    padding:7px 2px;
+    font-size:.66rem;
+    font-weight:900;
+    line-height:1.1;
+    border-radius:6px;
+    border:none;
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.45);
+  }
+}
+.mob-bulk-row{display:none;}
+@media (max-width:780px){
+  .mob-bulk-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    margin:4px 0;
+  }
+  .mob-bulk-row button{
+    padding:8px 6px;
+    font-size:.78rem;
+    font-weight:900;
+    border-radius:6px;
+    border:none;
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.4);
+  }
+}
+
 
 /* Center Stage */
 #center-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;padding:4px}
@@ -271,6 +316,18 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
 }
 
 /* Mobile Layout */
+.mob-bulk-row{
+  display:none;
+}
+@media (max-width:780px){
+  .mob-bulk-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    margin-top:6px;
+  }
+}
+
 @media (max-width:780px){
   body{overflow:hidden}
   #top-formula{
@@ -479,13 +536,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
   <div id="main-view">
     <!-- TAB 0: SPINNY -->
     <div id="tab-0" class="tab-pane active">
-      <div style="display:flex;flex-direction:column;gap:6px;min-height:0">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <button class="act-btn" style="background:#16a34a;color:#fff;padding:7px;font-weight:800" onpointerdown="buyAllRings()" onclick="buyAllRings()">Buy All</button>
-          <button class="act-btn" style="background:#2563eb;color:#fff;padding:7px;font-weight:800" onpointerdown="ascendAllRings()" onclick="ascendAllRings()">Ascend All</button>
-        </div>
-        <div id="ring-col" style="flex:1;min-height:0;overflow-y:auto"></div>
-      </div>
+      <div id="ring-col"></div>
       <div id="center-col">
         <div id="score-disp">1.00e-100 ⊙</div>
         <div id="cv-wrap"><canvas id="cv"></canvas></div>
@@ -1256,6 +1307,23 @@ function addScore(add){
   if(S.score>S.maxScore)S.maxScore=S.score;
   if(S.score>=1&&!S.breakInf)doInfinity(true);
 }
+function buyAllRings(){
+  let bought=true;
+  while(bought){
+    bought=false;
+    for(let i=9;i>=0;i--){
+      if(ringCost(i)<=S.score&&S.rings.at(i).lv<ringCap(i)){
+        buyRing(i,false);
+        bought=true;
+      }
+    }
+  }
+}
+function ascendAllRings(){
+  for(let i=0;i<10;i++){
+    if(S.rings.at(i).lv>=ringCap(i))ascendRing(i,false);
+  }
+}
 function buyRing(i,manual=true){
   if(S.runChal===8&&S.rings.at(i).lv>=1)return;
   const r=S.rings[i],cap=ringCap(i),mode=BUY_MODES[S.buyIdx];
@@ -1274,23 +1342,6 @@ function ascendRing(i,manual=true){
   if(r.lv<cap)return;
   r.lv=1;r.asc++;r.prog=0;
   if(manual)playSfx("asc");
-}
-function buyAllRings(){
-  let bought=true;
-  while(bought){
-    bought=false;
-    for(let i=9;i>=0;i--){
-      if(ringCost(i)<=S.score&&S.rings.at(i).lv<ringCap(i)){
-        buyRing(i,false);
-        bought=true;
-      }
-    }
-  }
-}
-function ascendAllRings(){
-  for(let i=0;i<10;i++){
-    if(S.rings.at(i).lv>=ringCap(i))ascendRing(i,false);
-  }
 }
 function ascendAll(manual=true){
   let did=false;
@@ -1628,8 +1679,20 @@ function buildStatic(){
     btn.onclick=()=>buyRing(i);
     btn.onmouseenter=(e)=>{hovRing=i;moveTip(e);};btn.onmouseleave=()=>{hovRing=-1;document.getElementById("tip").classList.add("hidden");};
     row.appendChild(btn);
-
-    if(i===0){const bm=document.createElement("button");bm.id="buy-mode";bm.textContent="MAX";bm.onclick=()=>{S.buyIdx=(S.buyIdx+1)%BUY_MODES.length;};row.appendChild(bm);}
+    if(i===0){const bm=document.createElement("button");bm.id="buy-mode";bm.textContent="MAX";bm.onclick=e=>{e.stopPropagation();S.buyIdx=(S.buyIdx+1)%BUY_MODES.length;};row.appendChild(bm);}
+    rc.appendChild(row);
+    if(i===0){
+      row.style.position="relative";
+      const bm=document.createElement("button");
+      bm.id="buy-mode";
+      bm.textContent="MAX";
+      bm.onclick=e=>{e.stopPropagation();S.buyIdx=(S.buyIdx+1)%BUY_MODES.length;};
+      row.appendChild(bm);
+      const br=document.createElement("div");
+      br.className="mob-bulk-row";
+      br.innerHTML=`<button style="background:#16a34a" onpointerdown="buyAllRings()" onclick="buyAllRings()">Buy All</button><button style="background:#2563eb" onpointerdown="ascendAllRings()" onclick="ascendAllRings()">Ascend All</button>`;
+      rc.appendChild(br);
+    }
     rc.appendChild(row);
   });
   const ig=document.getElementById("inf-grid");
