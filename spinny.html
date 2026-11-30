@@ -1054,7 +1054,7 @@ function showAchToast(a,idx){
   el.innerHTML=`
     <div class="ach-toast-ico">${a.ico}</div>
     <div style="min-width:0">
-      <div style="font-size:.68rem;font-weight:900;color:${isSec?"#c084fc":"#4ade80"};text-transform:uppercase;letter-spacing:.4px">${isSec?"Secret Unlocked!":"Achievement Unlocked!"} (${num})</div>
+      <div style="font-size:.68rem;font-weight:900;color:${isSec?"#c084fc":"#4ade80"};letter-spacing:.4px">${isSec?"Secret Unlocked!":"Achievement Unlocked!"} (${num})</div>
       <div style="font-size:.86rem;font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.n}</div>
       <div style="font-size:.74rem;font-weight:800">${fmtAchRew(a.rew,true)}</div>
       <div style="font-size:.70rem;font-weight:700;color:${isSec?"#d8b4fe":"#86efac"}">${a.perk}</div>
