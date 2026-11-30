@@ -504,6 +504,10 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
   }
 }
 
+*, *::before, *::after {
+  border-radius: 0px !important;
+}
+
 </style>
 </head>
 <button id="btn-dbg" class="hidden" onclick="openModal('m-dbg')" style="position:fixed;bottom:10px;left:10px;z-index:990;background:#dc2626;color:#fff;border:1px solid #f87171;border-radius:6px;padding:4px 10px;font-weight:900;font-size:.75rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.6)">DEBUG</button>
@@ -1139,7 +1143,7 @@ function achPerk(){
     else if((m=p.match(/^x([\d.]+)\s+Loop Speed$/i)))res.spd*=parseFloat(m.at(1));
     else if((m=p.match(/^x([\d.]+)\s+first 3 Colors' Mult$/i)))res.rgb*=parseFloat(m.at(1));
     else if((m=p.match(/^P\. Mult gain \^([\d.]+)$/i)))res.pPow*=parseFloat(m.at(1));
-    else if((m=p.match(/^Promotions are (\d+(?:\.\d+)?)% stronger$/i)))res.prom+=parseFloat(m.at(2))/100;
+    else if((m=p.match(/^Promotions are (\d+(?:\.\d+)?)% stronger$/i)))res.prom+=parseFloat(m.at(1))/100;
     else if((m=p.match(/^x([\d.]+)\s+IP gain$/i)))res.ip*=parseFloat(m.at(1));
     else if((m=p.match(/^x([\d.]+)\s+Generator gain$/i)))res.gen*=parseFloat(m.at(1));
     else if((m=p.match(/^x([\d.]+)\s+Stardust gain$/i)))res.sd*=parseFloat(m.at(1));
@@ -1241,7 +1245,7 @@ function fmtTime(sec){
   return h>0?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
 }
 const sb=(id)=>1+(S.shop[id]||0)*(SHOP_DEFS.find(x=>x.id===id)?.step||0);
-const promMult=(i)=>1+S.proms.at(i)*(i===3?0.25:0.5)*(1+S.proms.at(3)*0.25)*achPerk().prom;
+const promMult=(i)=>clamp(1+(S.proms.at(i)||0)*(i===3?0.25:0.5)*(1+(S.proms.at(3)||0)*0.25)*(achPerk().prom||1));
 const infUpgCount=(mod)=>S.infUpgs.filter(id=>id<24&&id%3===mod).length;
 
 function canDebug(){
