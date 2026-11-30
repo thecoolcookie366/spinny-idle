@@ -926,7 +926,7 @@ const INF_UPGS=(()=>{
 })();
 const CHALS=Array.from({length:9},(_,i)=>({id:i,n:`Challenge #${i+1}`,desc:Array.of(
   "Ring speeds divided by 4","Ascensions give half power","Prestige Mult disabled","Promotions disabled",
-  "Only first 5 rings active","Common Exponent -0.25","Ring costs scale 1.5x faster","Generators disabled","Rings cannot Ascend and are capped at Level 1"
+  "Only first 5 rings active","Common Exponent -0.08","Ring costs scale 1.5x faster","Generators disabled","Rings cannot Ascend and are capped at Level 1"
 ).at(i)}));
 let achCat=0,hideDoneAchs=false;
 const ACH_CATS=[
@@ -1268,7 +1268,7 @@ function ringGain(i){
   return clamp(COLS[i].bm*ascPow*promMult(0)*achMult()*pk.mult*(i<3?pk.rgb:1)*gpBoost*Math.pow(2.5,infUpgCount(0)));
 }
 function commonExp(){
-  let e=S.pExp+(S.shop.pexp||0)*0.02-(S.runChal===5?0.25:0)+S.sdUpgs[3]*0.03;
+  let e=S.pExp+(S.shop.pexp||0)*0.02-(S.runChal===5?0.08:0)+S.sdUpgs[3]*0.03;
   return Math.max(0.1,e);
 }
 function topProduct(){
