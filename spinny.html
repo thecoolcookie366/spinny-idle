@@ -2209,18 +2209,13 @@ const LB_TREE={
         title:"Most Challenges Completed",
         order:"val.desc",
         ready:()=>((S.infs||0)>=1||(S.ip||0)>=1),
-        val:()=>{
-          const src=S.chalDone||S.chals||S.cDone||[];
-          const arr=Array.isArray(src)?src:Object.values(src);
-          return Math.min(9,arr.filter(Boolean).length);
-        },
+        val:()=>Math.min(9,new Set(S.chals||[]).size),
         sub:()=>"",
         fmt:v=>`${Math.floor(v)} / 9`,
         myText:()=>{
           const unlocked=(S.infs||0)>=1||(S.ip||0)>=1;
-          const src=S.chalDone||S.chals||S.cDone||[];
-          const arr=Array.isArray(src)?src:Object.values(src);
-          return unlocked?`${Math.min(9,arr.filter(Boolean).length)} / 9`:"Locked (Unlock Infinity)";
+          const cnt=Math.min(9,new Set(S.chals||[]).size);
+          return unlocked?`${cnt} / 9`:"Locked (Unlock Infinity)";
         }
       },
       inf_stars:{
@@ -3624,9 +3619,6 @@ function loop(now){
   S.maxChoc=Math.max(S.maxChoc||0,S.choc||0);
     if(!S.isGuest){
     if(S.usedDebug)banFromLeaderboard("Debug mode used");
-    if(typeof window._prevSc==="number"&&S.score>1e5&&S.score>window._prevSc*1e18){
-      banFromLeaderboard("Impossible score jump detected");
-    }
     if(typeof window._prevInf==="number"&&(S.infs||0)>window._prevInf+500){
       banFromLeaderboard("Impossible Infinity jump detected");
     }
