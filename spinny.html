@@ -2336,16 +2336,18 @@ function setLbBoard(b){
 async function fetchLeaderboard(board=lbBoard){
   if(lbLoading)return;
   lbLoading=true;
+  lbMsg="Refreshing...";
   if(typeof renderModals==="function")renderModals();
   try{
     const cfg=getCurBoardCfg();
     const r=await fetch(`${SB_URL}/rest/v1/leaderboards?select=player_id,nickname,val,sub_info&board=eq.${board}&banned=eq.false&order=${cfg.order}&limit=10`,{
-      headers:{apikey:SB_KEY}
+      headers:{apikey:SB_KEY},
+      cache:"no-store"
     });
     if(r.ok){lbCaches[board]=await r.json();lbMsg="";}
     else lbMsg="Could not load ("+r.status+").";
   }catch(e){lbMsg="Offline or network blocked.";}
-  lbLoading=false;
+  finally{lbLoading=false;}
   checkServerBan();
   if(typeof renderModals==="function")renderModals();
 }
