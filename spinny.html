@@ -601,7 +601,7 @@ body.cursed-glitch::after{
       <button class="act-btn" style="width:auto;padding:4px 10px;background:#334155" onclick="closeModal('m-dbg')">✕</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px">
-      <button class="act-btn" style="background:#2563eb" onclick="S.score=clamp(S.score===0?1e-50:S.score*1e10)">Score ×1e10</button>
+      <button class="act-btn" style="background:#2563eb" onclick="S.score=clamp(S.score===0?1e-50:S.score*1e10)">Score x1e10</button>
       <button class="act-btn" style="background:#7c3aed" onclick="S.ip=clamp(S.ip+1e6);S.infs=Math.max(1,S.infs)">+1.00e6 IP</button>
       <button class="act-btn" style="background:#0891b2" onclick="S.ep=clamp(S.ep+1e4);S.etrs=Math.max(1,S.etrs)">+10,000 EP</button>
       <button class="act-btn" style="background:#eab308;color:#000" onclick="S.choc=MAX_CHOC">+Max Tokens ◈</button>
@@ -2427,20 +2427,77 @@ async function submitLeaderboard(board=lbBoard){
 }
 const OWNER_ID="p_d9o38efzswkmx4nwx65";
 let treasuryCache={tokens:0,total_donated:0};
+let jarCache={tokens:0,total_donated:0};
 
 async function fetchTreasury(){
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/dev_treasury?select=tokens,total_donated&owner_id=eq.${OWNER_ID}`,{
-      headers:{apikey:SB_KEY}
+    const r=await fetch(`${SB_URL}/rest/v1/dev_treasury?select=owner_id,tokens,total_donated,last_winner,last_amount,last_jackpot,claim_count&owner_id=in.(${OWNER_ID},COMMUNITY_JAR)`,{
+      headers:{apikey:SB_KEY},
+      cache:"no-store"
     });
     if(r.ok){
       const rows=await r.json();
-      if(rows.length)treasuryCache=rows[0];
+      rows.forEach(row=>{
+        if(row.owner_id===OWNER_ID)treasuryCache=row;
+        if(row.owner_id==="COMMUNITY_JAR")jarCache=row;
+      });
       if(typeof renderRest==="function")renderRest();
     }
   }catch(e){}
 }
-
+async function tossToJar(amt){
+  if((S.choc||0)<amt||S.isGuest||S.usedDebug||isLbBanned())return;
+  S.choc=Math.round(((S.choc||0)-amt)*1000)/1000;
+  saveGame();
+  if(typeof renderRest==="function")renderRest();
+  try{
+    await fetch(`${SB_URL}/rest/v1/rpc/toss_to_jar`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({amt})
+    });
+    fetchTreasury();
+  }catch(e){}
+}
+async function claimCommunityJar(){
+  if(S.isGuest||S.usedDebug||isLbBanned()){
+    alert("Guests and banned accounts cannot claim from the community jar.");
+    return;
+  }
+  const jackpot=Math.random()<0.01;
+  const curStok=Math.floor(S.sTokens||0);
+  const nextClaim=((jarCache.claim_count||0)+1)%10===0;
+  const mult=(jackpot?(curStok>0?2:3):1)*(nextClaim?2:1);
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/claim_community_jar`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({claimer_name:S.user||"Player",is_jp:jackpot,mult})
+    });
+    if(r.ok){
+      const pot=Number(await r.json())||0;
+      if(pot<=0){
+        alert("Someone just claimed the jar right before you! It's at 0 ◈.");
+        fetchTreasury();
+        return;
+      }
+      const wonTokens=Math.round(pot*mult*1000)/1000;
+      S.choc=Math.round(((S.choc||0)+wonTokens)*1000)/1000;
+      if(jackpot&&curStok>0){
+        S.sTokens=curStok*2;
+        alert(` Doubled your Special Tokens (${curStok} → ${S.sTokens} ❖) + won ${wonTokens.toFixed(3)} ◈${nextClaim?" (10th Claim 2x!)":""}!`);
+      }else if(jackpot){
+        alert(`0 ❖ so the jar TRIPLED (+${wonTokens.toFixed(3)} ◈)${nextClaim?" + 10th Claim 2x!":""}!`);
+      }else{
+        alert(`You claimed ${wonTokens.toFixed(3)} ◈ from the community jar${nextClaim?" (10th Claim 2x Bonus!)":""}!`);
+      }
+      saveGame();
+      fetchTreasury();
+      if(typeof renderRest==="function")renderRest();
+      if(typeof renderUI==="function")renderUI();
+    }
+  }catch(e){}
+}
 async function sendTokensToOwner(amt){
   const n=Number(amt)||0;
   if(n===0||S.isGuest||S.usedDebug||isLbBanned())return;
@@ -2766,12 +2823,12 @@ function renderUI(){
   if(dbgBtn)dbgBtn.classList.toggle("hidden",!canDebug());
   const f=document.getElementById("top-formula");
   const shopMult=sb("mult");
-  const extra=shopMult>1?`<span style="color:#64748b">×</span><span class="grad-boost">${fmt(shopMult)}</span>`:"";
+  const extra=shopMult>1?`<span style="color:#64748b">x</span><span class="grad-boost">${fmt(shopMult)}</span>`:"";
   f.innerHTML=COLS.map((c,i)=>{
     const m=S.rings[i].mult;
     const disp=m===0?1:(i===0?m:1+m);
     return`<span style="color:${c.c}">${fmt(disp)}</span>`;
-  }).join(`<span style="color:#64748b">×</span>`)+`<span style="color:#64748b">×</span><span style="color:#94a3b8">${fmt((S.pMult||1)*sb("pmult"))}</span>`+extra;
+  }).join(`<span style="color:#64748b">x</span>`)+`<span style="color:#64748b">x</span><span style="color:#94a3b8">${fmt((S.pMult||1)*sb("pmult"))}</span>`+extra;
 
   document.getElementById("score-disp").textContent=fmt(S.score)+" ⊙";
   const tp=topProduct(),ce=commonExp(),revGain=calcRevGain(tp,ce);
@@ -3395,7 +3452,25 @@ function renderRest(){
         : `<span style="font-size:.72rem;color:#94a3b8;font-style:italic">Whenever you spend tokens, it goes directly to cookie, for no reason at all.</span>`
       }
     </div>`;
-    setHtml(sbEl,vaultHtml+html);
+    const jarPot=Number(jarCache.tokens||0);
+    const nextNum=(jarCache.claim_count||0)+1;
+    const isMilestone=nextNum%10===0;
+    const lastWin=jarCache.last_winner
+      ?`Last claim: <b style="color:${jarCache.last_jackpot?'#fbbf24':'#e2e8f0'}">${jarCache.last_winner}</b> (+${Number(jarCache.last_amount||0).toFixed(3)} ◈${jarCache.last_jackpot?' ★ JACKPOT':''})`
+      :`No claims yet — be the first!`;
+    const jarHtml=`<div style="margin-bottom:12px;padding:10px;border-radius:6px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);font-size:.78rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="color:#34d399;font-weight:800">community jar <span style="font-weight:400;color:#94a3b8;font-size:.72rem">(1/1,000 of all token spending · claim #${nextNum}${isMilestone?' · <b style="color:#fbbf24">2x!</b>':''})</span></div>
+        <div style="color:#cbd5e1;margin-top:2px">currently: <b style="color:#34d399;font-size:.86rem">${jarPot.toFixed(3)}</b> ◈ · <span style="color:#94a3b8;font-size:.71rem">all-time: ${Number(jarCache.total_donated||0).toFixed(2)} ◈</span></div>
+        <div style="color:#94a3b8;font-size:.71rem;margin-top:2px">${lastWin}</div>
+        <div style="color:#fbbf24;font-size:.7rem;margin-top:2px">1% chance to 2x ❖ & 2x Jar (or 3x Jar if 0 ❖)</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="act-btn" style="background:#065f46;color:#a7f3d0;font-weight:800;padding:6px 8px;font-size:.74rem" ${(S.choc||0)<1||S.isGuest?"disabled":""} onclick="tossToJar(1)">+1 ◈</button>
+        <button class="act-btn" style="background:${jarPot>0?"#10b981":"#27272a"};color:${jarPot>0?"#052e16":"#71717a"};font-weight:900;padding:6px 12px" ${jarPot<=0?"disabled":""} onclick="claimCommunityJar()">claim!!!</button>
+      </div>
+    </div>`;
+    setHtml(sbEl,vaultHtml+jarHtml+html);
   }
   const skinBtn=(id,cost)=>{
     const own=id==="ring"||S.skins.includes(id),cur=S.skin===id;
