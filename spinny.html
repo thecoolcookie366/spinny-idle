@@ -2117,6 +2117,12 @@ function getPlayerId(){
 }
 
 function isLbBanned(){
+  if(!S.usedDebug&&S.banReason!=="Banned by admin"){
+    localStorage.removeItem("spinny_lb_ban");
+    delete S.lbBanned;
+    delete S.banReason;
+    return false;
+  }
   return !!(S.lbBanned||localStorage.getItem("spinny_lb_ban")==="1");
 }
 
@@ -2567,6 +2573,10 @@ function importSave(){
       {lbl:"Import",bg:"#16a34a",close:false,fn:(raw)=>{
         try{
           const d=JSON.parse(decodeURIComponent(escape(atob(raw.trim()))));
+          if(!d.usedDebug&&d.banReason!=="Banned by admin"){
+            delete d.lbBanned;delete d.banReason;
+            localStorage.removeItem("spinny_lb_ban");
+          }
           S=Object.assign(defState(),d);saveGame();location.reload();
         }
         catch(e){
