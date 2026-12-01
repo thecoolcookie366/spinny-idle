@@ -569,6 +569,28 @@ button, input, select {
   border: none !important;
 }
 
+@keyframes pageGlitch{
+  0%{transform:translate(0,0) skewX(0deg);filter:hue-rotate(0deg) contrast(1.1);}
+  20%{transform:translate(-5px,2px) skewX(-2deg);filter:drop-shadow(4px 0 0 rgba(255,0,60,.85)) drop-shadow(-4px 0 0 rgba(0,235,255,.85)) contrast(1.4);}
+  40%{transform:translate(6px,-2px) skewX(2.5deg);filter:drop-shadow(-5px 0 0 rgba(255,0,60,.9)) drop-shadow(5px 0 0 rgba(0,235,255,.9)) contrast(1.5);}
+  60%{transform:translate(-4px,-1px) skewX(-1.5deg);filter:drop-shadow(3px 1px 0 rgba(255,0,60,.85)) drop-shadow(-3px -1px 0 rgba(0,235,255,.85)) contrast(1.3);}
+  80%{transform:translate(4px,2px) skewX(1.5deg);filter:drop-shadow(-4px 0 0 rgba(255,0,60,.9)) drop-shadow(4px 0 0 rgba(0,235,255,.9)) contrast(1.4);}
+  100%{transform:translate(0,0) skewX(0deg);filter:none;}
+}
+body.cursed-glitch{
+  animation:pageGlitch 0.12s steps(2,end) infinite;
+  text-shadow:2px 0 rgba(255,0,60,.9),-2px 0 rgba(0,235,255,.9);
+}
+body.cursed-glitch::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:99999;
+  background:repeating-linear-gradient(0deg,rgba(255,0,60,.12) 0px,rgba(255,0,60,.12) 2px,rgba(0,235,255,.12) 2px,rgba(0,235,255,.12) 4px,transparent 4px,transparent 8px);
+  mix-blend-mode:screen;
+}
+
 </style>
 </head>
 <button id="btn-dbg" class="hidden" onclick="openModal('m-dbg')" style="position:fixed;bottom:10px;left:10px;z-index:990;background:#dc2626;color:#fff;border:1px solid #f87171;border-radius:6px;padding:4px 10px;font-weight:900;font-size:.75rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.6)">DEBUG</button>
@@ -1037,11 +1059,11 @@ function buyTfPack(sec,cost){
 }
 
 const TOKEN_PACKS=[
-  {id:"tp1",amt:2000,n:"Tokens Pack 1",desc:"Start your journey with 2,000 Tokens to bolster your ascent towards Infinity.",cost:1,tier:"normal",priceTxt:"1 ❖"},
-  {id:"tp2",amt:11000,n:"Tokens Pack 2",desc:"Access 10,000 Tokens, including a bonus 1,000, to turbocharge your progression.",cost:3,tier:"normal",priceTxt:"3 ❖"},
-  {id:"tp3",amt:50000,n:"Tokens Pack 3",desc:"Master your destiny with 40,000 Tokens, accompanied by an additional 10,000 Tokens.",cost:6,tier:"normal",priceTxt:"6 ❖"},
-  {id:"tp4",amt:130000,n:"Ultra Tokens Pack",desc:"Get the Ultra Pack with 130,000 Tokens! Includes 100,000 base Tokens plus a 30,000 bonus.",cost:10,tier:"epic",priceTxt:"10 ❖"},
-  {id:"tp5",amt:280000,n:"Legendary Tokens Pack",desc:"Become a legend with the 280,000 Tokens Pack! Get 200,000 base plus an 80,000 bonus.",cost:15,tier:"legendary",priceTxt:"15 ❖"}
+  {id:"tp1",amt:2000,n:"Tokens Pack 1",desc:"Start your journey with 2,000 Tokens for that Pre-Infinity grind.",cost:1,tier:"normal",priceTxt:"1 ❖"},
+  {id:"tp2",amt:11000,n:"Tokens Pack 2",desc:"Get 10,000 Tokens, including a bonus 1,000, to push towards Eternity.",cost:3,tier:"normal",priceTxt:"3 ❖"},
+  {id:"tp3",amt:50000,n:"Tokens Pack 3",desc:"Master your grind with 40,000 Tokens, added by an additional 10,000 Tokens.",cost:6,tier:"normal",priceTxt:"6 ❖"},
+  {id:"tp4",amt:130000,n:"Ultra Tokens Pack",desc:"Get this pack with 130,000 Tokens! Includes 100,000 base Tokens plus a 30,000 bonus.",cost:10,tier:"epic",priceTxt:"10 ❖"},
+  {id:"tp5",amt:280000,n:"Legendary Tokens Pack",desc:"Become a legend with the 280,000 Tokens! Get 200,000 base plus an 80,000 bonus.",cost:15,tier:"legendary",priceTxt:"15 ❖"}
 ];
 
 function buyTokenPack(idx){
@@ -1457,8 +1479,8 @@ function isTabUnlocked(t){
   if(t===1)return S.infs>0||S.ip>0||S.maxScore>=1;
   if(t===2)return S.etrs>0||S.ep>0||S.maxScore>=1e10;
   if(t===3)return S.reas>0||(S.cookies&&S.cookies.length>0)||S.maxScore>=1e200;
-  if(t===4)return S.prestiges>0||S.maxScore>=1e-90;
-  if(t===5)return S.infs>0;
+  if(t===4)return S.infs>0;
+  if(t===5)return S.prestiges>0||S.maxScore>=1e-90;
   if(t===10)return (S.realTime||0)>=300;
   return true;
 }
@@ -1466,8 +1488,8 @@ const TAB_HINTS={
   1:"Reach 1.00 ⊙",
   2:"Reach 1.00e10 ⊙",
   3:"Reach 1.00e200 ⊙",
-  4:"Prestige once",
-  5:"Infinite once"
+  4:"Infinite once",
+  5:"Prestige once"
 }
 function getTabHint(idx){
   if(idx===10){
@@ -1506,25 +1528,25 @@ function fmtLetters(idx){
 function fmt(n){
   const mode=String(S.not||"sci");
   if(mode==="blind")return" ";
-  if(n===0)return mode==="cursed"?curse("0.00"):"0.00";
-  if(!Number.isFinite(n)||n>=MAX_NUM)n=1.7976931348623157e308;
-
   const curse=str=>{
     if(mode!=="cursed")return str;
-    const cur="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-    let seed=Math.floor(Date.now()/2000);
+    const now=Date.now();
+    if((now%10000)<2000){
+      const cycle=(Math.floor(now/10000)*2654435761)>>>0;
+      return(cycle%100)===0?"THENDISNEAR":"[REDACTED]";
+    }
+    const cur="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*?~+=<>§¶†‡¥€£¢∞≈≠≤≥∆∑∏√∫∂∇⊕⊗⊥∠∴∵◊◈❖✦✧★☆☠☢☣♻⚔⚙⚛⚜⚠✔✖✚✜✝✞✟✠✡☸☯☮♠♣♥♦♪♫♬⌘⌥⌫⌦⌧⍾⎋⏎⏏⏻⏼▲▼◄►◀▶◆●○◎◉◌◍◐◑◒◓◔◕◖◗☀☁☂☃☄☽☾".split("");
+    let seed=(Math.floor(now/5)^(str.length*2654435761))>>>0;
     for(let i=cur.length-1;i>0;i--){
       seed=(seed*1664525+1013904223)>>>0;
       const j=seed%(i+1);
       [cur[i],cur[j]]=[cur[j],cur[i]];
     }
-    return str.replace(/[0-9]/g,d=>cur[+d]);
+    return str.replace(/[0-9a-zA-Z.,]/g,(ch,idx)=>cur[(ch.charCodeAt(0)+idx*7)%cur.length]);
   };
-
   if(n===0)return curse("0.00");
-  const sign=n<0?"-":"";
-  const abs=Math.abs(n);
-
+  if(!Number.isFinite(n)||n>=MAX_NUM)n=1.7976931348623157e308;
+  const sign=n<0?"-":"",abs=Math.abs(n);
   if(mode==="log")return`${sign}e${Math.log10(abs).toFixed(2)}`;
   if(abs>=0.01&&abs<1e6)return curse(n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
 
@@ -1900,9 +1922,9 @@ const HELP_DATA=[
     {t:"Part 4b: Generators",c:"#22c55e",b:"Buy Generators to earn GP, giving you more multi! They're really useful."},
     {t:"Part 4c: Infinity Challenges",c:"#14b8a6",b:"Complete them to get bonus IP and be able to break infinity! Try them once every sometimes, because they could become easier!"},
     {t:"Part 5: Break Infinity → Stars (1e6 IP)",c:"#06b6d4",b:"At 9/9 challenges, click Break Infinity. You will get tons of IP. Reach 1e6 to unlock Stars!"},
-    //{t:"Part 6: Stars → Eternity (→ 1e10 ⊙)",c:"#3b82f6",b:"Unlock Stars as soon as you can afford them, upgrade Star Base and Star Exponent, and let Stardust (SD) supercharge your Generators until your Score blasts past 1.00e10 ⊙."},
-    //{t:"Part 7: Eternity → Reality (1e10 → 1e200 ⊙)",c:"#a855f7",b:"Eternate at 1.00e10 ⊙ for Eternity Points (EP). Rush early Eternity Milestones to keep Infinity Upgrades and Break Infinity on reset, unlock Animals, allocate Lab ExP, clear Eternity Challenges, and push Time Dilation."},
-    //{t:"Part 8: Reality → Endgame (1e200 → 1.79e308 ⊙)",c:"#ec4899",b:"At 1.00e200 ⊙, trigger Reality to bake Reality Cookies with powerful rarity bonuses, equip Zodiacs, conquer Trials and Attacks, and push your exponents all the way to the 1.79e308 ⊙ hardcap."}
+    {t:"Part 6: Stars → Eternity (→ 1e10 ⊙)",c:"#3b82f6",b:"Buy stars, star upgrades, and stardust upgrades to push past 1.00e10 ⊙ and go eternal."},
+    {t:"Part 7: Eternity → Reality (1e10 → 1e200 ⊙)",c:"#a855f7",b:"wait for the update lol"},
+    {t:"Part 8: Reality → Endgame (1e200 → 1.79e308 ⊙)",c:"#ec4899",b:"be patient son"}
   ]
 ];
 
@@ -1978,7 +2000,13 @@ function redeemCode(){
       hint:"Requires at least 1 Reality (ℝ)!",
       run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+25000);S.sTokens=(S.sTokens||0)+2;},
       ok:"+25,000 Tokens ◈ & +2 S-Tokens! ❖"
-    }
+    },
+    THENDISNEAR:{
+      req:()=>(S.choc||0)>=15000,
+      hint:"Requires at least 15,000 Tokens ◈!",
+      run:()=>{S.choc=(S.choc||0)-15000;S.sTokens=(S.sTokens||0)+3;},
+      ok:"-15,000 Tokens ◈ & +3 Special Tokens! ❖"
+    },
   };
 
   const p=PROMOS[code];
@@ -2279,6 +2307,7 @@ function renderModals(){
 }
 
 function renderUI(){
+  document.body.classList.toggle("cursed-glitch",String(S.not)==="cursed"&&(Date.now()%10000)<2000);
   const dbgBtn=document.getElementById("btn-dbg");
   if(dbgBtn)dbgBtn.classList.toggle("hidden",!canDebug());
   const f=document.getElementById("top-formula");
@@ -3276,7 +3305,53 @@ function ensureAudio(){
 function playBgmStep(){
   if(!bgmOn||!bgmCtx)return;
   const now=bgmCtx.currentTime;
+  const isCursed=String(S.not)==="cursed";
   const chord=BGM_CHORDS[Math.floor(bgmStep/4)%BGM_CHORDS.length];
+
+  if(isCursed){
+    const root=(chord[0]||110)*0.5;
+    const scale=[1, 1.0595, 1.2599, 1.3348, 1.4983, 1.5874, 1.8877, 2];
+    const pattern=[0, 7, 4, 5, 3, 4, 1, 0, 0, 7, 5, 4, 6, 4, 2, 1];
+
+    for(let sub=0;sub<4;sub++){
+      const t=now+sub*0.14;
+      const idx=(bgmStep*4+sub)%pattern.length;
+      const mult=scale[pattern[idx]];
+
+      if(sub%2===0){
+        const bass=bgmCtx.createOscillator(),bg=bgmCtx.createGain();
+        bass.type="sawtooth";
+        bass.frequency.setValueAtTime(root*(sub===2?1.4983:1),t);
+        bg.gain.setValueAtTime(0.0001,t);
+        bg.gain.exponentialRampToValueAtTime(0.065,t+0.015);
+        bg.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+        bass.connect(bg);bg.connect(bgmGain);
+        bass.start(t);bass.stop(t+0.14);
+      }
+
+      const lead=bgmCtx.createOscillator(),lg=bgmCtx.createGain();
+      lead.type="square";
+      lead.frequency.setValueAtTime(root*4*mult,t);
+      lg.gain.setValueAtTime(0.0001,t);
+      lg.gain.exponentialRampToValueAtTime(0.032,t+0.01);
+      lg.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+      lead.connect(lg);lg.connect(bgmGain);
+      lead.start(t);lead.stop(t+0.13);
+
+      const hat=bgmCtx.createOscillator(),hg=bgmCtx.createGain();
+      hat.type="triangle";
+      hat.frequency.setValueAtTime(sub===2?240:1400,t);
+      hat.frequency.exponentialRampToValueAtTime(sub===2?65:600,t+0.05);
+      hg.gain.setValueAtTime(sub===2?0.05:0.018,t);
+      hg.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
+      hat.connect(hg);hg.connect(bgmGain);
+      hat.start(t);hat.stop(t+0.07);
+    }
+
+    bgmStep++;
+    return;
+  }
+
   if(bgmStep%4===0){
     chord.forEach(freq=>{
       const osc=bgmCtx.createOscillator(),g=bgmCtx.createGain();
