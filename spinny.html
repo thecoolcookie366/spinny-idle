@@ -2099,47 +2099,13 @@ function claimDaily(){
 }
 const SB_URL="https://vkwgleixgbrteqjapgig.supabase.co";
 const SB_KEY="sb_publishable_gsf1jj76JxwFg0QXZss0fg_qtX0Bzdz";
-let lbTop10Cache=[],lbLoading=false,lbMsg="";
+let lbCat="general",lbBoard="gen_score",lbCaches={},lbLoading=false,lbMsg="";
 
 function getPlayerId(){
   let id=localStorage.getItem("spinny_pid");
   if(!id){id="p_"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("spinny_pid",id);}
   return id;
 }
-
-async function fetchFastestEternity(){
-  if(lbLoading)return;
-  lbLoading=true;
-  if(typeof renderModals==="function")renderModals();
-  try{
-    const r=await fetch(`${SB_URL}/rest/v1/fastest_eternity?select=player_id,nickname,time_sec,infs&banned=eq.false&order=time_sec.asc&limit=10`,{
-      headers:{apikey:SB_KEY}
-    });
-    if(r.ok){lbTop10Cache=await r.json();lbMsg="";}
-    else lbMsg="Could not load leaderboard ("+r.status+").";
-  }catch(e){lbMsg="Offline or network blocked.";}
-  lbLoading=false;
-  checkServerBan();
-  if(typeof renderModals==="function")renderModals();
-}
-
-async function checkServerBan(){
-  if(S.isGuest||isLbBanned())return;
-  try{
-    const pid=encodeURIComponent(getPlayerId());
-    const r=await fetch(`${SB_URL}/rest/v1/fastest_eternity?select=banned&player_id=eq.${pid}`,{
-      headers:{apikey:SB_KEY}
-    });
-    if(r.ok){
-      const rows=await r.json();
-      if(rows.length&&rows[0].banned===true){
-        banFromLeaderboard("Banned by admin");
-        if(typeof renderModals==="function")renderModals();
-      }
-    }
-  }catch(e){}
-}
-
 
 function isLbBanned(){
   return !!(S.lbBanned||localStorage.getItem("spinny_lb_ban")==="1");
@@ -2153,16 +2119,191 @@ function banFromLeaderboard(reason){
   saveGame();
 }
 
-async function submitFastestEternity(){
+function isV1000(){
+  const el=document.querySelector(".ver-tag")||Array.from(document.querySelectorAll("span")).find(s=>s.textContent.includes("Version:"));
+  return !!(el&&el.textContent.includes("#1.000"));
+}
+
+const LB_TREE={
+  general:{
+    label:"General",
+    color:"#38bdf8",
+    boards:{
+      gen_score:{
+        label:"Score",
+        title:"Highest Score",
+        order:"val.desc",
+        ready:()=>(S.maxScore||0)>=1,
+        val:()=>Number(Math.log10(Math.max(1,S.maxScore||1)).toFixed(4)),
+        sub:()=>fmt(S.maxScore||0)+" ⊙",
+        fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" ⊙",
+        myText:()=>fmt(S.maxScore||0)+" ⊙"
+      },
+      gen_time:{
+        label:"Playtime",
+        title:"Longest Total Playtime",
+        order:"val.desc",
+        ready:()=>(S.playTime||0)>=60,
+        val:()=>Math.floor(S.playTime||0),
+        sub:()=>fmt(S.maxScore||0)+" ⊙",
+        fmt:v=>fmtTime(v),
+        myText:()=>fmtTime(S.playTime||0)
+      }
+    }
+  },
+  infinity:{
+    label:"Infinity",
+    color:"#f59e0b",
+    boards:{
+      inf_count:{
+        label:"Most Infinities",
+        title:"Most Infinities",
+        order:"val.desc",
+        ready:()=>(S.infs||0)>=1,
+        val:()=>Math.floor(S.infs||0),
+        sub:()=>fmt(S.ip||0)+" ∞P",
+        fmt:v=>fmt(v)+" ∞",
+        myText:()=>fmt(Math.floor(S.infs||0))+" ∞"
+      },
+      inf_ip:{
+        label:"Max IP",
+        title:"Highest Infinity Points",
+        order:"val.desc",
+        ready:()=>(S.ip||0)>=1,
+        val:()=>Number(Math.log10(Math.max(1,S.ip||1)).toFixed(4)),
+        sub:()=>fmt(S.ip||0)+" ∞P",
+        fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" ∞P",
+        myText:()=>fmt(S.ip||0)+" ∞P"
+      }
+    }
+  },
+  eternity:{
+    label:"Eternity",
+    color:"#c084fc",
+    boards:{
+      etr_count:{
+        label:"Most Eternities",
+        title:"Most Eternities",
+        order:"val.desc",
+        ready:()=>(S.etrs||0)>=1,
+        val:()=>Math.floor(S.etrs||0),
+        sub:()=>fmt(S.ep||0)+" ΣP",
+        fmt:v=>fmt(v)+" Σ",
+        myText:()=>fmt(Math.floor(S.etrs||0))+" Σ"
+      },
+      etr_ep:{
+        label:"Max EP",
+        title:"Highest Eternity Points",
+        order:"val.desc",
+        ready:()=>(S.ep||0)>=1,
+        val:()=>Number(Math.log10(Math.max(1,S.ep||1)).toFixed(4)),
+        sub:()=>fmt(S.ep||0)+" ΣP",
+        fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" ΣP",
+        myText:()=>fmt(S.ep||0)+" ΣP"
+      }
+    }
+  },
+  reality:{
+    label:"Reality",
+    color:"#34d399",
+    boards:{
+      rea_count:{
+        label:"Most Realities",
+        title:"Most Realities",
+        order:"val.desc",
+        ready:()=>(S.reas||0)>=1,
+        val:()=>Math.floor(S.reas||0),
+        sub:()=>fmtTime(S.playTime||0),
+        fmt:v=>fmt(v)+" Ω",
+        myText:()=>fmt(Math.floor(S.reas||0))+" Ω"
+      }
+    }
+  },
+  events:{
+    label:"Events",
+    color:"#f43f5e",
+    boards:{
+      evt_v1_etr1e10:{
+        label:"v1.000 Race",
+        title:"Event: Fastest to 1.00e10 ⊙ (Version #1.000 only)",
+        order:"val.asc",
+        v1Only:true,
+        ready:()=>isV1000()&&S.bestEtr1e10Time>=5,
+        val:()=>Number(S.bestEtr1e10Time.toFixed(2)),
+        sub:()=>`${Math.floor(S.infs||0)} ∞`,
+        fmt:v=>fmtTime(v),
+        myText:()=>!isV1000()?"Locked (The version is not #1.000)":(S.bestEtr1e10Time>=5?fmtTime(S.bestEtr1e10Time):"Not reached yet")
+      }
+    }
+  }
+};
+
+function getCurBoardCfg(){
+  const cat=LB_TREE[lbCat]||LB_TREE.general;
+  return cat.boards[lbBoard]||Object.values(cat.boards)[0];
+}
+
+function setLbCat(c){
+  lbCat=c;
+  lbBoard=Object.keys((LB_TREE[c]||LB_TREE.general).boards)[0];
+  lbMsg="";
+  fetchLeaderboard(lbBoard);
+}
+
+function setLbBoard(b){
+  lbBoard=b;
+  lbMsg="";
+  fetchLeaderboard(b);
+}
+
+async function fetchLeaderboard(board=lbBoard){
+  if(lbLoading)return;
+  lbLoading=true;
+  if(typeof renderModals==="function")renderModals();
+  try{
+    const cfg=getCurBoardCfg();
+    const r=await fetch(`${SB_URL}/rest/v1/leaderboards?select=player_id,nickname,val,sub_info&board=eq.${board}&banned=eq.false&order=${cfg.order}&limit=10`,{
+      headers:{apikey:SB_KEY}
+    });
+    if(r.ok){lbCaches[board]=await r.json();lbMsg="";}
+    else lbMsg="Could not load ("+r.status+").";
+  }catch(e){lbMsg="Offline or network blocked.";}
+  lbLoading=false;
+  checkServerBan();
+  if(typeof renderModals==="function")renderModals();
+}
+
+async function checkServerBan(){
+  if(S.isGuest||isLbBanned())return;
+  try{
+    const pid=encodeURIComponent(getPlayerId());
+    const r=await fetch(`${SB_URL}/rest/v1/leaderboards?select=banned&player_id=eq.${pid}&banned=eq.true&limit=1`,{
+      headers:{apikey:SB_KEY}
+    });
+    if(r.ok){
+      const rows=await r.json();
+      if(rows.length){
+        banFromLeaderboard("Banned by cookie. He's being silly today, isn't he :3");
+        if(typeof renderModals==="function")renderModals();
+      }
+    }
+  }catch(e){}
+}
+
+async function submitLeaderboard(board=lbBoard){
+  const catObj=Object.values(LB_TREE).find(c=>c.boards[board])||LB_TREE.general;
+  const cfg=catObj.boards[board];
+  if(!cfg)return;
   if(S.isGuest){lbMsg="Guest accounts cannot submit to the leaderboard.";if(typeof renderModals==="function")renderModals();return;}
   if(isLbBanned()){lbMsg="Banned from leaderboard ("+(S.banReason||"Cheating detected")+").";if(typeof renderModals==="function")renderModals();return;}
   if(S.usedDebug){banFromLeaderboard("Debug mode used");lbMsg="Banned from leaderboard. Screw you.";if(typeof renderModals==="function")renderModals();return;}
-  if(!S.bestEtr1e10Time||S.bestEtr1e10Time<5){lbMsg="Reach 1.00e10 ⊙ in a real run first!";if(typeof renderModals==="function")renderModals();return;}
+  if(cfg.v1Only&&!isV1000()){lbMsg="This event only tracks Version #1.000!";if(typeof renderModals==="function")renderModals();return;}
+  if(!cfg.ready()){lbMsg="Requirement not met for this category yet!";if(typeof renderModals==="function")renderModals();return;}
   const nick=(S.nick||S.user||"Spinner").trim().slice(0,20)||"Spinner";
   lbMsg="Submitting...";
   if(typeof renderModals==="function")renderModals();
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/fastest_eternity?on_conflict=player_id`,{
+    const r=await fetch(`${SB_URL}/rest/v1/leaderboards?on_conflict=board,player_id`,{
       method:"POST",
       headers:{
         apikey:SB_KEY,
@@ -2170,14 +2311,15 @@ async function submitFastestEternity(){
         Prefer:"resolution=merge-duplicates"
       },
       body:JSON.stringify({
+        board,
         player_id:getPlayerId(),
         nickname:nick,
-        time_sec:Number(S.bestEtr1e10Time.toFixed(2)),
-        infs:Math.floor(S.infs||0),
+        val:cfg.val(),
+        sub_info:cfg.sub(),
         updated_at:new Date().toISOString()
       })
     });
-    if(r.ok){lbMsg="Submitted!";fetchFastestEternity();}
+    if(r.ok){lbMsg="Submitted!";fetchLeaderboard(board);}
     else{
       checkServerBan();
       lbMsg="Submission rejected ("+r.status+").";
@@ -2189,6 +2331,7 @@ async function submitFastestEternity(){
 function openModal(id){
   document.getElementById(id)?.classList.remove("hidden");
   if(id!=="m-dlg")playSfx("modal");
+  if(id==="m-lb")fetchLeaderboard(lbBoard);
   renderModals();
 }
 function closeModal(id){document.getElementById(id).classList.add("hidden");}
@@ -2406,8 +2549,22 @@ function renderModals(){
   const lb=document.getElementById("lb-list")||document.querySelector("#m-lb > div > div:last-child");
   if(lb){
     const pid=getPlayerId();
-    const myBest=S.bestEtr1e10Time?fmtTime(S.bestEtr1e10Time):"Not reached yet";
-    const rows=lbTop10Cache.length?lbTop10Cache.map((e,idx)=>{
+    const cat=LB_TREE[lbCat]||LB_TREE.general;
+    const cfg=getCurBoardCfg();
+    const list=lbCaches[lbBoard]||[];
+
+    const catTabs=Object.entries(LB_TREE).map(([k,c])=>{
+      const act=k===lbCat;
+      return`<button class="act-btn" style="flex:1;padding:5px 3px;font-size:.72rem;font-weight:800;background:${act?c.color:"#18181b"};color:${act?"#09090b":"#a1a1aa"};border:1px solid ${act?c.color:"#27272a"}" onclick="setLbCat('${k}')">${c.label}</button>`;
+    }).join("");
+
+    const subKeys=Object.keys(cat.boards);
+    const subTabs=subKeys.length>1?`<div style="display:flex;gap:4px">${subKeys.map(bk=>{
+      const b=cat.boards[bk],act=bk===lbBoard;
+      return`<button class="act-btn" style="flex:1;padding:4px 6px;font-size:.7rem;background:${act?"rgba(255,255,255,.14)":"rgba(255,255,255,.03)"};color:${act?"#fff":"#94a3b8"};border:1px solid ${act?cat.color:"rgba(255,255,255,.08)"}" onclick="setLbBoard('${bk}')">${b.label}</button>`;
+    }).join("")}</div>`:"";
+
+    const rows=list.length?list.map((e,idx)=>{
       const me=!S.isGuest&&e.player_id===pid;
       const medal=idx===0?"🥇":(idx===1?"🥈":(idx===2?"🥉":`#${idx+1}`));
       return`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;background:${me?"rgba(234,179,8,.18)":"rgba(255,255,255,.04)"};border:1px solid ${me?"#eab308":"rgba(255,255,255,.06)"}">
@@ -2416,28 +2573,30 @@ function renderModals(){
           <span style="color:${me?"#fde047":"#f8fafc"}">${String(e.nickname||"Spinner").replace(/[<>&]/g,"")}</span>
         </div>
         <div style="text-align:right;font-size:.82rem">
-          <b style="color:#c084fc">${fmtTime(e.time_sec)}</b>
-          <span style="color:#94a3b8;font-size:.74rem;margin-left:6px">(${e.infs||0} ∞)</span>
+          <b style="color:${cat.color}">${cfg.fmt(e.val,e)}</b>
+          ${e.sub_info&&!lbBoard.endsWith("_score")&&!lbBoard.endsWith("_ip")&&!lbBoard.endsWith("_ep")?`<span style="color:#94a3b8;font-size:.74rem;margin-left:6px">(${e.sub_info})</span>`:""}
         </div>
       </div>`;
-    }).join(""):`<div style="text-align:center;color:#94a3b8;padding:16px;font-size:.84rem">${lbLoading?"Loading Top 10...":"No runs recorded yet. Be the first to reach 1.00e10 ⊙!"}</div>`;
+    }).join(""):`<div style="text-align:center;color:#94a3b8;padding:16px;font-size:.84rem">${lbLoading?"Loading Top 10...":"No runs recorded yet in this category!"}</div>`;
 
     const topControls=S.isGuest
       ? `<div style="display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#fbbf24;background:rgba(234,179,8,.12);padding:6px 8px;border-radius:6px;border:1px solid rgba(234,179,8,.3)">
           <span>Playing as <b>Guest</b>, leaderboard submission disabled.</span>
-          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:4px 8px" onclick="fetchFastestEternity()">↻</button>
+          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:4px 8px" onclick="fetchLeaderboard()">↻</button>
         </div>`
       : `<div style="display:flex;gap:6px;align-items:center">
           <input id="lb-nick" maxlength="20" placeholder="Nickname..." value="${(S.nick||S.user||"").replace(/"/g,"&quot;")}" oninput="S.nick=this.value" style="flex:1;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:6px 8px;font-size:.82rem"/>
-          <button class="act-btn" style="background:#a855f7;color:#fff;padding:6px 10px" onclick="submitFastestEternity()">Submit</button>
-          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:6px 10px" onclick="fetchFastestEternity()">↻</button>
+          <button class="act-btn" style="background:${cat.color};color:#09090b;font-weight:800;padding:6px 10px" onclick="submitLeaderboard()">Submit</button>
+          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:6px 10px" onclick="fetchLeaderboard()">↻</button>
         </div>`;
 
     lb.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:4px">${catTabs}</div>
+      ${subTabs}
       ${topControls}
-      <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#cbd5e1;background:rgba(168,85,247,.12);padding:6px 8px;border-radius:6px;border:1px solid rgba(168,85,247,.3)">
-        <span>Fastest to 1.00e10 ⊙ (Eternity)</span>
-        <b>Your Best: <span style="color:#c084fc">${myBest}</span></b>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.76rem;color:#cbd5e1;background:rgba(255,255,255,.05);padding:6px 8px;border-radius:6px;border:1px solid ${cat.color}55">
+        <span>${cfg.title}</span>
+        <b style="white-space:nowrap">Best: <span style="color:${cat.color}">${cfg.myText()}</span></b>
       </div>
       ${lbMsg?`<div style="font-size:.75rem;color:#fbbf24;text-align:center">${lbMsg}</div>`:""}
       ${isLbBanned()?`<div style="font-size:.78rem;color:#fca5a5;text-align:center;background:rgba(220,38,38,.18);padding:6px 8px;border-radius:6px;border:1px solid #dc2626"><b>Banned from Leaderboard:</b> ${S.banReason||"Cheating / tampering detected."}</div>`:""}
@@ -3324,11 +3483,11 @@ function loop(now){
   }
   window._prevSc=S.score;
   window._prevInf=S.infs||0;
-  if(S.score>=1e10&&!S.usedDebug&&!S.isGuest&&!isLbBanned()){
+  if(isV1000()&&S.score>=1e10&&!S.usedDebug&&!S.isGuest&&!isLbBanned()){
     const runT=S.etrTime||S.playTime||0;
     if(runT>=5&&(!S.bestEtr1e10Time||runT<S.bestEtr1e10Time)){
       S.bestEtr1e10Time=runT;
-      submitFastestEternity();
+      submitLeaderboard("evt_v1_etr1e10");
     }
   }
   const realDt=Math.min(0.25,(now-lastT)/1000);lastT=now;S.realTime+=realDt;
