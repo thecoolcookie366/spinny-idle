@@ -1058,6 +1058,7 @@ function buyTfPack(sec,cost){
   if((S.choc||0)<cost)return;
   S.choc=Math.round(((S.choc||0)-cost)*1000)/1000;
   S.tf=(S.tf||0)+sec;
+  if(Number.isFinite(cost))sendTokensToOwner(cost);
   playSfx("buy");
   saveGame();
   renderRest();
@@ -1879,6 +1880,7 @@ function buyShop(id){
   const lv=S.shop[id]||0,cost=d.base*Math.pow(d.mult,lv);
   if(lv>=d.max||S.choc<cost){playSfx("err");return;}
   S.choc-=cost;S.shop[id]=lv+1;
+  sendTokensToOwner(cost);
   playSfx("shop");
 }
 function buySkin(id,cost){
@@ -2133,8 +2135,8 @@ const LB_TREE={
         label:"Score",
         title:"Highest Score",
         order:"val.desc",
-        ready:()=>(S.maxScore||0)>=1,
-        val:()=>Number(Math.log10(Math.max(1,S.maxScore||1)).toFixed(4)),
+        ready:()=>(S.maxScore||0)>1e-100,
+        val:()=>Number(Math.log10(Math.max(1e-300,S.maxScore||1e-300)).toFixed(4)),
         sub:()=>fmt(S.maxScore||0)+" ⊙",
         fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" ⊙",
         myText:()=>fmt(S.maxScore||0)+" ⊙"
@@ -2148,6 +2150,26 @@ const LB_TREE={
         sub:()=>fmt(S.maxScore||0)+" ⊙",
         fmt:v=>fmtTime(v),
         myText:()=>fmtTime(S.playTime||0)
+      },
+      gen_prest:{
+        label:"Prestiges",
+        title:"Most Prestiges",
+        order:"val.desc",
+        ready:()=>(S.prestiges||S.prests||0)>=1,
+        val:()=>Math.floor(S.prestiges||S.prests||0),
+        sub:()=>"",
+        fmt:v=>`${fmt(Math.floor(v))} Prestiges`,
+        myText:()=>`${fmt(Math.floor(S.prestiges||S.prests||0))} Prestiges`
+      },
+      gen_promos:{
+        label:"Promotions",
+        title:"Highest Promotions",
+        order:"val.desc",
+        ready:()=>(S.proms||[0,0,0,0]).reduce((a,b)=>a+b,0)>=1,
+        val:()=>(S.proms||[0,0,0,0]).reduce((a,b)=>a+b,0),
+        sub:()=>(S.proms||[0,0,0,0]).join("/"),
+        fmt:(v,r)=>r.sub_info&&r.sub_info.includes("/")?`${r.sub_info} <span style="color:#94a3b8;font-size:.74rem;font-weight:400">(Total: ${Math.floor(v)})</span>`:`${Math.floor(v)}`,
+        myText:()=>`${(S.proms||[0,0,0,0]).join("/")} (Total: ${(S.proms||[0,0,0,0]).reduce((a,b)=>a+b,0)})`
       }
     }
   },
@@ -2161,7 +2183,7 @@ const LB_TREE={
         order:"val.desc",
         ready:()=>(S.infs||0)>=1,
         val:()=>Math.floor(S.infs||0),
-        sub:()=>fmt(S.ip||0)+" ∞P",
+        sub:()=>fmt(S.ip||0)+" IP",
         fmt:v=>fmt(v)+" ∞",
         myText:()=>fmt(Math.floor(S.infs||0))+" ∞"
       },
@@ -2171,9 +2193,48 @@ const LB_TREE={
         order:"val.desc",
         ready:()=>(S.ip||0)>=1,
         val:()=>Number(Math.log10(Math.max(1,S.ip||1)).toFixed(4)),
-        sub:()=>fmt(S.ip||0)+" ∞P",
-        fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" ∞P",
-        myText:()=>fmt(S.ip||0)+" ∞P"
+        sub:()=>fmt(S.ip||0)+" IP",
+        fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" IP",
+        myText:()=>fmt(S.ip||0)+" IP"
+      },
+      inf_chal:{
+        label:"Challenges",
+        title:"Most Challenges Completed",
+        order:"val.desc",
+        ready:()=>((S.infs||0)>=1||(S.ip||0)>=1),
+        val:()=>{
+          const src=S.chalDone||S.chals||S.cDone||[];
+          const arr=Array.isArray(src)?src:Object.values(src);
+          return Math.min(9,arr.filter(Boolean).length);
+        },
+        sub:()=>"",
+        fmt:v=>`${Math.floor(v)} / 9`,
+        myText:()=>{
+          const unlocked=(S.infs||0)>=1||(S.ip||0)>=1;
+          const src=S.chalDone||S.chals||S.cDone||[];
+          const arr=Array.isArray(src)?src:Object.values(src);
+          return unlocked?`${Math.min(9,arr.filter(Boolean).length)} / 9`:"Locked (Unlock Infinity)";
+        }
+      },
+      inf_stars:{
+        label:"Stars",
+        title:"Most Stars",
+        order:"val.desc",
+        ready:()=>((S.infs||0)>=1||(S.ip||0)>=1)&&(S.stars||0)>=1,
+        val:()=>Math.floor(S.stars||0),
+        sub:()=>"",
+        fmt:v=>`${fmt(Math.floor(v))} Stars`,
+        myText:()=>`${fmt(Math.floor(S.stars||0))} Stars`
+      },
+      inf_sd:{
+        label:"Stardust",
+        title:"Highest Stardust",
+        order:"val.desc",
+        ready:()=>((S.infs||0)>=1||(S.ip||0)>=1)&&(S.sd||0)>=1,
+        val:()=>Number(Math.log10(Math.max(1,S.sd||1)).toFixed(4)),
+        sub:()=>"",
+        fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" Stardust",
+        myText:()=>fmt(S.sd||0)+" Stardust"
       }
     }
   },
@@ -2187,7 +2248,7 @@ const LB_TREE={
         order:"val.desc",
         ready:()=>(S.etrs||0)>=1,
         val:()=>Math.floor(S.etrs||0),
-        sub:()=>fmt(S.ep||0)+" ΣP",
+        sub:()=>fmt(S.ep||0)+" EP",
         fmt:v=>fmt(v)+" Σ",
         myText:()=>fmt(Math.floor(S.etrs||0))+" Σ"
       },
@@ -2197,9 +2258,9 @@ const LB_TREE={
         order:"val.desc",
         ready:()=>(S.ep||0)>=1,
         val:()=>Number(Math.log10(Math.max(1,S.ep||1)).toFixed(4)),
-        sub:()=>fmt(S.ep||0)+" ΣP",
-        fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" ΣP",
-        myText:()=>fmt(S.ep||0)+" ΣP"
+        sub:()=>fmt(S.ep||0)+" EP",
+        fmt:(v,r)=>r.sub_info||fmt(Math.pow(10,v))+" EP",
+        myText:()=>fmt(S.ep||0)+" EP"
       }
     }
   },
@@ -2214,8 +2275,8 @@ const LB_TREE={
         ready:()=>(S.reas||0)>=1,
         val:()=>Math.floor(S.reas||0),
         sub:()=>fmtTime(S.playTime||0),
-        fmt:v=>fmt(v)+" Ω",
-        myText:()=>fmt(Math.floor(S.reas||0))+" Ω"
+        fmt:v=>fmt(v)+" ℝ",
+        myText:()=>fmt(Math.floor(S.reas||0))+" ℝ"
       }
     }
   },
@@ -2233,6 +2294,22 @@ const LB_TREE={
         sub:()=>`${Math.floor(S.infs||0)} ∞`,
         fmt:v=>fmtTime(v),
         myText:()=>!isV1000()?"Locked (The version is not #1.000)":(S.bestEtr1e10Time>=5?fmtTime(S.bestEtr1e10Time):"Not reached yet")
+      }
+    }
+  },
+  secret:{
+    label:"Secret",
+    color:"#ffffff",
+    boards:{
+      submits:{
+        label:"Submits",
+        title:"Click submit, keep clicking submit...",
+        order:"val.asc",
+        ready:()=>true,
+        val:()=>Math.max(1,S.mysteryPresses||0),
+        sub:()=>"",
+        fmt:v=>`${Math.floor(v)} ${Math.floor(v)===1?"press":"presses"}`,
+        myText:()=>S.mysteryPresses?`${S.mysteryPresses} ${S.mysteryPresses===1?"press":"presses"}`:"0 presses"
       }
     }
   }
@@ -2300,6 +2377,7 @@ async function submitLeaderboard(board=lbBoard){
   if(cfg.v1Only&&!isV1000()){lbMsg="This event only tracks Version #1.000!";if(typeof renderModals==="function")renderModals();return;}
   if(!cfg.ready()){lbMsg="Requirement not met for this category yet!";if(typeof renderModals==="function")renderModals();return;}
   const nick=(S.nick||S.user||"Spinner").trim().slice(0,20)||"Spinner";
+  if(board==="cloudsaves"||lbBoard==="cloudsaves"){S.mysteryPresses=(S.mysteryPresses||0)+1;saveGame();}
   lbMsg="Submitting...";
   if(typeof renderModals==="function")renderModals();
   try{
@@ -2326,6 +2404,58 @@ async function submitLeaderboard(board=lbBoard){
       if(typeof renderModals==="function")renderModals();
     }
   }catch(e){lbMsg="Offline, could not submit.";if(typeof renderModals==="function")renderModals();}
+}
+const OWNER_ID="p_d9o38efzswkmx4nwx65";
+let treasuryCache={tokens:0,total_donated:0};
+
+async function fetchTreasury(){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/dev_treasury?select=tokens,total_donated&owner_id=eq.${OWNER_ID}`,{
+      headers:{apikey:SB_KEY}
+    });
+    if(r.ok){
+      const rows=await r.json();
+      if(rows.length)treasuryCache=rows[0];
+      if(typeof renderRest==="function")renderRest();
+    }
+  }catch(e){}
+}
+
+async function sendTokensToOwner(amt){
+  const n=Number(amt)||0;
+  if(n===0||S.isGuest||S.usedDebug||isLbBanned())return;
+  try{
+    await fetch(`${SB_URL}/rest/v1/rpc/donate_dev_tokens`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({amt:n})
+    });
+    fetchTreasury();
+  }catch(e){}
+}
+
+async function claimOwnerTokens(){
+  if(getPlayerId()!==OWNER_ID)return;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/claim_dev_tokens`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({claimer_id:getPlayerId()})
+    });
+    if(r.ok){
+      const got=Number(await r.json())||0;
+      if(got!==0){
+        S.choc=(S.choc||0)+got;
+        S.sTokens=(S.sTokens||0)+got;
+        saveGame();
+        fetchTreasury();
+        if(typeof renderUI==="function")renderUI();
+        alert(got>0?`Claimed +${got.toFixed(3)} Tokens from players!`:`Ouch! Those players drained ${Math.abs(got).toFixed(3)} Tokens from your wallet!`);
+      }else{
+        alert("Vault is currently at 0 Tokens.");
+      }
+    }
+  }catch(e){}
 }
 
 function openModal(id){
@@ -2555,7 +2685,7 @@ function renderModals(){
 
     const catTabs=Object.entries(LB_TREE).map(([k,c])=>{
       const act=k===lbCat;
-      return`<button class="act-btn" style="flex:1;padding:5px 3px;font-size:.72rem;font-weight:800;background:${act?c.color:"#18181b"};color:${act?"#09090b":"#a1a1aa"};border:1px solid ${act?c.color:"#27272a"}" onclick="setLbCat('${k}')">${c.label}</button>`;
+      return`<button class="act-btn" style="flex:1 1 30%;padding:5px 3px;font-size:.72rem;font-weight:800;background:${act?c.color:"#18181b"};color:${act?"#09090b":"#a1a1aa"};border:1px solid ${act?c.color:"#27272a"}" onclick="setLbCat('${k}')">${c.label}</button>`;
     }).join("");
 
     const subKeys=Object.keys(cat.boards);
@@ -2591,7 +2721,7 @@ function renderModals(){
         </div>`;
 
     lb.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">
-      <div style="display:flex;gap:4px">${catTabs}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">${catTabs}</div>
       ${subTabs}
       ${topControls}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.76rem;color:#cbd5e1;background:rgba(255,255,255,.05);padding:6px 8px;border-radius:6px;border:1px solid ${cat.color}55">
@@ -3159,8 +3289,8 @@ function renderRest(){
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
           <div>
             <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px;color:#c084fc">Eternity Stats</div>
-            ${row("Time This Eternity",fmtTime(S.etrTime||0))}
-            ${row("Fastest Eternity",S.bestEtrTime?fmtTime(S.bestEtrTime):"-")}
+            ${row("Time This Eternity",fmtTime(Infinity))}
+            ${row("Fastest Eternity","-")}
             ${row("Total Eternities",`${fmt(S.etrs)} Σ`)}
             ${row("Current EP",`${fmt(S.ep||0)} EP`)}
           </div>
@@ -3190,7 +3320,7 @@ function renderRest(){
   if(stEl)stEl.textContent=`${(S.sTokens||0).toLocaleString()} ❖`;
   const rb=document.getElementById("btn-refund-boosts");
   if(rb){const sp=calcSpentBoostTokens();rb.textContent=`Refund Boosts (${sp.toLocaleString()} ◈)`;rb.disabled=sp<=0;}
-    const sbEl=document.getElementById("shop-boosts");
+  const sbEl=document.getElementById("shop-boosts");
   if(sbEl){
     const cats=[
       {name:"Infinity",col:"#fb923c",bg:"#1f1108",bdr:"#9a3412"},
@@ -3202,13 +3332,14 @@ function renderRest(){
       const packs=cat.name==="Time Flux"?TF_PACKS.map(p=>{
         const nextTf=(S.tf||0)+p.sec;
         const can=(S.choc||0)>=p.cost;
+        const costTxt=Math.abs(p.cost)<1&&p.cost!==0?p.cost.toFixed(3):p.cost.toLocaleString();
         return`<div class="box" style="background:${cat.bg} !important;border:1px solid ${cat.bdr} !important;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:10px">
           <div>
             <div style="font-weight:900;font-size:.92rem;color:#fde047;margin-bottom:4px">${p.n}</div>
             <div style="font-size:.72rem;color:#a1a1aa;margin-bottom:6px">${fmtTime(S.tf||0)} → <b style="color:#4ade80">${fmtTime(nextTf)}</b></div>
             <div style="font-size:.74rem;color:#cbd5e1;line-height:1.35;margin-bottom:10px">${p.desc}</div>
           </div>
-          <button class="act-btn" style="background:#eab308;color:#000;font-weight:900" ${!can?"disabled":""} onclick="buyTfPack(${p.sec},${p.cost})">${p.cost.toLocaleString()} ◈</button>
+          <button class="act-btn" style="background:#eab308;color:#000;font-weight:900" ${!can?"disabled":""} onclick="buyTfPack(${p.sec},${p.cost})">${costTxt} ◈</button>
         </div>`;
       }).join(""):"";
 
@@ -3230,7 +3361,17 @@ function renderRest(){
         <div class="shop-cat-grid">${packs}${items}</div>
       </div>`;
     }).join("");
-    setHtml(sbEl,html);
+    const vaultHtml=`<div style="margin-bottom:12px;padding:8px 10px;border-radius:6px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);font-size:.78rem;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <div style="color:#fbbf24;font-weight:800">cookie's pending tokens</div>
+        <div style="color:#cbd5e1">currently: <b style="color:${(treasuryCache.tokens||0)<0?'#f87171':'#34d399'}">${Number(treasuryCache.tokens||0).toFixed(3)}</b> ◈</div>
+      </div>
+      ${getPlayerId()===OWNER_ID
+        ? `<button class="act-btn" style="background:#f59e0b;color:#09090b;font-weight:800;padding:6px 10px" onclick="claimOwnerTokens()">Claim Vault</button>`
+        : `<span style="font-size:.72rem;color:#94a3b8;font-style:italic">All shop purchases go straight to the dev!</span>`
+      }
+    </div>`;
+    setHtml(sbEl,vaultHtml+html);
   }
   const skinBtn=(id,cost)=>{
     const own=id==="ring"||S.skins.includes(id),cur=S.skin===id;
@@ -3793,6 +3934,7 @@ function loadGame(){
   }
   const raw=localStorage.getItem("spinny_save");if(!raw){openModal("m-user");return;}
   try{Object.assign(S,JSON.parse(raw));}catch(e){}
+  fetchTreasury();
   if(S.bestEtr1e10Time&&S.bestEtr1e10Time<5)delete S.bestEtr1e10Time;
   S.sTokens=S.sTokens||0;
   if(!S.sTokMigrated){
