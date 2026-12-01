@@ -935,7 +935,12 @@ body.cursed-glitch::after{
     <p style="font-size:.85rem">Enter a username to begin:</p>
     <input id="inp-user" type="text" maxlength="20" placeholder="Username..." oninput="valUser()">
     <div id="user-err" style="font-size:.75rem;color:#fca5a5">Must be 2–20 chars, have numbers or letters, and only 1 underscore which cannot be at the start or the end.</div>
+    <div style="background:rgba(255,255,255,.04);border:1px solid rgba(253,224,71,.25);border-radius:8px;padding:8px 10px;font-size:.77rem;color:#cbd5e1;line-height:1.45">
+      <div><b style="color:#fde047">Setting a username </b> displays you on the global Top 10 Leaderboard and in your offline progress window.</div>
+      <div style="margin-top:4px"><b style="color:#787878">Guest Mode </b> lets you start playing instantly without a username, but your scores will <b>not</b> be posted to the leaderboard. PS: if you're just looking to cheat, please use this mode :)</div>
+    </div>
     <button id="btn-user-go" class="act-btn" style="background:#eab308;color:#000" disabled onclick="saveUser()">Start Spinning</button>
+    <button class="act-btn" style="background:#27272a;color:#e4e4e7" onclick="startAsGuest()">Play as Guest</button>
   </div>
 </div>
 
@@ -2092,6 +2097,95 @@ function claimDaily(){
   if(typeof saveGame==="function")saveGame();
   if(typeof renderRest==="function")renderRest();
 }
+const SB_URL="https://vkwgleixgbrteqjapgig.supabase.co";
+const SB_KEY="sb_publishable_gsf1jj76JxwFg0QXZss0fg_qtX0Bzdz";
+let lbTop10Cache=[],lbLoading=false,lbMsg="";
+
+function getPlayerId(){
+  let id=localStorage.getItem("spinny_pid");
+  if(!id){id="p_"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("spinny_pid",id);}
+  return id;
+}
+
+async function fetchFastestEternity(){
+  if(lbLoading)return;
+  lbLoading=true;
+  if(typeof renderModals==="function")renderModals();
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/fastest_eternity?select=player_id,nickname,time_sec,infs&banned=eq.false&order=time_sec.asc&limit=10`,{
+      headers:{apikey:SB_KEY}
+    });
+    if(r.ok){lbTop10Cache=await r.json();lbMsg="";}
+    else lbMsg="Could not load leaderboard ("+r.status+").";
+  }catch(e){lbMsg="Offline or network blocked.";}
+  lbLoading=false;
+  checkServerBan();
+  if(typeof renderModals==="function")renderModals();
+}
+
+async function checkServerBan(){
+  if(S.isGuest||isLbBanned())return;
+  try{
+    const pid=encodeURIComponent(getPlayerId());
+    const r=await fetch(`${SB_URL}/rest/v1/fastest_eternity?select=banned&player_id=eq.${pid}`,{
+      headers:{apikey:SB_KEY}
+    });
+    if(r.ok){
+      const rows=await r.json();
+      if(rows.length&&rows[0].banned===true){
+        banFromLeaderboard("Banned by admin");
+        if(typeof renderModals==="function")renderModals();
+      }
+    }
+  }catch(e){}
+}
+
+
+function isLbBanned(){
+  return !!(S.lbBanned||localStorage.getItem("spinny_lb_ban")==="1");
+}
+
+function banFromLeaderboard(reason){
+  if(isLbBanned())return;
+  S.lbBanned=true;
+  S.banReason=reason||"Tampering detected";
+  localStorage.setItem("spinny_lb_ban","1");
+  saveGame();
+}
+
+async function submitFastestEternity(){
+  if(S.isGuest){lbMsg="Guest accounts cannot submit to the leaderboard.";if(typeof renderModals==="function")renderModals();return;}
+  if(isLbBanned()){lbMsg="Banned from leaderboard ("+(S.banReason||"Cheating detected")+").";if(typeof renderModals==="function")renderModals();return;}
+  if(S.usedDebug){banFromLeaderboard("Debug mode used");lbMsg="Banned from leaderboard. Screw you.";if(typeof renderModals==="function")renderModals();return;}
+  if(!S.bestEtr1e10Time||S.bestEtr1e10Time<5){lbMsg="Reach 1.00e10 ⊙ in a real run first!";if(typeof renderModals==="function")renderModals();return;}
+  const nick=(S.nick||S.user||"Spinner").trim().slice(0,20)||"Spinner";
+  lbMsg="Submitting...";
+  if(typeof renderModals==="function")renderModals();
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/fastest_eternity?on_conflict=player_id`,{
+      method:"POST",
+      headers:{
+        apikey:SB_KEY,
+        "Content-Type":"application/json",
+        Prefer:"resolution=merge-duplicates"
+      },
+      body:JSON.stringify({
+        player_id:getPlayerId(),
+        nickname:nick,
+        time_sec:Number(S.bestEtr1e10Time.toFixed(2)),
+        infs:Math.floor(S.infs||0),
+        updated_at:new Date().toISOString()
+      })
+    });
+    if(r.ok){lbMsg="Submitted!";fetchFastestEternity();}
+    else{
+      checkServerBan();
+      lbMsg="Submission rejected ("+r.status+").";
+      if(typeof renderModals==="function")renderModals();
+    }
+  }catch(e){lbMsg="Offline, could not submit.";if(typeof renderModals==="function")renderModals();}
+}
+
 function openModal(id){
   document.getElementById(id)?.classList.remove("hidden");
   if(id!=="m-dlg")playSfx("modal");
@@ -2120,7 +2214,20 @@ function valUser(){
 }
 function saveUser(){
   const v=document.getElementById("inp-user").value.trim();
-  if(isValidUser(v)){S.user=v;closeModal("m-user");saveGame();}
+  if(isValidUser(v)){
+    S.user=v;
+    S.isGuest=false;
+    closeModal("m-user");
+    saveGame();
+    if(typeof renderUI==="function")renderUI();
+  }
+}
+function startAsGuest(){
+  S.user="Guest";
+  S.isGuest=true;
+  closeModal("m-user");
+  saveGame();
+  if(typeof renderUI==="function")renderUI();
 }
 function saveGame(){S.lastSave=Date.now();localStorage.setItem("spinny_save",JSON.stringify(S));}
 function openDlg({title,msg,inpVal=null,readOnly=false,btns=[]}){
@@ -2298,10 +2405,44 @@ function renderModals(){
   });
   const lb=document.getElementById("lb-list")||document.querySelector("#m-lb > div > div:last-child");
   if(lb){
-    lb.innerHTML=`<div style="font-size:.85rem;color:#cbd5e1;line-height:1.5;padding:4px 2px">
-      cookie's budget was too low, so he couldn't add leaderboards that actually work, because for 2 reasons:<br><br>
-      1. the budget was too low (how didn't you know this already?)<br>
-      2. you can edit your score with one command, but figure that out yourself
+    const pid=getPlayerId();
+    const myBest=S.bestEtr1e10Time?fmtTime(S.bestEtr1e10Time):"Not reached yet";
+    const rows=lbTop10Cache.length?lbTop10Cache.map((e,idx)=>{
+      const me=!S.isGuest&&e.player_id===pid;
+      const medal=idx===0?"🥇":(idx===1?"🥈":(idx===2?"🥉":`#${idx+1}`));
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;background:${me?"rgba(234,179,8,.18)":"rgba(255,255,255,.04)"};border:1px solid ${me?"#eab308":"rgba(255,255,255,.06)"}">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:.84rem">
+          <span style="min-width:26px">${medal}</span>
+          <span style="color:${me?"#fde047":"#f8fafc"}">${String(e.nickname||"Spinner").replace(/[<>&]/g,"")}</span>
+        </div>
+        <div style="text-align:right;font-size:.82rem">
+          <b style="color:#c084fc">${fmtTime(e.time_sec)}</b>
+          <span style="color:#94a3b8;font-size:.74rem;margin-left:6px">(${e.infs||0} ∞)</span>
+        </div>
+      </div>`;
+    }).join(""):`<div style="text-align:center;color:#94a3b8;padding:16px;font-size:.84rem">${lbLoading?"Loading Top 10...":"No runs recorded yet. Be the first to reach 1.00e10 ⊙!"}</div>`;
+
+    const topControls=S.isGuest
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#fbbf24;background:rgba(234,179,8,.12);padding:6px 8px;border-radius:6px;border:1px solid rgba(234,179,8,.3)">
+          <span>Playing as <b>Guest</b>, leaderboard submission disabled.</span>
+          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:4px 8px" onclick="fetchFastestEternity()">↻</button>
+        </div>`
+      : `<div style="display:flex;gap:6px;align-items:center">
+          <input id="lb-nick" maxlength="20" placeholder="Nickname..." value="${(S.nick||S.user||"").replace(/"/g,"&quot;")}" oninput="S.nick=this.value" style="flex:1;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:6px 8px;font-size:.82rem"/>
+          <button class="act-btn" style="background:#a855f7;color:#fff;padding:6px 10px" onclick="submitFastestEternity()">Submit</button>
+          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:6px 10px" onclick="fetchFastestEternity()">↻</button>
+        </div>`;
+
+    lb.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">
+      ${topControls}
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#cbd5e1;background:rgba(168,85,247,.12);padding:6px 8px;border-radius:6px;border:1px solid rgba(168,85,247,.3)">
+        <span>Fastest to 1.00e10 ⊙ (Eternity)</span>
+        <b>Your Best: <span style="color:#c084fc">${myBest}</span></b>
+      </div>
+      ${lbMsg?`<div style="font-size:.75rem;color:#fbbf24;text-align:center">${lbMsg}</div>`:""}
+      ${isLbBanned()?`<div style="font-size:.78rem;color:#fca5a5;text-align:center;background:rgba(220,38,38,.18);padding:6px 8px;border-radius:6px;border:1px solid #dc2626"><b>Banned from Leaderboard:</b> ${S.banReason||"Cheating / tampering detected."}</div>`:""}
+      ${S.usedDebug?`<div style="font-size:.75rem;color:#f87171;text-align:center">Debug mode was used on this save, leaderboard submission disabled.</div>`:""}
+      <div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
     </div>`;
   }
 }
@@ -3172,6 +3313,24 @@ function loop(now){
   S.maxIp=Math.max(S.maxIp||0,S.ip||0);
   S.maxEp=Math.max(S.maxEp||0,S.ep||0);
   S.maxChoc=Math.max(S.maxChoc||0,S.choc||0);
+    if(!S.isGuest){
+    if(S.usedDebug)banFromLeaderboard("Debug mode used");
+    if(typeof window._prevSc==="number"&&S.score>1e5&&S.score>window._prevSc*1e18){
+      banFromLeaderboard("Impossible score jump detected");
+    }
+    if(typeof window._prevInf==="number"&&(S.infs||0)>window._prevInf+500){
+      banFromLeaderboard("Impossible Infinity jump detected");
+    }
+  }
+  window._prevSc=S.score;
+  window._prevInf=S.infs||0;
+  if(S.score>=1e10&&!S.usedDebug&&!S.isGuest&&!isLbBanned()){
+    const runT=S.etrTime||S.playTime||0;
+    if(runT>=5&&(!S.bestEtr1e10Time||runT<S.bestEtr1e10Time)){
+      S.bestEtr1e10Time=runT;
+      submitFastestEternity();
+    }
+  }
   const realDt=Math.min(0.25,(now-lastT)/1000);lastT=now;S.realTime+=realDt;
   if(S.spd>1){const d=(S.spd-1)*realDt;if(S.tf>=d)S.tf-=d;else{S.tf=0;S.spd=1;}}
   const dt=realDt*S.spd;S.playTime+=dt;
@@ -3475,6 +3634,7 @@ function loadGame(){
   }
   const raw=localStorage.getItem("spinny_save");if(!raw){openModal("m-user");return;}
   try{Object.assign(S,JSON.parse(raw));}catch(e){}
+  if(S.bestEtr1e10Time&&S.bestEtr1e10Time<5)delete S.bestEtr1e10Time;
   S.sTokens=S.sTokens||0;
   if(!S.sTokMigrated){
     S.sTokMigrated=true;
