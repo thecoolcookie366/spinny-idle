@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Spinny Idle</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#09090b;color:#f4f4f5;display:flex;flex-direction:column;min-height:100vh;padding:12px;gap:12px}
+  header{display:flex;justify-content:space-between;align-items:center;background:#18181b;border:1px solid #27272a;padding:10px 14px;border-radius:10px;flex-wrap:wrap;gap:8px}
+  .badge{background:#27272a;color:#a1a1aa;font-size:.75rem;padding:3px 8px;border-radius:99px;font-weight:700}
+  .main{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;flex:1}
+  @media(max-width:760px){.main{grid-template-columns:1fr}}
+  .panel{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  #cv-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:260px}
+  canvas{max-width:100%;max-height:360px}
+  .score-box{text-align:center}
+  .score-val{font-size:1.8rem;font-weight:900;color:#fde047}
+  .sub-val{font-size:.82rem;color:#a1a1aa}
+  .ring-row{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:8px;background:#121215;border:1px solid #27272a;padding:8px 10px;border-radius:8px}
+  button{border:none;border-radius:6px;padding:7px 11px;font-weight:800;cursor:pointer;font-size:.78rem;transition:opacity .15s}
+  button:disabled{opacity:.38;cursor:not-allowed}
+  .btn-buy{background:#3b82f6;color:#fff}
+  .btn-asc{background:#a855f7;color:#fff}
+  .btn-prestige{background:#22c55e;color:#052e16;width:100%;padding:10px;font-size:.86rem}
+  .btn-promo{background:#f97316;color:#fff;width:100%;padding:9px;font-size:.82rem}
+  .promo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .back-link{color:#38bdf8;text-decoration:none;font-size:.8rem;font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:8px">
+    <strong style="font-size:1.05rem">Spinny Idle</strong>
+    <span class="badge">#0.999</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button style="background:#dc2626;color:#fff" onclick="hardReset()">Reset Classic Save</button>
+    <a class="back-link" href="spinny.html">← Back to #1.000</a>
+  </div>
+</header>
+
+<div class="main">
+  <div class="panel">
+    <div class="score-box">
+      <div class="score-val" id="sc-txt">0.00 ⊙</div>
+      <div class="sub-val" id="mult-txt">Prestige Mult: 1.00x - Prestiges: 0 - Promotions: 0</div>
+    </div>
+    <div id="cv-wrap"><canvas id="cv" width="340" height="340"></canvas></div>
+    <button class="btn-prestige" id="btn-pres" onclick="doPrestige()">Prestige (Requires 1,000 ⊙)</button>
+    <div class="promo-grid" id="promo-box"></div>
+  </div>
+
+  <div class="panel" id="rings-box"></div>
+</div>
+
+<script>
+const SAVE_KEY="spinny_classic_save";
+const COLS=[
+  {n:"Red",c:"#ef4444",base:10,inc:1},
+  {n:"Orange",c:"#f97316",base:100,inc:8},
+  {n:"Yellow",c:"#eab308",base:1e3,inc:60},
+  {n:"Lime",c:"#84cc16",base:1e4,inc:450},
+  {n:"Green",c:"#22c55e",base:1e5,inc:3200},
+  {n:"Cyan",c:"#06b6d4",base:1e6,inc:2.2e4},
+  {n:"Blue",c:"#3b82f6",base:1e7,inc:1.5e5},
+  {n:"Indigo",c:"#6366f1",base:1e8,inc:1.0e6},
+  {n:"Purple",c:"#a855f7",base:1e9,inc:7.0e6},
+  {n:"Pink",c:"#ec4899",base:1e10,inc:5.0e7}
+];
+const PROMO_NAMES=["Mult Power","Lap Speed","Ascension Boost","Prestige Power"];
+
+function defClassic(){
+  return{
+    score:10,
+    pres:0,
+    pMult:1,
+    proms:[0,0,0,0],
+    rings:COLS.map((_,i)=>({lv:i===0?1:0,asc:0,prog:0}))
+  };
+}
+
+let S=defClassic();
+try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(raw)Object.assign(S,JSON.parse(raw));
+}catch(e){}
+
+function fmt(n){
+  if(!isFinite(n))return"Infinity";
+  if(n<1000)return n.toFixed(2);
+  const e=Math.floor(Math.log10(n));
+  return(n/Math.pow(10,e)).toFixed(2)+"e"+e;
+}
+
+function setHtml(el,html){
+  if(el&&el._lastHtml!==html){el._lastHtml=html;el.innerHTML=html;}
+}
+
+function ringCost(i){
+  const r=S.rings[i];
+  return COLS[i].base*Math.pow(1.35+i*0.03,r.lv);
+}
+function ascCost(i){
+  const r=S.rings[i];
+  return COLS[i].base*25*Math.pow(12,r.asc);
+}
+function ringSpeed(i){
+  const r=S.rings[i];
+  if(r.lv<=0)return 0;
+  return(0.35+i*0.04)*(1+r.lv*0.04)*(1+S.proms[1]*0.25);
+}
+function lapGain(i){
+  const r=S.rings[i];
+  if(r.lv<=0)return 0;
+  const ascMult=Math.pow(2+S.proms[2]*0.5,r.asc);
+  const multPow=Math.pow(1+S.proms[0]*0.35,1);
+  return COLS[i].inc*r.lv*ascMult*multPow*S.pMult;
+}
+function prestigeGain(){
+  if(S.score<1000)return 0;
+  return Math.pow(S.score/1000,0.45+S.proms[3]*0.06);
+}
+function promoCost(idx){
+  return Math.pow(5,S.proms[idx]+1)*10;
+}
+
+function buyRing(i){
+  const c=ringCost(i);
+  if(S.score<c)return;
+  S.score-=c;
+  S.rings[i].lv++;
+  render();
+}
+function ascendRing(i){
+  const r=S.rings[i],c=ascCost(i);
+  if(r.lv<10||S.score<c)return;
+  S.score-=c;
+  r.lv=1;
+  r.asc++;
+  render();
+}
+function doPrestige(){
+  const g=prestigeGain();
+  if(g<=0)return;
+  S.pMult+=g;
+  S.pres++;
+  S.score=10;
+  S.rings=COLS.map((_,i)=>({lv:i===0?1:0,asc:0,prog:0}));
+  render();
+}
+function buyPromo(idx){
+  const c=promoCost(idx);
+  if(S.pMult<c)return;
+  S.proms[idx]++;
+  S.pMult=1;
+  S.score=10;
+  S.rings=COLS.map((_,i)=>({lv:i===0?1:0,asc:0,prog:0}));
+  render();
+}
+function hardReset(){
+  if(!confirm("Wipe your #0.999 Classic save?"))return;
+  localStorage.removeItem(SAVE_KEY);
+  S=defClassic();
+  render();
+}
+
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+function draw(){
+  const sz=cv.width,cx=sz/2,cy=sz/2,step=(sz*0.45)/10;
+  ctx.clearRect(0,0,sz,sz);
+  for(let i=9;i>=0;i--){
+    const r=S.rings[i];
+    if(r.lv<=0)continue;
+    const rad=(i+1)*step;
+    ctx.lineWidth=step*0.72;
+    if(i===0){
+      ctx.fillStyle=COLS[i].c;
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rad*0.85,-Math.PI/2,-Math.PI/2+r.prog*Math.PI*2);ctx.fill();
+    }else{
+      ctx.strokeStyle=COLS[i].c;
+      ctx.beginPath();ctx.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+r.prog*Math.PI*2);ctx.stroke();
+    }
+  }
+}
+
+function render(){
+  document.getElementById("sc-txt").textContent=`${fmt(S.score)} ⊙`;
+  const totProm=S.proms.reduce((a,b)=>a+b,0);
+  document.getElementById("mult-txt").textContent=`Prestige Mult: ${fmt(S.pMult)}x - Prestiges: ${S.pres} - Promotions: ${totProm}`;
+
+  const pg=prestigeGain();
+  const bp=document.getElementById("btn-pres");
+  bp.disabled=pg<=0;
+  bp.textContent=pg>0?`Prestige for +${fmt(pg)}x Mult`:`Prestige (Requires 1,000 ⊙)`;
+
+  setHtml(document.getElementById("promo-box"),PROMO_NAMES.map((nm,idx)=>{
+    const c=promoCost(idx);
+    return`<button class="btn-promo" ${S.pMult<c?"disabled":""} onclick="buyPromo(${idx})">Promote ${nm} (Lv ${S.proms[idx]})<br><span style="font-size:.7rem">Req: ${fmt(c)}x Mult</span></button>`;
+  }).join(""));
+
+  setHtml(document.getElementById("rings-box"),COLS.map((col,i)=>{
+    const r=S.rings[i],rc=ringCost(i),ac=ascCost(i);
+    return`<div class="ring-row">
+      <div>
+        <div style="font-weight:900;color:${col.c}">${col.n}</div>
+        <div style="font-size:.72rem;color:#a1a1aa">Lv ${r.lv} - Asc ${r.asc}</div>
+      </div>
+      <div style="font-size:.75rem;color:#cbd5e1">+${fmt(lapGain(i))} ⊙/lap - ${ringSpeed(i).toFixed(2)}/s</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-buy" ${S.score<rc?"disabled":""} onclick="buyRing(${i})">Buy (${fmt(rc)})</button>
+        <button class="btn-asc" ${r.lv<10||S.score<ac?"disabled":""} onclick="ascendRing(${i})">Asc (${fmt(ac)})</button>
+      </div>
+    </div>`;
+  }).join(""));
+}
+
+let last=performance.now(),saveTimer=0;
+function loop(now){
+  const dt=Math.min(0.25,(now-last)/1000);
+  last=now;
+  for(let i=0;i<10;i++){
+    const r=S.rings[i];
+    if(r.lv<=0)continue;
+    r.prog+=ringSpeed(i)*dt;
+    if(r.prog>=1){
+      const laps=Math.floor(r.prog);
+      r.prog-=laps;
+      S.score+=lapGain(i)*laps;
+    }
+  }
+  saveTimer+=dt;
+  if(saveTimer>=3){
+    saveTimer=0;
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}
+  }
+  draw();
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

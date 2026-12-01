@@ -2597,7 +2597,11 @@ function openDlg({title,msg,inpVal=null,readOnly=false,btns=[]}){
     let clicks=b.req||1;
     el.textContent=clicks>1?`${b.lbl} (${clicks})`:b.lbl;
     el.onclick=()=>{
-      if(--clicks>0){el.textContent=`${b.lbl} (${clicks})`;return;}
+      if(--clicks>0){
+        el.textContent=`${b.lbl} (${clicks})`;
+        if(b.onTick)b.onTick(clicks,box);
+        return;
+      }
       if(b.close!==false)closeModal("m-dlg");
       if(b.fn)b.fn(inp.value);
     };
@@ -2610,12 +2614,23 @@ function hardReset(){
     Object.keys(localStorage).filter(k=>k.toLowerCase().includes("spinny")).forEach(k=>localStorage.removeItem(k));
     location.reload();
   };
+  let shownSecret=false;
   openDlg({
     title:"Clear Save Data",
     msg:"Choose which save to wipe. (they're both the same anyway...)",
     btns:[
       {lbl:"Clear Local Save",bg:"#2563eb",req:5,fn:wipe},
-      {lbl:"Clear \"Cloud\" Save",bg:"#dc2626",req:50,fn:wipe},
+      {lbl:"Clear \"Cloud\" Save",bg:"#dc2626",req:50,fn:wipe,onTick:(rem,box)=>{
+        if(rem<=5&&!shownSecret){
+          shownSecret=true;
+          const sBtn=document.createElement("button");
+          sBtn.className="act-btn";
+          sBtn.style.cssText="flex:1 1 100%;background:#7c3aed;color:#fff;font-weight:900";
+          sBtn.textContent="I know the game is hard and it can be hard to understand. Please stop pressing the reset button and just try something else... For example, the original version?";
+          sBtn.onclick=()=>{closeModal("m-dlg");window.open("classic.html","_blank");};
+          box.appendChild(sBtn);
+        }
+      }},
       {lbl:"Cancel",bg:"#334155",full:true}
     ]
   });
@@ -3457,7 +3472,7 @@ function renderRest(){
     const isMilestone=nextNum%10===0;
     const lastWin=jarCache.last_winner
       ?`Last claim: <b style="color:${jarCache.last_jackpot?'#fbbf24':'#e2e8f0'}">${jarCache.last_winner}</b> (+${Number(jarCache.last_amount||0).toFixed(3)} ◈${jarCache.last_jackpot?' ★ JACKPOT':''})`
-      :`No claims yet — be the first!`;
+      :`No claims yet, be the first!`;
     const jarHtml=`<div style="margin-bottom:12px;padding:10px;border-radius:6px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);font-size:.78rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
         <div style="color:#34d399;font-weight:800">community jar <span style="font-weight:400;color:#94a3b8;font-size:.72rem">(1/1,000 of all token spending · claim #${nextNum}${isMilestone?' · <b style="color:#fbbf24">2x!</b>':''})</span></div>
