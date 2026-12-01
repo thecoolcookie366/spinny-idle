@@ -2445,14 +2445,14 @@ async function claimOwnerTokens(){
     if(r.ok){
       const got=Number(await r.json())||0;
       if(got!==0){
-        S.choc=(S.choc||0)+got;
-        S.sTokens=(S.sTokens||0)+got;
+        S.choc=Math.round(((S.choc||0)+got)*1000)/1000;
         saveGame();
         fetchTreasury();
+        if(typeof renderRest==="function")renderRest();
         if(typeof renderUI==="function")renderUI();
-        alert(got>0?`Claimed +${got.toFixed(3)} Tokens from players!`:`Ouch! Those players drained ${Math.abs(got).toFixed(3)} Tokens from your wallet!`);
+        alert(got>0?`Claimed +${got.toFixed(3)} Tokens from players!`:`Ouch! Greedy players drained ${Math.abs(got).toFixed(3)} Tokens from your wallet!`);
       }else{
-        alert("Vault is currently at 0 Tokens.");
+        alert("Pending is currently at 0 Tokens.");
       }
     }
   }catch(e){}
