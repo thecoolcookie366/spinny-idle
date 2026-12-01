@@ -3367,8 +3367,8 @@ function renderRest(){
         <div style="color:#cbd5e1">currently: <b style="color:${(treasuryCache.tokens||0)<0?'#f87171':'#34d399'}">${Number(treasuryCache.tokens||0).toFixed(3)}</b> ◈</div>
       </div>
       ${getPlayerId()===OWNER_ID
-        ? `<button class="act-btn" style="background:#f59e0b;color:#09090b;font-weight:800;padding:6px 10px" onclick="claimOwnerTokens()">Claim Vault</button>`
-        : `<span style="font-size:.72rem;color:#94a3b8;font-style:italic">All shop purchases go straight to the dev!</span>`
+        ? `<button class="act-btn" style="background:#f59e0b;color:#09090b;font-weight:800;padding:6px 10px" onclick="claimOwnerTokens()">claim!!!</button>`
+        : `<span style="font-size:.72rem;color:#94a3b8;font-style:italic">Whenever you spend tokens, it goes directly to cookie, for no reason at all.</span>`
       }
     </div>`;
     setHtml(sbEl,vaultHtml+html);
