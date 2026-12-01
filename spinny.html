@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Spinny Idle</title>
 <style>
+.shop-cat-grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:8px}
+@media (max-width:768px){.shop-cat-grid{grid-template-columns:1fr !important}}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none}
 :root{--bg:#06070a;--panel:#11141c;--card:#181c28;--bdr:#282e40;--inf:#f97316;--etr:#a855f7;--rea:#22c55e;--gold:#eab308;--lapis:#2563eb}
 body{background:var(--bg);color:#f1f5f9;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -27,7 +29,7 @@ body{background:var(--bg);color:#f1f5f9;height:100dvh;display:flex;flex-directio
 .asc-btn{width:34px;min-width:34px;flex:0 0 34px;border:none;border-radius:6px;color:#090d16;font-weight:900;font-size:.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:filter .1s}
 .asc-btn:hover{filter:brightness(1.12)}
 .asc-btn sub{font-size:.62rem;margin-left:1px;transform:translateY(3px)}
-#buy-mode{position:absolute;left:calc(100% + 6px);top:0;bottom:0;width:52px;z-index:10;background:linear-gradient(180deg,#1e293b,#0f172a);color:#38bdf8;border:1px solid #334155;border-radius:6px;font-weight:900;font-size:.76rem;letter-spacing:.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .15s,color .15s,transform .08s;}
+#buy-mode{position:absolute;left:calc(100% + 6px);top:0;bottom:0;width:52px;z-index:10;background:linear-gradient(180deg,#1c1c1e,#0b0b0c);color:#38bdf8;border:1px solid #334155;border-radius:6px;font-weight:900;font-size:.76rem;letter-spacing:.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .15s,color .15s,transform .08s;}
 #buy-mode:hover{border-color:#38bdf8;color:#f8fafc;}
 #buy-mode:active{transform:scale(.96);}
 .mob-bulk-col{display:none;}
@@ -89,7 +91,7 @@ body{background:var(--bg);color:#f1f5f9;height:100dvh;display:flex;flex-directio
 #prog-wrap{width:100%;max-width:380px;background:#161924;border:1px solid var(--bdr);border-radius:99px;height:18px;position:relative;overflow:hidden;margin-top:4px}
 #prog-fill{height:100%;background:linear-gradient(90deg,#f97316,#eab308);width:0%}
 #prog-txt{position:absolute;inset:0;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px #000}
-.nav-btn.locked{color:#64748b !important;background:#0f172a !important;border-color:#1e293b !important;cursor:not-allowed;position:relative;}
+.nav-btn.locked{color:#64748b !important;background:#0b0b0c !important;border-color:#1c1c1e !important;cursor:not-allowed;position:relative;}
 .nav-btn.locked:hover{border-color:#475569 !important;}
 
 /* Right Column */
@@ -175,20 +177,20 @@ body{background:var(--bg);color:#f1f5f9;height:100dvh;display:flex;flex-directio
   flex-direction:column;
   gap:8px;
 }
-.auto-card{background:#0f172a;border:1px solid var(--bdr);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
-.auto-hdr{display:flex;align-items:center;justify-content:space-between;background:#1e293b;padding:8px 10px;border-bottom:1px solid var(--bdr);font-weight:900;font-size:.88rem;color:#f8fafc}
+.auto-card{background:#0b0b0c;border:1px solid var(--bdr);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.auto-hdr{display:flex;align-items:center;justify-content:space-between;background:#1c1c1e;padding:8px 10px;border-bottom:1px solid var(--bdr);font-weight:900;font-size:.88rem;color:#f8fafc}
 .auto-hdr-l{display:flex;align-items:center;gap:7px}
 .auto-all-btn{padding:4px 10px;border:none;border-radius:5px;font-weight:900;font-size:.74rem;cursor:pointer;background:#ef4444;color:#fff}
 .auto-all-btn.on{background:#22c55e;color:#052e16}
-.auto-chk-btn{width:26px;height:26px;border-radius:5px;border:1px solid #334155;background:#1e293b;color:#64748b;font-weight:900;cursor:pointer;display:grid;place-items:center}
+.auto-chk-btn{width:26px;height:26px;border-radius:5px;border:1px solid #334155;background:#1c1c1e;color:#64748b;font-weight:900;cursor:pointer;display:grid;place-items:center}
 .auto-chk-btn.on{background:#22c55e;color:#052e16;border-color:#4ade80}
 .col-strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;text-align:center}
 .col-lbl{font-size:.66rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
 .col-pct-btn{height:34px;border-radius:5px;border:1px solid rgba(0,0,0,.35);font-weight:900;font-size:.7rem;cursor:pointer;color:#052e16;transition:background .15s}
-.col-asc-btn{height:34px;border-radius:5px;border:1px solid #334155;background:#1e293b;color:transparent;font-weight:900;font-size:.95rem;cursor:pointer;display:grid;place-items:center}
+.col-asc-btn{height:34px;border-radius:5px;border:1px solid #334155;background:#1c1c1e;color:transparent;font-weight:900;font-size:.95rem;cursor:pointer;display:grid;place-items:center}
 .col-asc-btn.on{color:#052e16;border-color:rgba(255,255,255,.4)}
 .auto-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:700;color:#e2e8f0}
-.auto-inp{width:120px;background:#f8fafc;color:#0f172a;border:1px solid #94a3b8;border-radius:4px;padding:4px 6px;font-weight:800;font-size:.8rem;text-align:right}
+.auto-inp{width:120px;background:#f8fafc;color:#0b0b0c;border:1px solid #94a3b8;border-radius:4px;padding:4px 6px;font-weight:800;font-size:.8rem;text-align:right}
 .prom-rule{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#14532d;border:1px solid #22c55e;border-radius:6px;padding:5px 8px;font-size:.76rem;font-weight:800;color:#f0fdf4}
 .prom-del{background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-weight:800;font-size:.72rem;cursor:pointer}
 @media (max-width:780px){
@@ -228,14 +230,14 @@ body{background:var(--bg);color:#f1f5f9;height:100dvh;display:flex;flex-directio
 .modal-lapis{border-color:var(--lapis);background:#0c1730}
 .modal-hdr{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:1.05rem;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:6px}
 .x-btn{background:#dc2626;color:#fff;border:none;border-radius:6px;width:26px;height:26px;font-weight:900;cursor:pointer}
-#tip{position:fixed !important;z-index:9999 !important;padding:6px 10px !important;border-radius:6px !important;font-size:.78rem !important;font-weight:700 !important;white-space:nowrap !important;background:#0f172a !important;color:#f8fafc !important;border:1px solid #475569 !important;box-shadow:0 6px 20px rgba(0,0,0,.75) !important;pointer-events:none !important}
+#tip{position:fixed !important;z-index:9999 !important;padding:6px 10px !important;border-radius:6px !important;font-size:.78rem !important;font-weight:700 !important;white-space:nowrap !important;background:#0b0b0c !important;color:#f8fafc !important;border:1px solid #475569 !important;box-shadow:0 6px 20px rgba(0,0,0,.75) !important;pointer-events:none !important}
 input[type=text],input[type=number],select{background:#090b10;border:1px solid var(--bdr);color:#fff;padding:7px 9px;border-radius:6px;font-size:.85rem}
 
 /* Achievements Tab */
 #tab-6{display:none;flex-direction:column;height:100%;overflow:hidden;padding:0 !important}
 #tab-6.active{display:flex !important}
 .ach-banner{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px;background:#090d16;border-bottom:1px solid var(--bdr);font-size:1.1rem;font-weight:900;color:#f8fafc;position:relative}
-.ach-eye{position:absolute;left:12px;background:#1e293b;border:1px solid var(--bdr);color:#cbd5e1;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.82rem}
+.ach-eye{position:absolute;left:12px;background:#1c1c1e;border:1px solid var(--bdr);color:#cbd5e1;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.82rem}
 .ach-eye.active{border-color:#22c55e;color:#4ade80}
 .ach-wrap{display:flex;flex:1;min-height:0;overflow:hidden}
 .ach-side{width:270px;flex-shrink:0;background:linear-gradient(180deg,#064e3b 0%,#090d16 140px);border-right:1px solid var(--bdr);padding:14px;display:flex;flex-direction:column;overflow-y:auto}
@@ -245,16 +247,16 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
 .ach-perks{font-size:.76rem;color:#cbd5e1;line-height:1.45;display:flex;flex-direction:column;gap:3px;flex:1}
 .ach-prog-wrap{margin-top:12px;padding-top:8px;border-top:1px solid var(--bdr)}
 .ach-prog-lbl{display:flex;justify-content:space-between;font-size:.78rem;font-weight:800;color:#f8fafc;margin-bottom:4px}
-.ach-prog-bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden}
+.ach-prog-bar{height:8px;background:#1c1c1e;border-radius:99px;overflow:hidden}
 .ach-prog-fill{height:100%;background:#22c55e;transition:width .2s}
 .ach-main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.ach-cats{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--bdr);background:#0f172a}
+.ach-cats{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--bdr);background:#0b0b0c}
 .ach-cat-btn{padding:10px 4px;background:transparent;border:none;border-bottom:3px solid transparent;color:#94a3b8;font-weight:800;font-size:.84rem;cursor:pointer}
 .ach-cat-btn.active{color:#fff;border-bottom-color:#22c55e;background:rgba(34,197,94,.08)}
 #ach-grid{flex:1;overflow-y:auto;padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
-.ach-card{display:flex;gap:10px;background:#0f172a;border:1px solid var(--bdr);border-radius:8px;padding:8px;align-items:center}
-.ach-card.done{border-color:#15803d;background:linear-gradient(90deg,rgba(34,197,94,.09),#0f172a 45%)}
-.ach-badge{width:62px;height:62px;flex-shrink:0;border-radius:6px;background:#1e293b;color:#64748b;display:flex;flex-direction:column;justify-content:space-between;padding:4px;font-weight:900;position:relative;overflow:hidden}
+.ach-card{display:flex;gap:10px;background:#0b0b0c;border:1px solid var(--bdr);border-radius:8px;padding:8px;align-items:center}
+.ach-card.done{border-color:#15803d;background:linear-gradient(90deg,rgba(34,197,94,.09),#0b0b0c 45%)}
+.ach-badge{width:62px;height:62px;flex-shrink:0;border-radius:6px;background:#1c1c1e;color:#64748b;display:flex;flex-direction:column;justify-content:space-between;padding:4px;font-weight:900;position:relative;overflow:hidden}
 .ach-card.done .ach-badge{background:#22c55e;color:#052e16}
 .ach-badge-num{font-size:.66rem;line-height:1}
 .ach-badge-ico{font-size:1.35rem;text-align:center;line-height:1}
@@ -266,9 +268,9 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
 .ach-card:not(.done) .ach-rew{color:#64748b}
 
 /* Purple Theme for Secret Achievements */
-.ach-card.secret.done{border-color:#9333ea;background:linear-gradient(90deg,rgba(168,85,247,.16),#0f172a 48%)}
+.ach-card.secret.done{border-color:#9333ea;background:linear-gradient(90deg,rgba(168,85,247,.16),#0b0b0c 48%)}
 .ach-card.secret.done .ach-badge{background:#a855f7;color:#1e0536}
-.ach-toast.secret{background:linear-gradient(90deg,#2e1065 0%,#0f172a 55%);border-color:#a855f7}
+.ach-toast.secret{background:linear-gradient(90deg,#2e1065 0%,#0b0b0c 55%);border-color:#a855f7}
 .ach-toast.secret .ach-toast-ico{background:#a855f7;color:#1e0536}
 
 /* Achievement Popups */
@@ -287,7 +289,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
   display:flex;
   align-items:center;
   gap:10px;
-  background:linear-gradient(90deg,#052e16 0%,#0f172a 55%);
+  background:linear-gradient(90deg,#052e16 0%,#0b0b0c 55%);
   border:1px solid #22c55e;
   border-radius:8px;
   padding:8px 12px;
@@ -484,7 +486,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
     font-size:.82rem;
     font-weight:900;
     color:#fdba74;
-    background:#1e293b;
+    background:#1c1c1e;
     border:1px solid #334155;
     border-radius:6px;
     padding:6px 10px;
@@ -504,8 +506,67 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
   }
 }
 
+html, body, #app, #main, .tab-pane, #ach-list, #ach-grid, #ach-side {
+  background-color: #000000 !important;
+  color: #f4f4f5 !important;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif !important;
+}
 *, *::before, *::after {
   border-radius: 0px !important;
+  box-shadow: none !important;
+}
+#top-bar, .top-bar, #side-nav, .side-bar, .cat-bar, #ach-cats {
+  background-color: #181818 !important;
+  border: none !important;
+}
+.box, .ach-card, .auto-card, .modal-box, .chal-card, .upg-card {
+  background-color: #0d0d0f !important;
+  border: none !important;
+}
+button, input, select {
+  border-radius: 0px !important;
+}
+#buy-mode {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: none !important;
+  font-weight: 900 !important;
+}
+.rst-btn {
+  background: #000000 !important;
+}
+#side-nav, .side-bar {
+  background: #181818 !important;
+}
+.chal-card.done {
+  background-color: #0a160f !important;
+}
+.chal-card.running {
+  background-color: #1f1606 !important;
+  border: 2px solid #f59e0b !important;
+}
+.ach-emblem {
+  border: none !important;
+  background: transparent !important;
+  width: auto !important;
+  height: auto !important;
+  font-size: 3.4rem !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  margin-bottom: 4px !important;
+}
+.ach-prog-bar {
+  background: #1c1c1e !important;
+  height: 8px !important;
+  border: none !important;
+}
+.ach-prog-fill {
+  background: #4ade80 !important;
+  height: 100% !important;
+}
+.ach-card {
+  background-color: #0b0b0c !important;
+  border: none !important;
 }
 
 </style>
@@ -521,7 +582,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
       <button class="act-btn" style="background:#2563eb" onclick="S.score=clamp(S.score===0?1e-50:S.score*1e10)">Score ×1e10</button>
       <button class="act-btn" style="background:#7c3aed" onclick="S.ip=clamp(S.ip+1e6);S.infs=Math.max(1,S.infs)">+1.00e6 IP</button>
       <button class="act-btn" style="background:#0891b2" onclick="S.ep=clamp(S.ep+1e4);S.etrs=Math.max(1,S.etrs)">+10,000 EP</button>
-      <button class="act-btn" style="background:#eab308;color:#000" onclick="S.choc=MAX_CHOC">+Max Tokens ♦</button>
+      <button class="act-btn" style="background:#eab308;color:#000" onclick="S.choc=MAX_CHOC">+Max Tokens ◈</button>
       <button class="act-btn" style="background:#16a34a" onclick="S.tf=S.tfCap">Fill Time Flux</button>
       <button class="act-btn" style="background:#db2777" onclick="S.realTime=(S.realTime||0)+300">+5:00 Real Time</button>
       <button class="act-btn" style="background:#ea580c" onclick="for(let i=0;i<10;i++)S.rings[i].lv=ringCap(i)">Cap All Rings</button>
@@ -648,8 +709,8 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
       <div class="sub-bar">
         <button class="sub-btn active" onclick="setAutoSub(0,this)">Spinny</button>
         <button class="sub-btn" onclick="setAutoSub(1,this)">Infinity</button>
-        <button class="sub-btn" onclick="setAutoSub(2,this)">Eternity</button>
-        <button class="sub-btn" onclick="setAutoSub(3,this)">Reality</button>
+        <button class="sub-btn hidden" onclick="setAutoSub(2,this)">Eternity</button>
+        <button class="sub-btn hidden" onclick="setAutoSub(3,this)">Reality</button>
       </div>
       <div id="auto-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:10px;border-radius:8px"></div>
     </div>
@@ -666,7 +727,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
           <button class="sub-btn spd-btn" data-s="2" onclick="setSpeed(2)">x2</button>
           <button class="sub-btn spd-btn" data-s="3" onclick="setSpeed(3)">x3</button>
           <button id="spd-cust-btn" class="sub-btn spd-btn" onclick="setSpeed(S.custSpd)">x4</button>
-          <input id="spd-cust-inp" type="number" min="4" max="3600" value="4" style="width:58px" onchange="setCustSpd(this.value)">
+          <input id="spd-cust-inp" type="number" min="4" max="3600" value="4" style="width:74px;text-align:center" oninput="setCustSpd(this.value)" onchange="setCustSpd(this.value)">
         </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
@@ -686,7 +747,6 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
           <div class="ach-emblem" id="ach-emb">⊙</div>
           <div class="ach-side-title" id="ach-cat-title">Spinny</div>
           <div class="ach-side-desc" id="ach-side-desc"></div>
-          <div class="ach-perks" id="ach-perks"></div>
           <div class="ach-perks" id="ach-perks"></div>
           <div id="ach-res-summary" style="font-size:.78rem;font-weight:800;line-height:1.45;margin-top:8px"></div>
           <div class="ach-prog-wrap">
@@ -708,25 +768,50 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
     </div>
 
     <!-- TAB 7: STATISTICS -->
-    <div id="tab-7" class="tab-pane">
-      <h2 style="color:#ef4444;margin-bottom:8px">Statistics</h2>
-      <div id="stat-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px"></div>
+    <div id="tab-7" class="tab-pane" style="padding:0">
+      <div style="text-align:center;font-weight:900;font-size:1.1rem;padding:8px 0;background:#141416">Statistics</div>
+      <div id="stat-cats" style="display:grid;grid-template-columns:repeat(4,1fr);background:#09090b;margin-bottom:10px">
+        <button class="stat-cat-btn active" style="padding:10px;font-weight:900;border:none;background:#1c1c1e;color:#fff;cursor:pointer" onclick="setStatCat(0)">General</button>
+        <button class="stat-cat-btn" style="padding:10px;font-weight:900;border:none;background:#09090b;color:#a1a1aa;cursor:pointer" onclick="setStatCat(1)">Infinity</button>
+        <button class="stat-cat-btn" style="padding:10px;font-weight:900;border:none;background:#09090b;color:#a1a1aa;cursor:pointer" onclick="setStatCat(2)">Eternity</button>
+        <button class="stat-cat-btn" style="padding:10px;font-weight:900;border:none;background:#09090b;color:#a1a1aa;cursor:pointer" onclick="setStatCat(3)">Reality</button>
+      </div>
+      <div id="stat-grid" style="padding:0 12px 12px"></div>
     </div>
 
     <!-- TAB 8: OPTIONS -->
     <div id="tab-8" class="tab-pane">
       <h2 style="margin-bottom:8px">Options</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px">
         <div class="box"><div class="box-title"><span>General &amp; Display</span></div>
-          <label style="font-size:.8rem">Notation: <select id="opt-not" onchange="S.not=this.value"><option value="sci">Scientific</option><option value="eng">Engineering</option></select></label>
-          <label style="font-size:.8rem"><input id="opt-solid" type="checkbox" checked onchange="S.solid10=this.checked"> Solid Rings at 10+ Loops/s</label>
+          <label style="font-size:.82rem;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">
+            <span>Notation:</span>
+            <select id="opt-not" onchange="S.not=this.value;saveGame()" style="background:#18181b;color:#fff;padding:4px 8px;border:none;font-weight:700">
+              <option value="sci">Scientific (1.23e45)</option>
+              <option value="eng">Engineering (123e42)</option>
+              <option value="std">Standard (1.23 QdDe)</option>
+              <option value="mix">Mixed Scientific (1.23e45)</option>
+              <option value="let">Letters (1.23 aa)</option>
+              <option value="log">Logarithm (e45.09)</option>
+              <option value="blind">Blind (       )</option>
+              <option value="cursed">Cursed (???)</option>
+            </select>
+          </label>
+          <label style="font-size:.8rem;display:flex;align-items:center;gap:6px;margin-bottom:5px"><input id="opt-solid" type="checkbox" checked onchange="S.solid10=this.checked;saveGame()"> Solid Rings at 10+ Loops/s</label>
+          <label style="font-size:.8rem;display:flex;align-items:center;gap:6px;margin-bottom:5px"><input id="opt-toasts" type="checkbox" checked onchange="S.toasts=this.checked;saveGame()"> Achievement Popup Toasts</label>
+          <label style="font-size:.8rem;display:flex;align-items:center;gap:6px"><input id="opt-offline" type="checkbox" checked onchange="S.offline=this.checked;saveGame()"> Offline Progress Calculation</label>
         </div>
+
         <div class="box"><div class="box-title"><span>Save &amp; Hotkeys</span></div>
-          <div style="font-size:.75rem;color:#94a3b8">Hotkeys: [B] Buy Max | [A] Ascend All | [P] Prestige | [I] Infinity | [E] Eternity | [R] Reality</div>
-          <button class="act-btn" style="background:#2563eb" onclick="exportSave()">Export Save</button>
-          <button class="act-btn" style="background:#0d9488" onclick="importSave()">Import Save</button>
-          <button class="act-btn" style="background:#dc2626" onclick="hardReset()">Clear Save</button>
+          <div style="font-size:.75rem;color:#94a3b8;margin-bottom:8px">Hotkeys: [B] Buy Max | [A] Ascend All | [P] Prestige | [I] Infinity | [E] Eternity | [R] Reality | [1–0] Rings</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button class="act-btn" style="background:#15803d" onclick="saveGame();this.textContent='Saved!';setTimeout(()=>this.textContent='Save Now',1000)">Save Now</button>
+            <button class="act-btn" style="background:#2563eb" onclick="exportSave()">Export Save</button>
+            <button class="act-btn" style="background:#0d9488" onclick="importSave()">Import Save</button>
+            <button class="act-btn" style="background:#dc2626" onclick="hardReset()">Clear Save</button>
+          </div>
         </div>
+
         <div class="box">
           <div class="box-title"><span>Audio &amp; Sound Effects</span></div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.85rem;color:#cbd5e1">
@@ -745,21 +830,21 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
 
     <!-- TAB 9: HELP -->
     <div id="tab-9" class="tab-pane">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <h2 style="color:#38bdf8">Help &amp; Guide</h2>
-        <a href="https://discord.gg/aUbDYX5Z3a" target="_blank" style="background:#5865F2;color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:800;font-size:.82rem">Stuck? Join the Discord!</a>
-      </div>
-      <div class="box" style="margin-bottom:8px;font-size:.82rem">
-        <p>Every reset starts at <b>1e-100 ⊙</b>. Each ring lap adds its Mult Gain to the top bar. Reach <b>1 ⊙</b> for Infinity, <b>1e10 ⊙</b> for Eternity, and <b>1e200 ⊙</b> for Reality, up to <b>1.79e308 ⊙</b>!</p>
-      </div>
-      <div class="box"><div class="box-title"><span>Acronyms &amp; Abbreviations</span></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:4px;font-size:.76rem">
-          <div><b>SC:</b> Score (⊙)</div><div><b>Asc:</b> Ascension</div><div><b>P.Mult:</b> Prestige Mult</div>
-          <div><b>IP:</b> Infinity Point</div><div><b>GP:</b> Generator Power</div><div><b>EP:</b> Eternity Point</div>
-          <div><b>CP:</b> Cat Point</div><div><b>ExP:</b> Experiment Point</div><div><b>DP:</b> Dilation Point</div>
-          <div><b>ℝ:</b> Reality</div><div><b>TF:</b> Time Flux</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <h2 style="color:#38bdf8;margin:0">Help &amp; Guide</h2>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+          <div id="help-cats" style="display:flex;flex-wrap:wrap;gap:4px">
+            <button class="sub-btn active" onclick="setHelpCat(0)">General</button>
+            <button class="sub-btn" onclick="setHelpCat(1)">Infinity</button>
+            <button class="sub-btn" onclick="setHelpCat(2)">Eternity</button>
+            <button class="sub-btn" onclick="setHelpCat(3)">Reality</button>
+            <button class="sub-btn" onclick="setHelpCat(4)">Misc</button>
+            <button class="sub-btn" style="border:1px solid #dc2626;color:#fca5a5" onclick="setHelpCat(5)">Full Game Guide</button>
+          </div>
+          <a href="https://discord.gg/aUbDYX5Z3a" target="_blank" style="background:#5865F2;color:#fff;padding:6px 12px;text-decoration:none;font-weight:800;font-size:.82rem">Stuck? Join the Discord!</a>
         </div>
       </div>
+      <div id="help-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;align-content:start"></div>
     </div>
 
     <!-- TAB 10: SHOP -->
@@ -772,12 +857,15 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
           <span id="choc-disp" style="color:#fbbf24">0 ◈</span>
         </div>
       </div>
-      <div class="sub-bar">
+      <div class="sub-bar" style="display:flex;align-items:center;gap:6px">
         <button class="sub-btn active" onclick="setShopSub(0,this)">Boosts</button>
         <button class="sub-btn" onclick="setShopSub(1,this)">Skins</button>
+        <button class="sub-btn" onclick="setShopSub(2,this)">Packs</button>
+        <button id="btn-refund-boosts" class="act-btn" style="margin-left:auto;width:auto;background:#dc2626;color:#fff;padding:5px 12px;font-size:.8rem;font-weight:800" onclick="refundBoosts()">Refund Boosts (0 ◈)</button>
       </div>
-      <div id="shop-sub-0"><div id="shop-boosts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px"></div></div>
-      <div id="shop-sub-1" class="hidden" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px"></div>
+      <div id="shop-sub-0"><div id="shop-boosts"></div></div>
+      <div id="shop-sub-1" class="hidden"></div>
+      <div id="shop-sub-2" class="hidden"></div>
     </div>
 
     <!-- TAB 11: CREDITS -->
@@ -812,7 +900,7 @@ input[type=text],input[type=number],select{background:#090b10;border:1px solid v
     <button class="nav-btn" style="color:#ef4444" onclick="goTab(7,this)" title="Statistics">▤</button>
     <button class="nav-btn" style="color:#94a3b8" onclick="goTab(8,this)" title="Options">⚙</button>
     <button class="nav-btn" style="color:#38bdf8" onclick="goTab(9,this)" title="Help">?</button>
-    <button class="nav-btn" style="color:#fbbf24" onclick="goTab(10,this)" title="Shop">♦</button>
+    <button class="nav-btn" style="color:#fbbf24" onclick="goTab(10,this)" title="Shop">◈</button>
     <button class="nav-btn" style="color:#e879f9" onclick="goTab(11,this)" title="Credits">i</button>
   </div>
 </div>
@@ -907,15 +995,149 @@ const COLS=[
 ];
 const BUY_MODES=[1,5,10,25,100,"MAX"];
 const SHOP_DEFS=[
-  {id:"spd",n:"Loops/s Boost",step:0.15,base:100,mult:1.6,max:20},
-  {id:"mult",n:"Multipliers",step:0.25,base:100,mult:1.6,max:20},
-  {id:"asc",n:"Ascension Power",step:0.05,base:150,mult:1.8,max:20},
-  {id:"pexp",n:"P. Exponent",step:0.02,base:250,mult:2.2,max:15},
-  {id:"pmult",n:"P. Mult Boost",step:0.25,base:150,mult:1.7,max:20},
-  {id:"ip",n:"IP Gain",step:0.25,base:200,mult:1.8,max:20},
-  {id:"gen",n:"Generator Mult",step:0.30,base:250,mult:1.9,max:20},
-  {id:"tf",n:"Time Flux Gain",step:0.20,base:150,mult:1.7,max:20}
+  {id:"inf",cat:"Infinity",n:"Infinity Gain",desc:"Increase your Infinity gain",step:0.10,base:200,mult:1.8,max:15},
+  {id:"ip",cat:"Infinity",n:"IP Gain",desc:"Increase your IP gain",step:0.10,base:200,mult:1.8,max:15},
+  {id:"gen",cat:"Infinity",n:"Generator Mult",desc:"A bonus multiplier for Generators",step:0.20,base:250,mult:1.9,max:15},
+  {id:"sd",cat:"Infinity",n:"Stardust Gain",desc:"Increase your Stardust Gain",step:0.25,base:300,mult:2.0,max:15},
+  {id:"pexp",cat:"Prestige",n:"P. Exponent",desc:"Increase your Prestige Exponent",step:0.01,base:250,mult:2.2,max:7},
+  {id:"pmult",cat:"Prestige",n:"P. Multiplier",desc:"Increase your Prestige Multiplier",step:0.10,base:150,mult:1.7,max:15},
+  {id:"inc",cat:"Spinny",n:"Income",desc:"Increase your Score income per revolution",step:0.50,base:100,mult:1.6,max:15},
+  {id:"mult",cat:"Spinny",n:"Multipliers",desc:"A bonus Multiplier (x) added to your other multipliers",step:0.20,base:100,mult:1.6,max:15},
+  {id:"spd",cat:"Spinny",n:"Laps /s",desc:"Increase ring laps per second",step:0.10,base:100,mult:1.6,max:15},
+  {id:"asc",cat:"Spinny",n:"Ascension Power",desc:"Increase your Ascension Power",step:0.03,base:150,mult:1.8,max:7},
+  {id:"tf",cat:"Time Flux",n:"Time Flux Gain",desc:"Increase your offline TF reward",step:0.05,base:150,mult:1.7,max:10}
 ];
+
+const TF_PACKS=[
+  {id:"tf0.00027",n:"1s TF",sec:1,cost:-0.001,desc:"Backup Time Flux just in case :)"},
+  {id:"tf1m",n:"0:01:00 TF",sec:60,cost:40,desc:"Tiny 1-minute Time Flux top-up"},
+  {id:"tf5m",n:"0:05:00 TF",sec:300,cost:180,desc:"Handy 5-minute Time Flux burst"},
+  {id:"tf15m",n:"0:15:00 TF",sec:900,cost:500,desc:"Solid 15-minute Time Flux increase"},
+  {id:"tf30m",n:"0:30:00 TF",sec:1800,cost:900,desc:"Quick 30-minute Time Flux boost"},
+  {id:"tf2",n:"2:00:00 TF",sec:7200,cost:3000,desc:"Increase your progression with 2:00:00 of Time Flux"},
+  {id:"tf8",n:"8:00:00 TF",sec:28800,cost:10000,desc:"Speed up your game with 8:00:00 of Time Flux"},
+  {id:"tf24",n:"24:00:00 TF",sec:86400,cost:25000,desc:"Boost your game speed with 24:00:00 of Time Flux"},
+  {id:"tf72",n:"72:00:00 TF",sec:259200,cost:65000,desc:"Overcharge your run with 3 days of Time Flux"},
+  {id:"tf168",n:"168:00:00 TF",sec:604800,cost:135000,desc:"Spend an entire week of pure Time Flux"},
+  {id:"tf720",n:"720:00:00 TF",sec:2592000,cost:450000,desc:"Warp forward with a month of Time Flux"},
+  {id:"tf8760",n:"1 Year of TF",sec:31536000,cost:3500000,desc:"Fast-forward an entire year of Time Flux"},
+  {id:"tf10y",n:"10 Years of TF",sec:315360000,cost:25000000,desc:"Compress a whole decade into pure Time Flux"},
+  {id:"tf100y",n:"1 Century of TF",sec:3153600000,cost:180000000,desc:"Bend spacetime with 100 years of Time Flux"},
+  {id:"tf1000y",n:"1 Millennium of TF",sec:31536000000,cost:1000000000,desc:"Ascend beyond time itself with 1,000 years of Time Flux"},
+  {id:"tfinf",n:"Infinite TF",sec:Infinity,cost:Infinity,desc:"Break the limits of eternity with infinite Time Flux"}
+];
+
+function buyTfPack(sec,cost){
+  if((S.choc||0)<cost)return;
+  S.choc=Math.round(((S.choc||0)-cost)*1000)/1000;
+  S.tf=(S.tf||0)+sec;
+  playSfx("buy");
+  saveGame();
+  renderRest();
+}
+
+const TOKEN_PACKS=[
+  {id:"tp1",amt:2000,n:"Tokens Pack 1",desc:"Start your journey with 2,000 Tokens to bolster your ascent towards Infinity.",cost:1,tier:"normal",priceTxt:"1 ❖"},
+  {id:"tp2",amt:11000,n:"Tokens Pack 2",desc:"Access 10,000 Tokens, including a bonus 1,000, to turbocharge your progression.",cost:3,tier:"normal",priceTxt:"3 ❖"},
+  {id:"tp3",amt:50000,n:"Tokens Pack 3",desc:"Master your destiny with 40,000 Tokens, accompanied by an additional 10,000 Tokens.",cost:6,tier:"normal",priceTxt:"6 ❖"},
+  {id:"tp4",amt:130000,n:"Ultra Tokens Pack",desc:"Get the Ultra Pack with 130,000 Tokens! Includes 100,000 base Tokens plus a 30,000 bonus.",cost:10,tier:"epic",priceTxt:"10 ❖"},
+  {id:"tp5",amt:280000,n:"Legendary Tokens Pack",desc:"Become a legend with the 280,000 Tokens Pack! Get 200,000 base plus an 80,000 bonus.",cost:15,tier:"legendary",priceTxt:"15 ❖"}
+];
+
+function buyTokenPack(idx){
+  const p=TOKEN_PACKS.at(idx);
+  if(!p||(S.sTokens||0)<p.cost)return;
+  S.sTokens-=p.cost;
+  S.choc=Math.min(MAX_CHOC,(S.choc||0)+p.amt);
+  playSfx("buy");
+  saveGame();
+  renderRest();
+}
+
+const ASC_PACKS=[
+  {
+    id:"starter",
+    n:"Starter Pack",
+    hdrBg:"#15803d",
+    cardBg:"#0d1f14",
+    bdr:"#166534",
+    btnBg:"#16a34a",
+    icon:"▲",
+    unlock:()=>true,
+    lockTxt:"Available now",
+    costSTok:2,
+    tokens:1500,
+    sTokens:1,
+    boosts:{inc:2,mult:2,spd:2},
+    desc:"+1,500 ◈, +1 ❖, and Lv.2 Income, Multipliers & Laps/s!"
+  },
+  {
+    id:"infinity",
+    n:"Infinity Pack",
+    hdrBg:"#c2410c",
+    cardBg:"#1f1108",
+    bdr:"#9a3412",
+    btnBg:"#ea580c",
+    icon:"∞",
+    unlock:()=>(S.infs||0)>=1,
+    lockTxt:"Reach 1 Infinity to unlock",
+    costSTok:5,
+    tokens:5000,
+    sTokens:2,
+    boosts:{inf:2,ip:2,gen:2},
+    desc:"+5,000 ◈, +2 ❖, and Lv.2 Infinity Gain, IP Gain & Generator Mult!"
+  }
+];
+
+function buyAscPack(id){
+  const p=ASC_PACKS.find(x=>x.id===id);
+  S.ascPacks=S.ascPacks||[];
+  if(!p||S.ascPacks.includes(id)||!p.unlock()||(S.sTokens||0)<p.costSTok)return;
+  S.sTokens-=p.costSTok;
+  S.ascPacks.push(id);
+
+  let refund=0;
+  Object.entries(p.boosts).forEach(([bId,targetLv])=>{
+    const def=SHOP_DEFS.find(d=>d.id===bId);
+    if(!def)return;
+    S.shop=S.shop||{};
+    const curLv=Number(S.shop[bId]||0);
+    const newLv=Math.min(def.max,Math.max(curLv,targetLv));
+    const overlap=Math.max(0,targetLv-(newLv-curLv));
+    for(let k=0;k<overlap;k++){
+      refund+=Math.floor(def.base*Math.pow(def.mult,curLv-1-k));
+    }
+    S.shop[bId]=newLv;
+  });
+
+  S.choc=Math.min(MAX_CHOC,(S.choc||0)+p.tokens+refund);
+  S.sTokens+=p.sTokens;
+  playSfx("buy");
+  saveGame();
+  renderRest();
+}
+
+
+function calcSpentBoostTokens(){
+  let total=0;
+  SHOP_DEFS.forEach(d=>{
+    const lv=Number((S.shop&&S.shop[d.id])||0);
+    for(let k=0;k<lv;k++){
+      total+=Math.floor(d.base*Math.pow(d.mult,k));
+    }
+  });
+  return total;
+}
+function refundBoosts(){
+  const spent=calcSpentBoostTokens();
+  if(spent<=0)return;
+  if(S.opts?.confirmReset!==false&&!confirm(`Refund all Boosts for ${spent.toLocaleString()} ◈?`))return;
+  S.choc=Math.min(MAX_CHOC,(S.choc||0)+spent);
+  SHOP_DEFS.forEach(d=>{if(S.shop)S.shop[d.id]=0;});
+  playSfx("buy");
+  saveGame();
+  renderRest();
+}
 const INF_UPGS=(()=>{
   const oCosts=[1,2,4,8,12,16,25,35,50,75,100,140,200,280,380,500];
   const iCosts=[1e3,2.5e3,5e3,1e4,2.5e4,5e4,1e5,2.5e5];
@@ -941,69 +1163,69 @@ const ACH_CATS=[
   {n:"Secrets",sym:"?",bg:"linear-gradient(180deg,#334155 0%,#090d16 140px)"}
 ];
 const ACHS=[
-  {cat:0,ico:"⊙",tag:"1e-99",n:"A Start",desc:"Reach 1.00e-99 Score",rew:"+100 ♦",perk:"x1.05 to all Mult gains",c:s=>s.maxScore>=1e-99,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+100);}},
-  {cat:0,ico:"▲",tag:"A1",n:"First Ascension",desc:"Ascend any ring once",rew:"+200 ♦",perk:"x1.05 Loop Speed",c:s=>s.rings.some(r=>r.asc>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
-  {cat:0,ico:"RGB",tag:"Blue",n:"RGB Spectrum",desc:"Buy the Blue ring",rew:"+200 ♦",perk:"x1.15 first 3 Colors' Mult",c:s=>s.rings[4]?.lv>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
-  {cat:0,ico:"↗",tag:"Pres.",n:"Let's Prestige",desc:"Prestige for the first time",rew:"+15:00 TF",perk:"P. Mult gain ^1.01",c:s=>s.prestiges>=1,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+900);}},
-  {cat:0,ico:"◎",tag:"Lv25",n:"Quarterway",desc:"Reach Level 25 on Red",rew:"+150 ♦",perk:"x1.05 Loop Speed",c:s=>s.rings[0].lv>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+150);}},
-  {cat:0,ico:"◎",tag:"Lv50",n:"Halfway",desc:"Reach Level 50 on Red",rew:"+200 ♦",perk:"x1.10 to all Mult gains",c:s=>s.rings[0].lv>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
-  {cat:0,ico:"◎",tag:"Lv100",n:"Three Digits",desc:"Reach Level 100 on any ring",rew:"+300 ♦",perk:"x1.15 to all Mult gains",c:s=>s.rings.some(r=>r.lv>=100),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
-  {cat:0,ico:"▲",tag:"A5",n:"Fifth Ascension",desc:"Reach Ascension 5 on any ring",rew:"+20:00 TF",perk:"x1.08 Loop Speed",c:s=>s.rings.some(r=>r.asc>=5),fn:s=>{s.tf=Math.min(s.tfCap,s.tf+1200);}},
-  {cat:0,ico:"▲",tag:"A10",n:"A LOT of Ascensions",desc:"Reach Ascension 10 on any ring",rew:"+400 ♦",perk:"x1.20 to all Mult gains",c:s=>s.rings.some(r=>r.asc>=10),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+400);}},
-  {cat:0,ico:"✖",tag:"1M",n:"Millionaire Circle",desc:"Make a Ring Mult exceed 1.00e6",rew:"+350 ♦",perk:"x1.15 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e6),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
-  {cat:0,ico:"✖",tag:"1B",n:"Billionaire Circle",desc:"Make a Ring Mult exceed 1.00e9",rew:"+450 ♦",perk:"x1.20 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e9),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+450);}},
-  {cat:0,ico:"⚡︎",tag:"x10",n:"Prestige Veteran",desc:"Prestige 10 times",rew:"+300 ♦",perk:"x1.15 to all Mult gains",c:s=>s.prestiges>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
-  {cat:0,ico:"⚡︎",tag:"x50",n:"Prestige Master",desc:"Prestige 50 times",rew:"+500 ♦",perk:"x1.25 to all Mult gains",c:s=>s.prestiges>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
-  {cat:0,ico:"★",tag:"P10",n:"Professional",desc:"Reach Level 10 in any Promotion",rew:"+300 ♦",perk:"Promotions are 5% stronger",c:s=>s.proms.some(p=>p>=10),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
-  {cat:0,ico:"★",tag:"P25",n:"This is ridiculous.",desc:"Reach Level 25 in all 4 Promotions",rew:"+600 ♦",perk:"Promotions are 10% stronger",c:s=>s.proms.every(p=>p>=25),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
-  {cat:0,ico:"≫",tag:"10/s",n:"Blurred",desc:"Reach 10 Loops/s on Red",rew:"+250 ♦",perk:"x1.05 Loop Speed",c:s=>ringSpeed(0)>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);}},
-  {cat:0,ico:"⋙",tag:"100/s",n:"Too Fast",desc:"Reach 100 Loops/s on Red",rew:"+400 ♦",perk:"x1.10 Loop Speed",c:s=>ringSpeed(0)>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+400);}},
-  {cat:0,ico:"✺",tag:"10x50",n:"Rainbow Power",desc:"Reach Level 50 on all 10 rings",rew:"+500 ♦",perk:"x1.25 to all Mult gains",c:s=>s.rings.every(r=>r.lv>=50),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
-  {cat:0,ico:"<",tag:"1e-40",n:"Microscopic",desc:"Reach 1.00e-40 Score",rew:"+200 ♦",perk:"x1.10 to all Mult gains",c:s=>s.maxScore>=1e-40,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
-  {cat:0,ico:"<",tag:"1e-10",n:"On The Brink",desc:"Reach 1.00e-10 Score",rew:"+350 ♦",perk:"x1.15 to all Mult gains",c:s=>s.maxScore>=1e-10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
-  {cat:0,ico:"✖",tag:"1e15",n:"Quadrillion Spin",desc:"Make a Ring Mult exceed 1.00e15",rew:"+600 ♦",perk:"x1.25 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e15),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
-  {cat:0,ico:"▲",tag:"A25",n:"Ascension Overlord",desc:"Reach Ascension 25 on any ring",rew:"+750 ♦",perk:"x1.15 Loop Speed",c:s=>s.rings.some(r=>r.asc>=25),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+750);}},
-  {cat:0,ico:"◎",tag:"Lv500",n:"Spinny Legend",desc:"Reach Level 500 on Red",rew:"+1,000 ♦",perk:"x1.50 to all Mult gains",c:s=>s.rings[0].lv>=500,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1000);}},
-  {cat:0,ico:"◎",tag:"Lv1K",n:"4 digits is INSANE!",desc:"Reach Level 1,000 on Red",rew:"+1,500 ♦",perk:"x1.75 to all Mult gains",c:s=>s.rings[0].lv>=1000,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
-  {cat:0,ico:"■",tag:"White10",n:"Blinding Light",desc:"Reach Level 10 on the White ring",rew:"+1,200 ♦",perk:"x1.20 Loop Speed",c:s=>s.rings[9]?.lv>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
+  {cat:0,ico:"⊙",tag:"1e-99",n:"A Start",desc:"Reach 1.00e-99 Score",rew:"+100 ◈",perk:"x1.05 to all Mult gains",c:s=>s.maxScore>=1e-99,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+100);}},
+  {cat:0,ico:"▲",tag:"A1",n:"First Ascension",desc:"Ascend any ring once",rew:"+200 ◈",perk:"x1.05 Loop Speed",c:s=>s.rings.some(r=>r.asc>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
+  {cat:0,ico:"RGB",tag:"Blue",n:"RGB Spectrum",desc:"Buy the Blue ring",rew:"+200 ◈",perk:"x1.15 first 3 Colors' Mult",c:s=>s.rings[4]?.lv>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
+  {cat:0,ico:"↗",tag:"Pres.",n:"Let's Prestige",desc:"Prestige for the first time",rew:"+15:00 TF",perk:"P. Mult gain ^1.01",c:s=>s.prestiges>=1,fn:s=>{s.tf=s.tf+900;}},
+  {cat:0,ico:"◎",tag:"Lv25",n:"Quarterway",desc:"Reach Level 25 on Red",rew:"+150 ◈",perk:"x1.05 Loop Speed",c:s=>s.rings[0].lv>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+150);}},
+  {cat:0,ico:"◎",tag:"Lv50",n:"Halfway",desc:"Reach Level 50 on Red",rew:"+200 ◈",perk:"x1.10 to all Mult gains",c:s=>s.rings[0].lv>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
+  {cat:0,ico:"◎",tag:"Lv100",n:"Three Digits",desc:"Reach Level 100 on any ring",rew:"+300 ◈",perk:"x1.15 to all Mult gains",c:s=>s.rings.some(r=>r.lv>=100),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
+  {cat:0,ico:"▲",tag:"A5",n:"Fifth Ascension",desc:"Reach Ascension 5 on any ring",rew:"+20:00 TF",perk:"x1.08 Loop Speed",c:s=>s.rings.some(r=>r.asc>=5),fn:s=>{s.tf=s.tf+1200;}},
+  {cat:0,ico:"▲",tag:"A10",n:"A LOT of Ascensions",desc:"Reach Ascension 10 on any ring",rew:"+400 ◈",perk:"x1.20 to all Mult gains",c:s=>s.rings.some(r=>r.asc>=10),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+400);}},
+  {cat:0,ico:"✖",tag:"1M",n:"Millionaire Circle",desc:"Make a Ring Mult exceed 1.00e6",rew:"+350 ◈",perk:"x1.15 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e6),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
+  {cat:0,ico:"✖",tag:"1B",n:"Billionaire Circle",desc:"Make a Ring Mult exceed 1.00e9",rew:"+450 ◈",perk:"x1.20 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e9),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+450);}},
+  {cat:0,ico:"⚡︎",tag:"x10",n:"Prestige Veteran",desc:"Prestige 10 times",rew:"+300 ◈",perk:"x1.15 to all Mult gains",c:s=>s.prestiges>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
+  {cat:0,ico:"⚡︎",tag:"x50",n:"Prestige Master",desc:"Prestige 50 times",rew:"+500 ◈",perk:"x1.25 to all Mult gains",c:s=>s.prestiges>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:0,ico:"★",tag:"P10",n:"Professional",desc:"Reach Level 10 in any Promotion",rew:"+300 ◈",perk:"Promotions are 5% stronger",c:s=>s.proms.some(p=>p>=10),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);}},
+  {cat:0,ico:"★",tag:"P25",n:"This is ridiculous.",desc:"Reach Level 25 in all 4 Promotions",rew:"+600 ◈",perk:"Promotions are 10% stronger",c:s=>s.proms.every(p=>p>=25),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
+  {cat:0,ico:"≫",tag:"10/s",n:"Blurred",desc:"Reach 10 Loops/s on Red",rew:"+250 ◈",perk:"x1.05 Loop Speed",c:s=>ringSpeed(0)>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);}},
+  {cat:0,ico:"⋙",tag:"100/s",n:"Too Fast",desc:"Reach 100 Loops/s on Red",rew:"+400 ◈",perk:"x1.10 Loop Speed",c:s=>ringSpeed(0)>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+400);}},
+  {cat:0,ico:"✺",tag:"10x50",n:"Rainbow Power",desc:"Reach Level 50 on all 10 rings",rew:"+500 ◈",perk:"x1.25 to all Mult gains",c:s=>s.rings.every(r=>r.lv>=50),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:0,ico:"<",tag:"1e-40",n:"Microscopic",desc:"Reach 1.00e-40 Score",rew:"+200 ◈",perk:"x1.10 to all Mult gains",c:s=>s.maxScore>=1e-40,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
+  {cat:0,ico:"<",tag:"1e-10",n:"On The Brink",desc:"Reach 1.00e-10 Score",rew:"+350 ◈",perk:"x1.15 to all Mult gains",c:s=>s.maxScore>=1e-10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
+  {cat:0,ico:"✖",tag:"1e15",n:"Quadrillion Spin",desc:"Make a Ring Mult exceed 1.00e15",rew:"+600 ◈",perk:"x1.25 to all Mult gains",c:s=>s.rings.some(r=>r.mult>=1e15),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
+  {cat:0,ico:"▲",tag:"A25",n:"Ascension Overlord",desc:"Reach Ascension 25 on any ring",rew:"+750 ◈",perk:"x1.15 Loop Speed",c:s=>s.rings.some(r=>r.asc>=25),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+750);}},
+  {cat:0,ico:"◎",tag:"Lv500",n:"Spinny Legend",desc:"Reach Level 500 on Red",rew:"+1,000 ◈",perk:"x1.50 to all Mult gains",c:s=>s.rings[0].lv>=500,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1000);}},
+  {cat:0,ico:"◎",tag:"Lv1K",n:"4 digits is INSANE!",desc:"Reach Level 1,000 on Red",rew:"+1,500 ◈",perk:"x1.75 to all Mult gains",c:s=>s.rings[0].lv>=1000,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
+  {cat:0,ico:"■",tag:"White10",n:"Blinding Light",desc:"Reach Level 10 on the White ring",rew:"+1,200 ◈",perk:"x1.20 Loop Speed",c:s=>s.rings[9]?.lv>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
   {cat:1,ico:"∞",tag:"I1",n:"To Infinity!",desc:"Go Infinite for the first time",rew:"+300 ◈ & +1 S-Token",perk:"x1.5 IP gain",c:s=>s.infs>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+300);s.sTokens=(s.sTokens||0)+1;}},
-  {cat:1,ico:"⚙︎",tag:"G1",n:"Automated Power",desc:"Buy your first Generator",rew:"+250 ♦",perk:"x1.25 Generator gain",c:s=>s.gens.some(g=>g.bought>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);}},
-  {cat:1,ico:"⚔︎",tag:"IC1",n:"Challenger",desc:"Complete your first Infinity Challenge",rew:"+30:00 TF",perk:"x1.5 IP gain",c:s=>s.chals.length>=1,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+1800);}},
-  {cat:1,ico:"✦",tag:"Break",n:"Limit Breaker",desc:"Complete all 9 ICs & Break Infinity",rew:"+500 ♦",perk:"x2 IP gain",c:s=>s.breakInf,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
-  {cat:1,ico:"★",tag:"Stars",n:"Starlight",desc:"Unlock the Star Core & buy a Star",rew:"+500 ♦",perk:"x1.5 Stardust gain",c:s=>s.stars>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
-  {cat:1,ico:"∞",tag:"I10",n:"Like 10 of Them",desc:"Reach 10 Infinities",rew:"+350 ♦",perk:"x1.5 IP gain",c:s=>s.infs>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
-  {cat:1,ico:"∞",tag:"I100",n:"3 Digits, Again",desc:"Reach 100 Infinities",rew:"+500 ♦",perk:"x2 IP gain",c:s=>s.infs>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
-  {cat:1,ico:"⚙︎",tag:"G5",n:"Mid-Tier",desc:"Buy Generator #5",rew:"+350 ♦",perk:"x1.5 Generator gain",c:s=>s.gens[4]?.bought>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
-  {cat:1,ico:"⚙︎",tag:"G10",n:"White Generator",desc:"Buy Generator #10",rew:"+600 ♦",perk:"x2 Generator gain",c:s=>s.gens[9]?.bought>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
-  {cat:1,ico:"◈",tag:"1e6IP",n:"Megapoints",desc:"Accumulate 1.00e6 IP",rew:"+450 ♦",perk:"x1.5 IP gain",c:s=>s.ip>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+450);}},
-  {cat:1,ico:"◈",tag:"1e12IP",n:"Terapoints",desc:"Accumulate 1.00e12 IP",rew:"+700 ♦",perk:"x2 IP gain",c:s=>s.ip>=1e12,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+700);}},
-  {cat:1,ico:"⚔︎",tag:"IC5",n:"Halfway Challenger",desc:"Complete 5 Infinity Challenges",rew:"+45:00 TF",perk:"x1.5 IP gain",c:s=>s.chals.length>=5,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+2700);}},
-  {cat:1,ico:"★",tag:"S10",n:"Constellation",desc:"Own 10 Stars",rew:"+600 ♦",perk:"x1.5 Stardust gain",c:s=>s.stars>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
-  {cat:1,ico:"✦",tag:"1e6SD",n:"Stardust Cloud",desc:"Accumulate 1.00e6 Stardust",rew:"+650 ♦",perk:"x2 Stardust gain",c:s=>s.sd>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+650);}},
-  {cat:1,ico:"⊙",tag:"1e10",n:"Beyond The Limit",desc:"Reach 1.00e10 Score",rew:"+800 ♦",perk:"x2 IP gain",c:s=>s.maxScore>=1e10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+800);}},
-  //...Array.from({length:35},(_,k)=>({cat:1,ico:"⚿",tag:"WIP",n:`Infinity Milestone #${k+16}`,desc:"Placeholder - Unlocks in a future Infinity update.",rew:"+500 ♦",perk:"No effect yet",c:()=>false})),
+  {cat:1,ico:"⚙︎",tag:"G1",n:"Automated Power",desc:"Buy your first Generator",rew:"+250 ◈",perk:"x1.25 Generator gain",c:s=>s.gens.some(g=>g.bought>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+250);}},
+  {cat:1,ico:"⚔︎",tag:"IC1",n:"Challenger",desc:"Complete your first Infinity Challenge",rew:"+30:00 TF",perk:"x1.5 IP gain",c:s=>s.chals.length>=1,fn:s=>{s.tf=s.tf+1800;}},
+  {cat:1,ico:"✦",tag:"Break",n:"Limit Breaker",desc:"Complete all 9 ICs & Break Infinity",rew:"+500 ◈",perk:"x2 IP gain",c:s=>s.breakInf,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:1,ico:"★",tag:"Stars",n:"Starlight",desc:"Unlock the Star Core & buy a Star",rew:"+500 ◈",perk:"x1.5 Stardust gain",c:s=>s.stars>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:1,ico:"∞",tag:"I10",n:"Like 10 of Them",desc:"Reach 10 Infinities",rew:"+350 ◈",perk:"x1.5 IP gain",c:s=>s.infs>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
+  {cat:1,ico:"∞",tag:"I100",n:"3 Digits, Again",desc:"Reach 100 Infinities",rew:"+500 ◈",perk:"x2 IP gain",c:s=>s.infs>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:1,ico:"⚙︎",tag:"G5",n:"Mid-Tier",desc:"Buy Generator #5",rew:"+350 ◈",perk:"x1.5 Generator gain",c:s=>s.gens[4]?.bought>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+350);}},
+  {cat:1,ico:"⚙︎",tag:"G10",n:"White Generator",desc:"Buy Generator #10",rew:"+600 ◈",perk:"x2 Generator gain",c:s=>s.gens[9]?.bought>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
+  {cat:1,ico:"◈",tag:"1e6IP",n:"Megapoints",desc:"Accumulate 1.00e6 IP",rew:"+450 ◈",perk:"x1.5 IP gain",c:s=>s.ip>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+450);}},
+  {cat:1,ico:"◈",tag:"1e12IP",n:"Terapoints",desc:"Accumulate 1.00e12 IP",rew:"+700 ◈",perk:"x2 IP gain",c:s=>s.ip>=1e12,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+700);}},
+  {cat:1,ico:"⚔︎",tag:"IC5",n:"Halfway Challenger",desc:"Complete 5 Infinity Challenges",rew:"+45:00 TF",perk:"x1.5 IP gain",c:s=>s.chals.length>=5,fn:s=>{s.tf=s.tf+2700;}},
+  {cat:1,ico:"★",tag:"S10",n:"Constellation",desc:"Own 10 Stars",rew:"+600 ◈",perk:"x1.5 Stardust gain",c:s=>s.stars>=10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+600);}},
+  {cat:1,ico:"✦",tag:"1e6SD",n:"Stardust Cloud",desc:"Accumulate 1.00e6 Stardust",rew:"+650 ◈",perk:"x2 Stardust gain",c:s=>s.sd>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+650);}},
+  {cat:1,ico:"⊙",tag:"1e10",n:"Beyond The Limit",desc:"Reach 1.00e10 Score",rew:"+800 ◈",perk:"x2 IP gain",c:s=>s.maxScore>=1e10,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+800);}},
+  //...Array.from({length:35},(_,k)=>({cat:1,ico:"⚿",tag:"WIP",n:`Infinity Milestone #${k+16}`,desc:"Placeholder - Unlocks in a future Infinity update.",rew:"+500 ◈",perk:"No effect yet",c:()=>false})),
   {cat:2,ico:"Σ",tag:"E1",n:"Time is relative.",desc:"Eternate for the first time",rew:"+750 ◈ & +1 S-Token",perk:"x1.5 EP gain",c:s=>s.etrs>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+750);s.sTokens=(s.sTokens||0)+1;}},
-  {cat:2,ico:"^.^",tag:"Cats",n:"Who's this little guy?",desc:"Reach 100 EP",rew:"+500 ♦",perk:"x1.25 Cat Power",c:s=>s.ep>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
-  {cat:2,ico:"⚗︎",tag:"Lab",n:"I told you already, time is relative.",desc:"Reach 1.00e100 Score",rew:"+1:00:00 TF",perk:"x1.25 Experiment speed",c:s=>s.maxScore>=1e100,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+3600);}},
-  {cat:2,ico:"Σ",tag:"E5",n:"Finally, a finished automator!",desc:"Reach 5 Eternities",rew:"+800 ♦",perk:"x1.5 EP gain",c:s=>s.etrs>=5,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+800);}},
-  {cat:2,ico:"Σ",tag:"E25",n:"Timeless Grinder",desc:"Reach 25 Eternities",rew:"+1,000 ♦",perk:"x2 EP gain",c:s=>s.etrs>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1000);}},
-  {cat:2,ico:"Σ",tag:"E100",n:"Eternal Grinder",desc:"Reach 100 Eternities",rew:"+1,500 ♦",perk:"x2.5 EP gain",c:s=>s.etrs>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
-  {cat:2,ico:"◈",tag:"1e6EP",n:"Mega Eternity",desc:"Accumulate 1.00e6 EP",rew:"+1,200 ♦",perk:"x2 EP gain",c:s=>s.ep>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
-  {cat:2,ico:"^.^",tag:"CP1",n:"Purrfect Start",desc:"Gain your first Cat Point",rew:"+900 ♦",perk:"x1.5 Cat Power",c:s=>s.cp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
-  {cat:2,ico:"⚗︎",tag:"ExP1",n:"Mad Scientist",desc:"Gain your first Experiment Point",rew:"+900 ♦",perk:"x1.5 Experiment speed",c:s=>s.exp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
-  {cat:2,ico:"⏳",tag:"DP1",n:"Time Dilation",desc:"Gain your first Dilation Point",rew:"+1,200 ♦",perk:"x1.5 DP gain",c:s=>s.dp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
-  //...Array.from({length:65},(_,k)=>({cat:2,ico:"⚿",tag:"WIP",n:`Eternity Milestone #${k+11}`,desc:"Placeholder - Unlocks in a future Eternity update.",rew:"+1,000 ♦",perk:"No effect yet",c:()=>false})),
+  {cat:2,ico:"^.^",tag:"Cats",n:"Who's this little guy?",desc:"Reach 100 EP",rew:"+500 ◈",perk:"x1.25 Cat Power",c:s=>s.ep>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}},
+  {cat:2,ico:"⚗︎",tag:"Lab",n:"I told you already, time is relative.",desc:"Reach 1.00e100 Score",rew:"+1:00:00 TF",perk:"x1.25 Experiment speed",c:s=>s.maxScore>=1e100,fn:s=>{s.tf=s.tf+3600;}},
+  {cat:2,ico:"Σ",tag:"E5",n:"Finally, a finished automator!",desc:"Reach 5 Eternities",rew:"+800 ◈",perk:"x1.5 EP gain",c:s=>s.etrs>=5,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+800);}},
+  {cat:2,ico:"Σ",tag:"E25",n:"Timeless Grinder",desc:"Reach 25 Eternities",rew:"+1,000 ◈",perk:"x2 EP gain",c:s=>s.etrs>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1000);}},
+  {cat:2,ico:"Σ",tag:"E100",n:"Eternal Grinder",desc:"Reach 100 Eternities",rew:"+1,500 ◈",perk:"x2.5 EP gain",c:s=>s.etrs>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
+  {cat:2,ico:"◈",tag:"1e6EP",n:"Mega Eternity",desc:"Accumulate 1.00e6 EP",rew:"+1,200 ◈",perk:"x2 EP gain",c:s=>s.ep>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
+  {cat:2,ico:"^.^",tag:"CatP1",n:"Purrfect Start",desc:"Gain your first Cat Point",rew:"+900 ◈",perk:"x1.5 Cat Power",c:s=>s.cp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
+  {cat:2,ico:"⚗︎",tag:"ExP1",n:"Mad Scientist",desc:"Gain your first Experiment Point",rew:"+900 ◈",perk:"x1.5 Experiment speed",c:s=>s.exp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
+  {cat:2,ico:"⧖",tag:"DP1",n:"Time Dilation",desc:"Gain your first Dilation Point",rew:"+1,200 ◈",perk:"x1.5 DP gain",c:s=>s.dp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
+  //...Array.from({length:65},(_,k)=>({cat:2,ico:"⚿",tag:"WIP",n:`Eternity Milestone #${k+11}`,desc:"Placeholder - Unlocks in a future Eternity update.",rew:"+1,000 ◈",perk:"No effect yet",c:()=>false})),
   {cat:3,ico:"ℝ",tag:"R1",n:"Snap Back To Reality",desc:"Trigger your first Reality",rew:"+1,500 ◈ & +1 S-Token",perk:"x1.25 Cookie Level",c:s=>s.reas>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);s.sTokens=(s.sTokens||0)+1;}},
-  {cat:3,ico:"◈",tag:"TI",n:"It's over... or is it?",desc:"Reach 1.79e308 Score",rew:"+25,000 ♦",perk:"x2 Reality gain",c:s=>s.maxScore>=1.79e308,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+25000);}},
-  {cat:3,ico:"ℝ",tag:"R5",n:"Yo, chill.",desc:"Trigger 5 Realities",rew:"+2,500 ♦",perk:"x1.5 Reality gain",c:s=>s.reas>=5,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+2500);}},
-  {cat:3,ico:"ℝ",tag:"R25",n:"Not Real",desc:"Trigger 25 Realities",rew:"+5,000 ♦",perk:"x2 Reality gain",c:s=>s.reas>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+5000);}},
-  {cat:3,ico:"🍪",tag:"Bake",n:"Cooked Batch",desc:"Bake your first Reality Cookie",rew:"+2,000 ♦",perk:"x1.25 Cookie Level",c:s=>(s.cookies?.length||0)>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+2000);}},
-  {cat:3,ico:"💥",tag:"BreakR",n:"BREAK IT!!!",desc:"Break Reality",rew:"+10,000 ♦",perk:"x3 Reality gain",c:s=>!!s.breakRea,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+10000);}},
-  //...Array.from({length:94},(_,k)=>({cat:3,ico:"⚿",tag:"WIP",n:`Reality Milestone #${k+7}`,desc:"Placeholder - Unlocks in a future Reality update.",rew:"+2,500 ♦",perk:"No effect yet",c:()=>false})),
-  {cat:4,ico:"&lt;/&gt;",tag:"Devs",n:"Check the Devs",desc:"Open the Credits tab",rew:"+100 ♦",perk:"Dev appreciation +100%",c:s=>!!s.seenCredits,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+100);}},
-  {cat:4,ico:"⧗",tag:"Fast",n:"Too Fast",desc:"Set Time Flux speed to x3600",rew:"+15:00 TF",perk:"x1.05 TF gain",c:s=>s.spd>=3600,fn:s=>{s.tf=Math.min(s.tfCap,s.tf+900);}},
-  {cat:4,ico:"❖",tag:"Code",n:"One More Code",desc:"Redeem a valid secret code",rew:"+200 ♦",perk:"Whatever you got from that code, lol",c:s=>(s.codes&&s.codes.length>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
-  {cat:4,ico:"⊙",tag:"Tap",n:"Wrong Game",desc:"Tap the red circle 50 times",rew:"+500 ♦",perk:"Realization that you're not in Cookie Clicker.",c:s=>(s.cvTaps||0)>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}}
+  {cat:3,ico:"◈",tag:"TI",n:"It's over... or is it?",desc:"Reach 1.79e308 Score",rew:"+25,000 ◈",perk:"x2 Reality gain",c:s=>s.maxScore>=1.79e308,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+25000);}},
+  {cat:3,ico:"ℝ",tag:"R5",n:"Yo, chill.",desc:"Trigger 5 Realities",rew:"+2,500 ◈",perk:"x1.5 Reality gain",c:s=>s.reas>=5,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+2500);}},
+  {cat:3,ico:"ℝ",tag:"R25",n:"Not Real",desc:"Trigger 25 Realities",rew:"+5,000 ◈",perk:"x2 Reality gain",c:s=>s.reas>=25,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+5000);}},
+  {cat:3,ico:"●",tag:"Bake",n:"Cooked Batch",desc:"Bake your first Reality Cookie",rew:"+2,000 ◈",perk:"x1.25 Cookie Level",c:s=>(s.cookies?.length||0)>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+2000);}},
+  {cat:3,ico:"※",tag:"BreakR",n:"BREAK IT!!!",desc:"Break Reality",rew:"+10,000 ◈",perk:"x3 Reality gain",c:s=>!!s.breakRea,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+10000);}},
+  //...Array.from({length:94},(_,k)=>({cat:3,ico:"⚿",tag:"WIP",n:`Reality Milestone #${k+7}`,desc:"Placeholder - Unlocks in a future Reality update.",rew:"+2,500 ◈",perk:"No effect yet",c:()=>false})),
+  {cat:4,ico:"&lt;/&gt;",tag:"Devs",n:"Check the Devs",desc:"Open the Credits tab",rew:"+100 ◈",perk:"Dev appreciation +100%",c:s=>!!s.seenCredits,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+100);}},
+  {cat:4,ico:"⧗",tag:"Fast",n:"Too Fast",desc:"Set Time Flux speed to x3600",rew:"+15:00 TF",perk:"x1.05 TF gain",c:s=>s.spd>=3600,fn:s=>{s.tf=s.tf+900;}},
+  {cat:4,ico:"❖",tag:"Code",n:"One More Code",desc:"Redeem a valid secret code",rew:"+200 ◈",perk:"Whatever you got from that code, lol",c:s=>(s.codes&&s.codes.length>=1),fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+200);}},
+  {cat:4,ico:"⊙",tag:"Tap",n:"Wrong Game",desc:"Tap the red circle 50 times",rew:"+500 ◈",perk:"Realization that you're not in Cookie Clicker.",c:s=>(s.cvTaps||0)>=50,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+500);}}
 ];
 function achMult(){
   return Math.pow(1.15,S.achs.length);
@@ -1019,23 +1241,46 @@ function toggleHideDoneAchs(){
   renderAchs();
 }
 function renderAchs(){
-  const totTxt=document.getElementById("ach-tot-txt");
-  if(totTxt)totTxt.textContent=`You have ${S.achs.length}/${ACHS.length} achievements!`;
+  const isSecCat=achCat===4;
+  const normTot=ACHS.filter(a=>a.cat!==4).length;
+  const normDone=ACHS.filter((a,idx)=>a.cat!==4&&S.achs.includes(idx)).length;
+  const secTot=ACHS.filter(a=>a.cat===4).length;
+  const secDone=ACHS.filter((a,idx)=>a.cat===4&&S.achs.includes(idx)).length;
 
+  const totTxt=document.getElementById("ach-tot-txt");
+  if(totTxt){
+    totTxt.textContent=isSecCat
+      ?`You found ${secDone}/${secTot} secrets!`
+      :`You have ${normDone}/${normTot} achievements!`;
+    if(totTxt.parentElement){
+      totTxt.parentElement.style.background=isSecCat?"#2e1065":"#052e16";
+    }
+  }
   const meta=ACH_CATS[achCat]||ACH_CATS[0];
   const side=document.getElementById("ach-side");
-  if(side)side.style.background=meta.bg;
+  if(side)side.style.background=isSecCat
+    ?"linear-gradient(180deg,#4f46e5 0%,#1e1b4b 32%,#000000 62%)"
+    :"linear-gradient(180deg,#16a34a 0%,#052e16 32%,#000000 62%)";
   const emb=document.getElementById("ach-emb");
   if(emb)emb.textContent=meta.sym;
   const cTitle=document.getElementById("ach-cat-title");
   if(cTitle)cTitle.textContent=meta.n;
+
+  document.querySelectorAll(".ach-cat-btn").forEach((b,bi)=>{
+    const act=bi===achCat;
+    b.style.background=act?(bi===4?"#3730a3":"#15803d"):"#09090b";
+    b.style.color=act?"#ffffff":"#a1a1aa";
+    b.style.borderBottom="none";
+  });
 
   const list=ACHS.map((a,idx)=>({...a,idx,done:S.achs.includes(idx)})).filter(a=>a.cat===achCat);
   const doneCnt=list.filter(a=>a.done).length;
   const pct=list.length?Math.round((doneCnt/list.length)*100):0;
 
   const descEl=document.getElementById("ach-side-desc");
-  if(descEl)descEl.textContent=`They give x${fmt(achMult())} to Mult Gain and Generator Gain.`;
+  if(descEl)descEl.textContent=isSecCat
+    ?"They grant bonus perks and rewards from hidden discoveries."
+    :`They give x${fmt(achMult())} to Mult Gain and Generator Gain.`;
 
   const perksEl=document.getElementById("ach-perks");
   if(perksEl){
@@ -1063,7 +1308,7 @@ function renderAchs(){
 
   let totChoc=0,gotChoc=0,totTf=0,gotTf=0;
   list.forEach(a=>{
-    const cm=a.rew.match(/\+([\d,]+)\s*♦/);
+    const cm=a.rew.match(/\+([\d,]+)\s*◈/);
     if(cm){const v=Number(cm.at(1).replace(/,/g,""));totChoc+=v;if(a.done)gotChoc+=v;}
     const tm=a.rew.match(/\+(\d+):(\d+)(?::(\d+))?\s*TF/);
     if(tm){
@@ -1075,7 +1320,7 @@ function renderAchs(){
   const resEl=document.getElementById("ach-res-summary");
   if(resEl){
     let html="";
-    if(totChoc>0)html+=`<div style="color:#fbbf24">Tokens collected: <span style="color:#fde047">${gotChoc.toLocaleString()} / ${totChoc.toLocaleString()} ♦</span></div>`;
+    if(totChoc>0)html+=`<div style="color:#fbbf24">Tokens collected: <span style="color:#fde047">${gotChoc.toLocaleString()} / ${totChoc.toLocaleString()} ◈</span></div>`;
     if(totTf>0)html+=`<div style="color:#38bdf8">TF collected: <span style="color:#7dd3fc">${fmtTime(gotTf)} / ${fmtTime(totTf)}</span></div>`;
     resEl.innerHTML=html;
   }
@@ -1083,7 +1328,10 @@ function renderAchs(){
   const pctEl=document.getElementById("ach-pct"),cntEl=document.getElementById("ach-cat-cnt"),fillEl=document.getElementById("ach-prog-fill");
   if(pctEl)pctEl.textContent=`${pct}%`;
   if(cntEl)cntEl.textContent=`${doneCnt}/${list.length}`;
-  if(fillEl)fillEl.style.width=`${pct}%`;
+  if(fillEl){
+    fillEl.style.width=`${pct}%`;
+    fillEl.style.setProperty("background",isSecCat?"#c084fc":"#4ade80","important");
+  }
 
   const grid=document.getElementById("ach-grid");
   if(!grid)return;
@@ -1130,7 +1378,7 @@ function showAchToast(a,idx){
 function fmtAchRew(rew,done=true){
   if(!done)return`<span style="color:#64748b">${rew}</span>`;
   return rew
-    .replace(/(\+[\d,]+\s*♦)/g,'<span style="color:#fbbf24">$1</span>')
+    .replace(/(\+[\d,]+\s*◈)/g,'<span style="color:#fbbf24">$1</span>')
     .replace(/(\+\d+:\d+(?::\d+)?\s*TF)/g,'<span style="color:#38bdf8">$1</span>');
 }
 function achPerk(){
@@ -1230,16 +1478,76 @@ function getTabHint(idx){
   return TAB_HINTS[idx]||"Locked";
 }
 
+const SUFFIXES = [
+  "", "K", "M", "B", "T", "Qd", "Qi", "Sx", "Sp", "Oc", "No",
+  "De", "UDe", "DDe", "TDe", "QdDe", "QiDe", "SxDe", "SpDe", "OcDe", "NoDe",
+  "Vg", "UVg", "DVg", "TVg", "QdVg", "QiVg", "SxVg", "SpVg", "OcVg", "NoVg",
+  "Tg", "UTg", "DTg", "TTg", "QdTg", "QiTg", "SxTg", "SpTg", "OcTg", "NoTg",
+  "qg", "Uqg", "Dqg", "Tqg", "Qdqg", "Qiqg", "Sxqg", "Spqg", "Ocqg", "Noqg",
+  "Qg", "UQg", "DQg", "TQg", "QdQg", "QiQg", "SxQg", "SpQg", "OcQg", "NoQg",
+  "sg", "Usg", "Dsg", "Tsg", "Qdsg", "Qisg", "Sxsg", "Spsg", "Ocsg", "Nosg",
+  "Sg", "USg", "DSg", "TSg", "QdSg", "QiSg", "SxSg", "SpSg", "OcSg", "NoSg",
+  "Og", "UOg", "DOg", "TOg", "QdOg", "QiOg", "SxOg", "SpOg", "OcOg", "NoOg",
+  "Ng", "UNg", "DNg", "TNg", "QdNg", "QiNg", "SxNg", "SpNg", "OcNg", "NoNg",
+  "Ce"
+];
+
+function fmtLetters(idx){
+  if(idx<=0)return"";
+  let s="",n=idx;
+  while(n>0){
+    n--;
+    s=String.fromCharCode(97+(n%26))+s;
+    n=Math.floor(n/26);
+  }
+  return s;
+}
+
 function fmt(n){
-  if(!Number.isFinite(n)||n>=MAX_NUM)return"1.79e308";
-  if(n===0)return"0.00";
-  if(n>=0.01&&n<1e6)return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-  let e=Math.floor(Math.log10(Math.abs(n)));
-  if(S.not==="eng")e=Math.floor(e/3)*3;
-  const m=n/Math.pow(10,e);
-  return m.toFixed(2)+"e"+e;
+  const mode=String(S.not||"sci");
+  if(mode==="blind")return" ";
+  if(n===0)return mode==="cursed"?curse("0.00"):"0.00";
+  if(!Number.isFinite(n)||n>=MAX_NUM)n=1.7976931348623157e308;
+
+  const curse=str=>{
+    if(mode!=="cursed")return str;
+    const cur="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    let seed=Math.floor(Date.now()/1000);
+    for(let i=cur.length-1;i>0;i--){
+      seed=(seed*1664525+1013904223)>>>0;
+      const j=seed%(i+1);
+      [cur[i],cur[j]]=[cur[j],cur[i]];
+    }
+    return str.replace(/[0-9]/g,d=>cur[+d]);
+  };
+
+  if(n===0)return curse("0.00");
+  const sign=n<0?"-":"";
+  const abs=Math.abs(n);
+
+  if(mode==="log")return`${sign}e${Math.log10(abs).toFixed(2)}`;
+  if(abs>=0.01&&abs<1e6)return curse(n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
+
+  let e=Math.floor(Math.log10(abs));
+  if(mode==="eng")e=Math.floor(e/3)*3;
+
+  if((mode==="std"||(mode==="mix"&&e<36))&&e>=6){
+    const tier=Math.floor(e/3);
+    if(tier<SUFFIXES.length){
+      return`${sign}${(abs/Math.pow(10,tier*3)).toFixed(2)} ${SUFFIXES.at(tier)}`;
+    }
+  }
+
+  if(mode==="let"&&e>=6){
+    const tier=Math.floor(e/3);
+    return`${sign}${(abs/Math.pow(10,tier*3)).toFixed(2)} ${fmtLetters(tier)}`;
+  }
+
+  const m=abs/Math.pow(10,e);
+  return curse(`${sign}${m.toFixed(2)}e${e}`);
 }
 function fmtTime(sec){
+  if(!Number.isFinite(sec))return"∞";
   sec=Math.max(0,Math.floor(sec));
   const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
   return h>0?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
@@ -1257,6 +1565,33 @@ function ringCost(i,lv=S.rings[i].lv){
   const cs=COLS[i].cs*(S.runChal===6?1.5:1);
   if(lv===0&&S.rings[i].asc===0)return COLS[i].bc;
   return clamp(COLS[i].bc*Math.pow(cs,lv+S.rings[i].asc*8));
+}
+function ringBulkInfo(i){
+  const r=S.rings[i],cap=ringCap(i);
+  if(!r||r.lv>=cap)return{cnt:0,cost:Infinity,capped:true};
+  const firstCost=ringCost(i);
+  if(!Number.isFinite(firstCost)||firstCost>=MAX_NUM)return{cnt:0,cost:MAX_NUM,capped:true};
+  const mode=BUY_MODES[S.buyIdx]??1;
+  const maxSteps=typeof mode==="number"?mode:(cap-r.lv);
+  const origLv=r.lv;
+  let total=0,cnt=0;
+  for(let k=0;k<maxSteps&&r.lv<cap;k++){
+    const c=ringCost(i);
+    if(!Number.isFinite(c)||c>=MAX_NUM)break;
+    if(mode==="MAX"){
+      if((total+c)>S.score*1.0001)break;
+      total+=c;
+      r.lv++;
+      cnt++;
+    }else{
+      total+=c;
+      r.lv++;
+      cnt++;
+    }
+  }
+  r.lv=origLv;
+  if(mode==="MAX"&&cnt===0)return{cnt:0,cost:firstCost,capped:false};
+  return{cnt,cost:total,capped:false};
 }
 function ringSpeed(i){
   const r=S.rings[i];if(r.lv<=0)return 0;
@@ -1377,7 +1712,12 @@ function doPrestige(manual=true){
 function promCost(i){return Math.pow(10,-50+i*6+S.proms[i]*4);}
 function buyProm(i){
   if(S.score*1.0001<promCost(i))return;
-  S.proms[i]++;S.score=START_SC;S.pExp=1;S.pMult=1;
+  let gained=0;
+  while(S.score*1.0001>=promCost(i)&&gained<10000){
+    S.proms[i]++;
+    gained++;
+  }
+  S.score=START_SC;S.pExp=1;S.pMult=1;
   S.rings=COLS.map(()=>({lv:0,asc:0,prog:0,mult:0}));
   playSfx("prom");
   renderModals();
@@ -1394,7 +1734,15 @@ function doInfinity(forced=false){
     if(!S.chals.includes(S.runChal))S.chals.push(S.runChal);
     S.runChal=-1;
   }
-  S.ip=clamp(S.ip+Math.max(1,ipGain()));S.infs++;
+  const gainedIp=Math.max(1,ipGain());
+  const runDur=Math.max(0.01,S.infRunTime||0.01);
+  S.infRuns=S.infRuns||[];
+  S.infRuns.unshift({ip:gainedIp,time:runDur,ips:gainedIp/runDur});
+  if(S.infRuns.length>10)S.infRuns.length=10;
+  if(!S.bestInfTime||runDur<S.bestInfTime)S.bestInfTime=runDur;
+  S.infRunTime=0;
+  const infGain=Math.max(1,Math.round(sb("inf")*100)/100);
+  S.ip=clamp(S.ip+gainedIp);S.infs=clamp((S.infs||0)+infGain);
   S.score=START_SC;S.pExp=1;S.pMult=1;S.proms=[0,0,0,0];
   S.rings=COLS.map(()=>({lv:0,asc:0,prog:0,mult:0}));
   S.gens.forEach(g=>g.amt=g.bought);
@@ -1477,7 +1825,7 @@ function buyStarUpg(t){
   if(t===0)S.starBase++;else S.starExp++;
   playSfx("star");
 }
-function sdRate(){return S.stars*(1+S.starBase*0.75)*(1+S.sdUpgs.at(1)*0.5)*achPerk().sd;}
+function sdRate(){return S.stars*(1+S.starBase*0.75)*(1+S.sdUpgs.at(1)*0.5)*achPerk().sd*sb("sd");}
 function sdBoost(){
   const p=Math.min(0.85,0.35+S.starExp*0.04);
   let b=Math.pow(S.sd+1,p);
@@ -1494,10 +1842,10 @@ function tfGainRate(){const r=(60+S.tfGainLv*45)*sb("tf");return 3600*(1-Math.ex
 function buyTfCap(){const c=S.tfCap*0.8;if(S.tf>=c){S.tf-=c;S.tfCap*=2;}}
 function buyTfGain(){const c=120*Math.pow(5,S.tfGainLv);if(S.tf>=c){S.tf-=c;S.tfGainLv++;}}
 function setSpeed(sp){
-  S.spd=Math.max(1,Math.min(60,Number(sp)||1));
+  S.spd=Math.max(1,Math.min(3600,Number(sp)||1));
   playSfx("tf");
 }
-function setCustSpd(v){S.custSpd=Math.min(60,Math.max(4,Math.floor(+v||4)));if(S.spd>3)S.spd=S.custSpd;}
+function setCustSpd(v){S.custSpd=Math.min(3600,Math.max(4,Math.floor(+v||4)));if(S.spd>3)S.spd=S.custSpd;}
 function buyShop(id){
   const d=SHOP_DEFS.find(x=>x.id===id);
   if(!d)return;
@@ -1509,6 +1857,92 @@ function buyShop(id){
 function buySkin(id,cost){
   if(id==="ring"||S.skins.includes(id)){S.skin=id;return;}
   if((S.sTokens||0)>=cost){S.sTokens-=cost;S.skins.push(id);S.skin=id;}
+}
+let helpCat=0,guideWarnClicks=0;
+
+const HELP_DATA=[
+  [
+    {t:"The Basics",c:"#ef4444",b:"Every reset starts at <b>1e-100 ⊙</b>. Each ring lap adds its Mult Gain to the top bar. Reach <b>1 ⊙</b> for Infinity, <b>1e10 ⊙</b> for Eternity, and <b>1e200 ⊙</b> for Reality, up to <b>1.79e308 ⊙</b>!"},
+    {t:"Ascensions",c:"#3b82f6",b:"When a ring hits its level cap, ascend it to reset its level back to 1 while boosting its multiplier and raising its level cap."},
+    {t:"Prestige & Promotions",c:"#38bdf8",b:"<b>Prestige</b> resets rings and score for permanent P. Exponent (^exp) and P. Mult bonuses. <b>Promotions</b> reset Prestige too in exchange for upgrading Mult Gain, Lap Speed, Asc. Power, or Prom. Power."},
+    {t:"Acronyms & Abbreviations",c:"#94a3b8",b:`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:4px;font-size:.76rem">
+      <div><b>SC:</b> Score (⊙)</div><div><b>Asc:</b> Ascension</div><div><b>P.Mult:</b> Prestige Mult</div>
+      <div><b>IP:</b> Infinity Point</div><div><b>GP:</b> Generator Power</div><div><b>EP:</b> Eternity Point</div>
+      <div><b>CatP:</b> Cat Point</div><div><b>ExP:</b> Experiment Point</div><div><b>DP:</b> Dilation Point</div>
+      <div><b>ℝ:</b> Reality</div><div><b>TF:</b> Time Flux</div>
+    </div>`}
+  ],
+  [
+    {t:"Going Infinite",c:"#f97316",b:"Reach <b>1.00 ⊙</b> to Infinite for Infinity Points (IP). Early on, each Infinity resets your Spinny layer and grants 1 IP."},
+    {t:"Infinity Upgrades & Generators",c:"#fb923c",b:"Spend IP on the Infinity Upgrade tree for automation and permanent boosts. Generators produce Generator Power (GP), multiplying your Mult Gain."},
+    {t:"Infinity Challenges (IC1–IC9)",c:"#f59e0b",b:"9 special infinities with harder rules. Each completed challenge adds +1x IP gain (up to x10 at 9/9) and unlocks Break Infinity at 9/9."},
+    {t:"Break Infinity & Stars",c:"#fde047",b:"Breaking Infinity lets Score exceed <b>1.00 ⊙</b> so IP scales dynamically with Score. Unlock Stars to generate Stardust (SD) and boost Generators."}
+  ],
+  [
+    {t:"Going Eternal",c:"#a855f7",b:"Reaching <b>1e10 ⊙</b> unlocks Eternity, resetting Infinity layers for Eternity Points (EP), Milestones, and permanent QoL automation."},
+    {t:"Cats & Research Lab",c:"#c084fc",b:"Spend ⊙, IP and EP to get CatP to unlock Animals for passive multipliers, and allocate Experiment Points (ExP) in the Lab to boost IP, EP, Stardust, and P. Exponent."},
+    {t:"Eternity Challenges & Time Dilation",c:"#e879f9",b:"Complete 5-tiered (or 6, depending who you ask) Eternity Challenges for strong permanent boosts, then enter Time Dilation to earn Dilation Points (DP) and push toward Reality."}
+  ],
+  [
+    {t:"Going Real",c:"#10b981",b:"Reaching <b>1e200 ⊙</b> unlocks Reality, resetting previous progress to create Reality Cookies with randomized rarity bonuses and permanent multipliers."},
+    {t:"Cookies & Trials",c:"#34d399",b:"Equip Cookies, complete Trials and stuff like that to scale exponents all the way to the <b>1.79e308 ⊙</b> cap."}
+  ],
+  [
+    {t:"Keyboard Shortcuts (Desktop)",c:"#94a3b8",b:"<b>[B]</b> Buy All Rings &nbsp;|&nbsp; <b>[A]</b> Ascend All &nbsp;|&nbsp; <b>[P]</b> Prestige &nbsp;|&nbsp; <b>[I]</b> Infinite &nbsp;|&nbsp; <b>[E]</b> Eternate &nbsp;|&nbsp; <b>[R]</b> Reality<b>"},
+    {t:"Time Flux (TF)",c:"#38bdf8",b:"Earned offline and from achievements. Activate x2, x3, or custom speed up to <b>x3600</b> to speed up gameplay."},
+    {t:"Tokens (◈), S-Tokens (❖) & Skins",c:"#fbbf24",b:"Earn Tokens from Achievements, Daily Rewards, and Codes to buy permanent Boosts or cosmetic ring skins."}
+  ],
+  [
+    {t:"Part 1: Start → Prestige (1e-100 → 1e-90 ⊙)",c:"#ef4444",b:"Buy the colors whenever you can. When there's an A button, press it. It increases the level cap and boosts that color. Continue until 1e-90 score to unlock Prestige."},
+    {t:"Part 2: Prestige → Promotions (1e-90 → 1e-50 ⊙)",c:"#f97316",b:"Once you reach 1.00e-90 ⊙, prestige unlocks. Prestige whenever you feel like it's worth it to keep going until Promotions."},
+    {t:"Part 3: Promotions → Infinity (1e-50 → 1.00 ⊙)",c:"#eab308",b:"At 1.00e-50 ⊙, promotions unlock. Upgrade them and repeat the previous steps until you push past 1.00 ⊙ and go infinite."},
+    {t:"Part 4a: Infinity Upgrades",c:"#84cc16",b:"You'll want to buy infinity upgrades whenever you can, they really help!"},
+    {t:"Part 4b: Generators",c:"#22c55e",b:"Buy Generators to earn GP, giving you more multi! They're really useful."},
+    {t:"Part 4c: Infinity Challenges",c:"#14b8a6",b:"Complete them to get bonus IP and be able to break infinity! Try them once every sometimes, because they could become easier!"},
+    {t:"Part 5: Break Infinity → Stars (1e6 IP)",c:"#06b6d4",b:"At 9/9 challenges, click Break Infinity. You will get tons of IP. Reach 1e6 to unlock Stars!"},
+    //{t:"Part 6: Stars → Eternity (→ 1e10 ⊙)",c:"#3b82f6",b:"Unlock Stars as soon as you can afford them, upgrade Star Base and Star Exponent, and let Stardust (SD) supercharge your Generators until your Score blasts past 1.00e10 ⊙."},
+    //{t:"Part 7: Eternity → Reality (1e10 → 1e200 ⊙)",c:"#a855f7",b:"Eternate at 1.00e10 ⊙ for Eternity Points (EP). Rush early Eternity Milestones to keep Infinity Upgrades and Break Infinity on reset, unlock Animals, allocate Lab ExP, clear Eternity Challenges, and push Time Dilation."},
+    //{t:"Part 8: Reality → Endgame (1e200 → 1.79e308 ⊙)",c:"#ec4899",b:"At 1.00e200 ⊙, trigger Reality to bake Reality Cookies with powerful rarity bonuses, equip Zodiacs, conquer Trials and Attacks, and push your exponents all the way to the 1.79e308 ⊙ hardcap."}
+  ]
+];
+
+function setHelpCat(idx){
+  if(idx!==5)guideWarnClicks=0;
+  helpCat=idx;
+  document.querySelectorAll("#help-cats .sub-btn").forEach((b,i)=>b.classList.toggle("active",i===idx));
+  renderHelp();
+}
+function advanceGuideWarn(){
+  guideWarnClicks++;
+  renderHelp();
+}
+function renderHelp(){
+  const box=document.getElementById("help-body");
+  if(!box)return;
+  if(helpCat===5&&guideWarnClicks<3){
+    const left=3-guideWarnClicks;
+    const msgs=[
+      "(1/3): this is the full guide in-game. do you continue?",
+      "(2/3): this might ruin the fun! are you still sure?",
+      "(3/3): okay then! click once more to see the full guide!"
+    ];
+    box.innerHTML=`
+      <div class="box" style="grid-column:1 / -1;border:2px solid #dc2626 !important;background:#1a0808 !important;padding:18px;text-align:center">
+        <div style="font-size:1.15rem;font-weight:900;color:#f87171;margin-bottom:8px">warning</div>
+        <p style="color:#fecaca;font-size:.9rem;max-width:560px;margin:0 auto 14px;line-height:1.5">${msgs[guideWarnClicks]}</p>
+        <button class="act-btn" style="background:#dc2626;color:#fff;padding:10px 18px;font-weight:900" onclick="advanceGuideWarn()">
+          continue (${left} click${left===1?"":"s"} remaining)
+        </button>
+      </div>`;
+    return;
+  }
+  const cards=HELP_DATA[helpCat]||HELP_DATA[0];
+  const fullRow=helpCat===5?"grid-column:1 / -1;":"";
+  box.innerHTML=cards.map(item=>`
+    <div class="box" style="${fullRow}padding:12px">
+      <div style="font-weight:900;font-size:.95rem;color:${item.c};margin-bottom:6px">${item.t}</div>
+      <div style="font-size:.83rem;color:#d4d4d8;line-height:1.5">${item.b}</div>
+    </div>`).join("");
 }
 function redeemCode(){
   const code=document.getElementById("inp-code").value.trim().toUpperCase(),msg=document.getElementById("code-msg");
@@ -1524,7 +1958,7 @@ function redeemCode(){
     TOINFINITY:{
       req:()=>S.infs>=1,
       hint:"Requires at least 1 Infinity (∞)!",
-      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+2500);S.tf=Math.min(S.tfCap,S.tf+1800);},
+      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+2500);S.tf=(S.tf||0)+1800;},
       ok:"+2,500 Tokens ◈ & +30:00 TF!"
     },
     LIMITBREAKER:{
@@ -1536,7 +1970,7 @@ function redeemCode(){
     ETERNAL:{
       req:()=>S.etrs>=1,
       hint:"Requires at least 1 Eternity (Σ)!",
-      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+10000);S.tf=Math.min(S.tfCap,S.tf+3600);},
+      run:()=>{S.choc=Math.min(MAX_CHOC,S.choc+10000);S.tf=(S.tf||0)+3600;},
       ok:"+10,000 Tokens ◈ & +1:00:00 TF!"
     },
     BACKTOREALITY:{
@@ -1557,19 +1991,75 @@ function redeemCode(){
   msg.style.color="#4ade80";
   if(typeof saveGame==="function")saveGame();
 }
+const DAILY_REWARDS=[
+  {d:1,type:"tf",amt:900,lbl:"15m TF"},
+  {d:2,type:"tok",amt:250,lbl:"250 ◈"},
+  {d:3,type:"tf",amt:1200,lbl:"20m TF"},
+  {d:4,type:"tok",amt:400,lbl:"400 ◈"},
+  {d:5,type:"tf",amt:1500,lbl:"25m TF"},
+  {d:6,type:"tok",amt:550,lbl:"550 ◈"},
+  {d:7,type:"stok",amt:1,lbl:"1 ❖"},
+  {d:8,type:"tok",amt:700,lbl:"700 ◈"},
+  {d:9,type:"tf",amt:2100,lbl:"35m TF"},
+  {d:10,type:"tok",amt:900,lbl:"900 ◈"},
+  {d:11,type:"tf",amt:2400,lbl:"40m TF"},
+  {d:12,type:"tok",amt:1200,lbl:"1,200 ◈"},
+  {d:13,type:"tf",amt:2700,lbl:"45m TF"},
+  {d:14,type:"stok",amt:2,lbl:"2 ❖"}
+];
+function renderDaily(){
+  const dg=document.getElementById("daily-grid");
+  if(!dg)return;
+  const now=Date.now();
+  const rem=Math.max(0,86400000-(now-(S.lastDaily||0)));
+  const ready=rem<=0;
+  const dayCount=S.dailyDay||0;
+  const streakMult=1+Math.min(10,dayCount)*0.05;
+  const curCycle=dayCount%14;
+
+  dg.innerHTML=DAILY_REWARDS.map((r,idx)=>{
+    const claimed=idx<curCycle;
+    const isNext=idx===curCycle&&ready;
+    const isStok=r.type==="stok";
+    const dispVal=r.type==="tok"?`${Math.round(r.amt*streakMult).toLocaleString()} ◈`:r.lbl;
+    const bg=claimed?"#14532d":(isNext?"#1e3a8a":(isStok?"#2e1065":"#1c1c1e"));
+    const bdr=isNext?"2px solid #38bdf8":(isStok?"1px solid #9333ea":"1px solid #27272a");
+    const col=isStok?"#e879f9":(r.type==="tf"?"#fde047":"#fbbf24");
+    return`<div style="padding:7px 4px;border-radius:6px;text-align:center;font-size:.72rem;background:${bg};border:${bdr}">
+      <div style="color:#a1a1aa;font-weight:800;margin-bottom:2px">Day ${r.d}</div>
+      <div style="color:${col};font-weight:900">${dispVal}</div>
+    </div>`;
+  }).join("");
+
+  const statEl=document.getElementById("daily-stat");
+  if(statEl){
+    const pct=Math.min(50,dayCount*5);
+    const timerTxt=ready?`<span style="color:#4ade80;font-weight:900">Ready to claim!</span>`:`Next Reward: <b style="color:#4ade80">${fmtTime(rem/1000)}</b>`;
+    statEl.innerHTML=`<div style="color:#e879f9;font-weight:800;font-size:.82rem">Streak day ${dayCount}: +${pct}% ◈ <span style="color:#cbd5e1;font-weight:500">(+5%/day, max 10 days)</span></div><div style="font-size:.8rem;color:#cbd5e1">${timerTxt}</div>`;
+  }
+
+  const btn=document.getElementById("btn-claim-daily");
+  if(btn){
+    btn.disabled=!ready;
+    btn.style.background=ready?"#16a34a":"#27272a";
+    btn.style.color=ready?"#fff":"#71717a";
+  }
+}
 function claimDaily(){
   const now=Date.now();
   if(now-(S.lastDaily||0)<86400000)return;
+  if(S.lastDaily&&now-S.lastDaily>172800000)S.dailyDay=0;
   S.lastDaily=now;
   S.dailyDay=(S.dailyDay||0)+1;
-  const cycleDay=((S.dailyDay-1)%14)+1;
-  if(cycleDay%2)S.tf=Math.min(S.tfCap,(S.tf||0)+300);
-  else S.choc=Math.min(MAX_CHOC,(S.choc||0)+250);
-  const dg=document.getElementById("daily-grid");
-  if(dg){
-    dg.innerHTML="";
-    for(let d=1;d<=14;d++)dg.innerHTML+=`<div style="padding:6px;border-radius:6px;text-align:center;font-size:.7rem;background:${S.dailyDay>=d?"#14532d":"#1e293b"}">D${d}<br>${d%2?"5m TF":"250◈"}</div>`;
-  }
+  const idx=(S.dailyDay-1)%14;
+  const r=DAILY_REWARDS.at(idx);
+  const streakMult=1+Math.min(10,S.dailyDay-1)*0.05;
+
+  if(r.type==="tf")S.tf=(S.tf||0)+r.amt;
+  else if(r.type==="tok")S.choc=Math.min(MAX_CHOC,(S.choc||0)+Math.round(r.amt*streakMult));
+  else if(r.type==="stok")S.sTokens=(S.sTokens||0)+r.amt;
+
+  renderDaily();
   if(typeof playSfx==="function")playSfx("ach");
   if(typeof saveGame==="function")saveGame();
   if(typeof renderRest==="function")renderRest();
@@ -1584,7 +2074,16 @@ function toggleMini(){S.showMini=!S.showMini;document.getElementById("mini-box")
 function goTab(idx,btn){curTab=idx;document.querySelectorAll(".tab-pane").forEach((e,i)=>e.classList.toggle("active",i===idx));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");}
 function setInfSub(i,b){curInfSub=i;[0,1,2,3].forEach(k=>document.getElementById("inf-sub-"+k).classList.toggle("hidden",k!==i));b.parentNode.querySelectorAll(".sub-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");}
 function setAutoSub(i,b){curAutoSub=i;b.parentNode.querySelectorAll(".sub-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");}
-function setShopSub(i,b){[0,1].forEach(k=>document.getElementById("shop-sub-"+k).classList.toggle("hidden",k!==i));b.parentNode.querySelectorAll(".sub-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");}
+function setShopSub(idx,btn){
+  [0,1,2].forEach(i=>{
+    const el=document.getElementById(`shop-sub-${i}`);
+    if(el)el.classList.toggle("hidden",i!==idx);
+  });
+  document.querySelectorAll("#tab-10 .sub-btn").forEach(b=>b.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  const rb=document.getElementById("btn-refund-boosts");
+  if(rb)rb.style.display=idx===0?"":"none";
+}
 const isValidUser=(v)=>/^(?=.{2,20}$)[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?$/.test(v);
 function valUser(){
   const v=document.getElementById("inp-user").value.trim(),ok=isValidUser(v);
@@ -1672,7 +2171,7 @@ function buildStatic(){
     if(S.skin==="cookie"){window._lastCookieTap=performance.now();playSfx("buy");}
   };
   const rc=document.getElementById("ring-col");
-  COLS.forEach((c,i)=>{
+    COLS.forEach((c,i)=>{
     const row=document.createElement("div");row.className="ring-row";
     const ascBtn=document.createElement("button");
     ascBtn.id="asc-"+i;ascBtn.className="asc-btn hidden";ascBtn.style.background=c.c;
@@ -1683,21 +2182,28 @@ function buildStatic(){
     btn.onclick=()=>buyRing(i);
     btn.onmouseenter=(e)=>{hovRing=i;moveTip(e);};btn.onmouseleave=()=>{hovRing=-1;document.getElementById("tip").classList.add("hidden");};
     row.appendChild(btn);
-    if(i===0){const bm=document.createElement("button");bm.id="buy-mode";bm.textContent="MAX";bm.onclick=e=>{e.stopPropagation();S.buyIdx=(S.buyIdx+1)%BUY_MODES.length;};row.appendChild(bm);}
-    rc.appendChild(row);
+
     if(i===0){
       row.style.position="relative";
       const bm=document.createElement("button");
       bm.id="buy-mode";
-      bm.textContent="MAX";
-      bm.onclick=e=>{e.stopPropagation();S.buyIdx=(S.buyIdx+1)%BUY_MODES.length;};
+      bm.textContent=BUY_MODES.at(S.buyIdx||0)||"1x";
+      bm.onclick=e=>{
+        e.stopPropagation();
+        S.buyIdx=((S.buyIdx||0)+1)%BUY_MODES.length;
+        bm.textContent=BUY_MODES.at(S.buyIdx);
+        saveGame();
+      };
       row.appendChild(bm);
+      rc.appendChild(row);
       const br=document.createElement("div");
       br.className="mob-bulk-row";
       br.innerHTML=`<button style="background:#16a34a" onpointerdown="buyAllRings()" onclick="buyAllRings()">Buy All</button><button style="background:#2563eb" onpointerdown="ascendAllRings()" onclick="ascendAllRings()">Ascend All</button>`;
       rc.appendChild(br);
     }
-    rc.appendChild(row);
+    else{
+      rc.appendChild(row);
+    }
   });
   const ig=document.getElementById("inf-grid");
   INF_UPGS.forEach(u=>{const b=document.createElement("button");b.className="upg-tile"+(u.ring===2?" core":"");b.id="iu-"+u.id;b.onclick=()=>buyInfUpg(u.id);ig.appendChild(b);});
@@ -1716,23 +2222,45 @@ function moveTip(e){
   t.innerHTML=`<div>${c.n} Asc. #${r.asc}</div><hr style="border-color:#000;margin:3px 0"><div>Asc. Power: x${fmt(Math.pow(1.1,r.asc))}${gradTag("asc")}</div><div>Level: ${r.lv}/${ringCap(hovRing)}</div><div>Mult Gain: +${fmt(ringGain(hovRing))}${gradTag("mult")}</div>`;
 }
 window.addEventListener("mousemove",moveTip);
+const HELD_KEYS=new Set();
+function runHotkeys(){
+  if(HELD_KEYS.has("b"))for(let i=9;i>=0;i--)buyRing(i);
+  if(HELD_KEYS.has("a"))ascendAll(true);
+  if(HELD_KEYS.has("p"))doPrestige();
+  if(HELD_KEYS.has("i"))doInfinity();
+  if(HELD_KEYS.has("e"))doEternity();
+  if(HELD_KEYS.has("r"))doReality();
+}
 window.addEventListener("keydown",e=>{
-  if(e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.target.tagName==="TEXTAREA"||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
-  if(k==="b")for(let i=9;i>=0;i--)buyRing(i);
-  if(k==="a")ascendAll(true);
-  if(k==="p")doPrestige();if(k==="i")doInfinity();if(k==="e")doEternity();if(k==="r")doReality();
+  if(["b","a","p","i","e","r"].includes(k)){
+    HELD_KEYS.add(k);
+    runHotkeys();
+  }
 });
+window.addEventListener("keyup",e=>HELD_KEYS.delete(e.key.toLowerCase()));
+window.addEventListener("blur",()=>HELD_KEYS.clear());
 function renderModals(){
-  const dg=document.getElementById("daily-grid");dg.innerHTML="";
-  for(let d=1;d<=14;d++)dg.innerHTML+=`<div style="padding:6px;border-radius:6px;text-align:center;font-size:.7rem;background:${S.dailyDay>=d?"#14532d":"#1e293b"}">D${d}<br>${d%2?"5m TF":"250◈"}</div>`;
-  const rem=86400000-(Date.now()-S.lastDaily);
-  document.getElementById("daily-stat").textContent=`Streak: ${S.dailyDay}d`+(rem>0?` (Next in ${fmtTime(rem/1000)})`:"");
-  const cb=document.getElementById("btn-claim-daily");cb.disabled=rem>0;cb.textContent=rem>0?"Claimed":"Claim";
+  renderDaily();
   const pg=document.getElementById("prom-grid");pg.innerHTML="";
   Array.of("#1 Mult Gain","#2 Lap Speed","#3 Asc. Power","#4 Prom. Power").forEach((nm,i)=>{
-    const c=promCost(i);
-    pg.innerHTML+=`<div class="box"><div class="box-title"><span>${nm}</span><span>Lv.${S.proms[i]}</span></div><div style="font-size:.78rem">Current: x${fmt(promMult(i))}</div><button class="act-btn prom-btn" ${S.score<c?"disabled":""} onclick="buyProm(${i})">Cost: ${fmt(c)} ⊙</button></div>`;
+    const origLv=S.proms.at(i);
+    const curEff=promMult(i);
+    const firstCost=promCost(i);
+    let gained=0;
+    while(S.score*1.0001>=promCost(i)&&gained<10000){
+      S.proms[i]++;
+      gained++;
+    }
+    const nextLv=S.proms.at(i);
+    const nextEff=gained>0?promMult(i):curEff;
+    const nextCost=promCost(i);
+    S.proms[i]=origLv;
+    const lvTxt=gained>0?`Lv.${origLv} → <b style="color:#4ade80">Lv.${nextLv}</b> (+${gained})`:`Lv.${origLv}`;
+    const effTxt=gained>0?`x${fmt(curEff)} → <b style="color:#4ade80">x${fmt(nextEff)}</b>`:`x${fmt(curEff)}`;
+    const btnTxt=gained>0?`Promote (+${gained}) - Next: ${fmt(nextCost)} ⊙`:`Cost: ${fmt(firstCost)} ⊙`;
+    pg.innerHTML+=`<div class="box"><div class="box-title"><span>${nm}</span><span>${lvTxt}</span></div><div style="font-size:.78rem">Effect: ${effTxt}</div><button class="act-btn prom-btn" ${gained<=0?"disabled":""} onpointerdown="buyProm(${i})">${btnTxt}</button></div>`;
   });
   const bw=document.getElementById("boost-win-grid");bw.innerHTML="";
   SHOP_DEFS.forEach(d=>{
@@ -1744,11 +2272,11 @@ function renderModals(){
     lb.innerHTML=`<div style="font-size:.85rem;color:#cbd5e1;line-height:1.5;padding:4px 2px">
       cookie's budget was too low, so he couldn't add leaderboards that actually work, because for 2 reasons:<br><br>
       1. the budget was too low (how didn't you know this already?)<br>
-      2. you can edit your score with one command, but figure that out yourself<br>
-      3. why did i add a 3rd reason that isn't even a valid reason
+      2. you can edit your score with one command, but figure that out yourself
     </div>`;
   }
 }
+
 function renderUI(){
   const dbgBtn=document.getElementById("btn-dbg");
   if(dbgBtn)dbgBtn.classList.toggle("hidden",!canDebug());
@@ -1769,37 +2297,55 @@ function renderUI(){
   else if(raw>1e10&&S.breakEtr&&!S.breakRea)softHtml=` <span style="color:#b91c1c;font-weight:900;font-size:.75rem">(softcapped<sup>2</sup>)</span>`;
   else if(raw>1&&S.breakInf&&!S.breakEtr)softHtml=` <span style="color:#ef4444;font-weight:900;font-size:.75rem">(softcapped)</span>`;
   document.getElementById("rate-raw").innerHTML=`+${fmt(tp)}^${ce.toFixed(2)}${gradTag("mult")}`;
-  document.getElementById("rate-fin").innerHTML=`+${fmt(revGain)} ⊙ / rev${softHtml}`;
+  document.getElementById("rate-fin").innerHTML=`+${fmt(revGain*sb("inc"))} ⊙ / rev${gradTag("inc")}${softHtml}`;
 
   if(S.score<START_SC&&S.rings.every(r=>r.lv===0&&r.asc===0))S.score=START_SC;
-  COLS.forEach((c,i)=>{
-    const r=S.rings[i],cost=ringCost(i),b=document.getElementById("rb-"+i);
-    const ab=document.getElementById("asc-"+i),canAsc=r.lv>=ringCap(i);
+    COLS.forEach((c,i)=>{
+    const r=S.rings[i],b=document.getElementById("rb-"+i),ab=document.getElementById("asc-"+i);
+    if(!b||!ab)return;
+    const canAsc=r.lv>=ringCap(i);
     ab.classList.toggle("hidden",!canAsc);
     if(canAsc){
       const nextAsc=r.asc+1;
       const aHtml=nextAsc===1?"A":`A<sub>${nextAsc}</sub>`;
       if(ab.dataset.h!==aHtml){ab.dataset.h=aHtml;ab.innerHTML=aHtml;}
     }
-    const dis=canAsc||S.score*1.0001<cost;
+    const blk=ringBulkInfo(i);
+    const isMaxed=canAsc||blk.capped;
+    const dis=isMaxed||S.score*1.0001<blk.cost||(BUY_MODES[S.buyIdx]==="MAX"&&blk.cnt<=0);
     if(b.disabled!==dis)b.disabled=dis;
-    const html=`<b>Loops/s: ${ringSpeed(i).toFixed(2)}${gradTag("spd")} [Lv.${r.lv}/${ringCap(i)}]</b><span>${canAsc?"MAXED":fmt(cost)+" ⊙"}</span>`;
+    const mode=BUY_MODES[S.buyIdx]||"1x";
+    const costTxt=isMaxed?"MAXED":(mode==="MAX"?`MAX (+${blk.cnt}): ${fmt(blk.cost)} ⊙`:(blk.cnt>1?`${blk.cnt}x: ${fmt(blk.cost)} ⊙`:`${fmt(blk.cost)} ⊙`));
+    const html=`<b>Loops/s: ${ringSpeed(i).toFixed(2)}${gradTag("spd")} [Lv.${r.lv}/${ringCap(i)}]</b><span>${costTxt}</span>`;
     if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html;}
   });
-  document.getElementById("buy-mode").textContent=BUY_MODES[S.buyIdx];
+  const bmEl=document.getElementById("buy-mode");
+  if(bmEl){
+    const m=BUY_MODES[S.buyIdx]??1;
+    bmEl.textContent=typeof m==="number"?`${m}x`:m;
+  }
 
   const bInf=document.getElementById("btn-inf"),bEtr=document.getElementById("btn-etr"),bRea=document.getElementById("btn-rea");
   bInf.classList.toggle("hidden",S.score<1);
   bInf.disabled=S.score<1;
-  bInf.innerHTML=`Infinite for ${fmt(Math.max(1,ipGain()))} IP${gradTag("ip")} (1 ⊙)`;
+  bInf.innerHTML=`Infinite for ${fmt(Math.max(1,ipGain()))} IP${gradTag("ip")}`;
   bEtr.classList.toggle("hidden",S.score<1e10);
   bEtr.disabled=S.score<1e10;
   bRea.classList.toggle("hidden",S.score<1e200);
   bRea.disabled=S.score<1e200;
 
-  const pct=Math.min(100,Math.max(0,(Math.log10(Math.max(1e-100,S.score))+100)));
+  const ipNow=typeof ipGain==="function"?ipGain():0;
+  const pastInf=S.breakInf&&S.score>1&&ipNow>=1;
+  let pct=0;
+  if(pastInf){
+    const lg=Math.log10(Math.max(1,ipNow));
+    pct=(lg-Math.floor(lg))*100;
+  }
+  else{
+    pct=Math.min(100,Math.max(0,Math.log10(Math.max(1e-100,S.score))+100));
+  }
   document.getElementById("prog-fill").style.width=pct+"%";
-  document.getElementById("prog-txt").textContent=`Progress to Infinity: ${pct.toFixed(1)}%`;
+  document.getElementById("prog-txt").textContent=`Progress to ${pastInf?"x10":"Infinity"}: ${pct.toFixed(1)}%`;
 
   document.getElementById("prestige-box").classList.toggle("hidden",S.maxScore<1e-90&&S.prestiges===0);
   const pg=prestigeGain();
@@ -1812,9 +2358,9 @@ function renderUI(){
     <div style="color:#4ade80;grid-column:1 / -1;white-space:nowrap">Promotions: ${S.proms.join("/")}</div>
     <div style="color:#f472b6">${fmt(S.ip)} IP</div><div>${fmt(S.infs)} ∞</div>
     <div style="color:#60a5fa">${fmt(S.ep)} EP</div><div>${fmt(S.etrs)} Σ</div>
-    <div style="color:#f87171">0 CP</div><div style="color:#4ade80">0 ExP</div>
+    <div style="color:#f87171">0 CatP</div><div style="color:#4ade80">0 ExP</div>
     <div style="color:#818cf8">0 DP</div><div style="color:#22c55e">${S.reas} ℝ</div>`;
-  document.getElementById("inf-hdr-stats").textContent=`${fmt(S.ip)} IP | ${fmt(S.infs)} ∞`;
+  document.getElementById("inf-hdr-stats").innerHTML=`${fmt(S.ip)} IP | ${fmt(S.infs)} ∞${gradTag("inf")}`;
   document.getElementById("sub-stars-btn").classList.toggle("hidden",!S.infUpgs.includes(12));
   const outerDone=S.infUpgs.filter(x=>INF_UPGS[x].ring===0).length>=16;
   const innerDone=S.infUpgs.filter(x=>INF_UPGS[x].ring===1).length>=8;
@@ -1831,15 +2377,32 @@ function renderUI(){
     const cost=genCost(i);
     document.getElementById("grow-"+i).innerHTML=`<span>#${i+1} ${c.n}: ${fmt(S.gens[i].amt)} (${S.gens[i].bought})</span><button class="act-btn" style="background:#000;color:#fff;padding:4px 8px" ${S.ip<cost?"disabled":""} onpointerdown="buyGen(${i})">${fmt(cost)} IP</button>`;
   });
-  document.getElementById("chal-prog").textContent=`Completed: ${S.chals.length}/9 (+${S.chals.length} IP Mult)`;
-  const bbi=document.getElementById("btn-break-inf");bbi.disabled=S.chals.length<9;bbi.textContent=S.breakInf?"Fix Infinity":"Break Infinity";
+  const activeCh=S.runChal>=0?CHALS.find(c=>c.id===S.runChal):null;
+  const segs=Array.from({length:9},(_,k)=>`<span style="display:inline-block;width:22px;height:8px;background:${k<S.chals.length?"#f97316":"#27272a"}"></span>`).join("");
+  document.getElementById("chal-prog").innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="display:inline-flex;gap:3px">${segs}</div>
+        <span style="font-weight:900;font-size:.86rem">${S.chals.length}/9</span>
+        ${activeCh?`<span style="color:#fbbf24;font-weight:900;margin-left:6px">Active: ${activeCh.n}</span> <button class="act-btn" style="background:#dc2626;color:#fff;padding:2px 8px" onpointerdown="exitChallenge()">Exit</button>`:""}
+      </div>
+      <div style="font-size:.82rem;color:#e4e4e7">Multiply your IP gain by <b>x${1+S.chals.length}</b></div>
+    </div>`;
+  const bbi=document.getElementById("btn-break-inf");
+  if(bbi){
+    const unlocked=(S.chals||[]).length>=9;
+    bbi.disabled=!unlocked;
+    bbi.textContent=S.breakInf?"Fix Infinity":"Break Infinity";
+    bbi.style.opacity=unlocked?"1":"0.45";
+  }
   CHALS.forEach(ch=>{
     const el=document.getElementById("ch-"+ch.id);
-    el.className="chal-card"+(S.chals.includes(ch.id)?" done":"")+(S.runChal===ch.id?" running":"");
-    el.innerHTML=`<b>${ch.n} ${S.chals.includes(ch.id)?"✓":""}</b><p style="margin-top:4px;color:#cbd5e1">${ch.desc}</p>`;
+    const isRun=S.runChal===ch.id;
+    el.className="chal-card"+(S.chals.includes(ch.id)?" done":"")+(isRun?" running":"");
+    el.innerHTML=`<b>${ch.n} ${S.chals.includes(ch.id)?"✓":""}${isRun?' <span style="color:#fbbf24">[RUNNING]</span>':""}</b><p style="margin-top:4px;color:#cbd5e1">${ch.desc}</p>`;
   });
   document.getElementById("star-cnt").textContent=S.stars;
-  document.getElementById("sd-disp").textContent=`Stardust: ${fmt(S.sd)} (+${fmt(sdRate())}/s)`;
+  document.getElementById("sd-disp").innerHTML=`Stardust: ${fmt(S.sd)} (+${fmt(sdRate())}/s)${gradTag("sd")}`;
   document.getElementById("sd-boost-disp").textContent=`Generators Mult: x${fmt(sdBoost())}`;
   const bStar=document.getElementById("btn-buy-star"),bSBase=document.getElementById("btn-star-base"),bSExp=document.getElementById("btn-star-exp");
   bStar.disabled=S.score<starCost();
@@ -1969,6 +2532,20 @@ function toggleAllAutoStars(){
   a.sdUpgs=Array.of(next,next,next,next);
   renderRest();
 }
+function exitChallenge(){
+  if(S.runChal<0)return;
+  S.runChal=-1;
+  if(typeof infReset==="function")infReset();
+  else if(typeof doInfinity==="function")doInfinity(true);
+}
+let statCat=0;
+function setStatCat(idx){
+  statCat=idx;
+  document.querySelectorAll(".stat-cat-btn").forEach((b,i)=>{
+    b.style.background=i===idx?"#1c1c1e":"#09090b";
+    b.style.color=i===idx?"#ffffff":"#a1a1aa";
+  });
+}
 function renderRest(){
   const ap=document.getElementById("auto-panel")||document.getElementById("auto-list");
   const bg=Array.of("rgba(255,255,255,.04)","rgba(249,115,22,.08)","rgba(168,85,247,.08)","rgba(34,197,94,.08)")[curAutoSub];
@@ -1994,7 +2571,7 @@ function renderRest(){
       const on=!!a.ringAscs.at(i);
       return`<div>
         <div class="col-lbl" style="color:${c.c}">${c.n}</div>
-        <button class="col-asc-btn ${on?"on":""}" style="width:100%;background:${on?c.c:"#1e293b"}" onclick="toggleAutoAsc(${i})">✔</button>
+        <button class="col-asc-btn ${on?"on":""}" style="width:100%;background:${on?c.c:"#1c1c1e"}" onclick="toggleAutoAsc(${i})">✔</button>
       </div>`;
     }).join("");
     const rulesHtml=a.promRules.length?a.promRules.map((r,ri)=>`
@@ -2067,7 +2644,7 @@ function renderRest(){
       const on=!!a.genCols.at(i);
       return`<div>
         <div class="col-lbl" style="color:${c.c}">${c.n}</div>
-        <button class="col-asc-btn ${on?"on":""}" style="width:100%;background:${on?c.c:"#1e293b"}" onclick="toggleAutoGenCol(${i})">✔</button>
+        <button class="col-asc-btn ${on?"on":""}" style="width:100%;background:${on?c.c:"#1c1c1e"}" onclick="toggleAutoGenCol(${i})">✔</button>
       </div>`;
     }).join("");
     setHtml(ap,`
@@ -2101,9 +2678,9 @@ function renderRest(){
           </div>
           <div class="auto-body">${uEtr2?`
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
-              <button class="act-btn" style="background:${a.infUpgOuter?"#22c55e":"#1e293b"};color:${a.infUpgOuter?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgOuter=!ensureSpinnyAuto().infUpgOuter;renderRest()">Outer Ring: ${a.infUpgOuter?"ON":"OFF"}</button>
-              <button class="act-btn" style="background:${a.infUpgInner?"#22c55e":"#1e293b"};color:${a.infUpgInner?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgInner=!ensureSpinnyAuto().infUpgInner;renderRest()">Inner Ring: ${a.infUpgInner?"ON":"OFF"}</button>
-              <button class="act-btn" style="background:${a.infUpgCenter?"#22c55e":"#1e293b"};color:${a.infUpgCenter?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgCenter=!ensureSpinnyAuto().infUpgCenter;renderRest()">Center: ${a.infUpgCenter?"ON":"OFF"}</button>
+              <button class="act-btn" style="background:${a.infUpgOuter?"#22c55e":"#1c1c1e"};color:${a.infUpgOuter?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgOuter=!ensureSpinnyAuto().infUpgOuter;renderRest()">Outer Ring: ${a.infUpgOuter?"ON":"OFF"}</button>
+              <button class="act-btn" style="background:${a.infUpgInner?"#22c55e":"#1c1c1e"};color:${a.infUpgInner?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgInner=!ensureSpinnyAuto().infUpgInner;renderRest()">Inner Ring: ${a.infUpgInner?"ON":"OFF"}</button>
+              <button class="act-btn" style="background:${a.infUpgCenter?"#22c55e":"#1c1c1e"};color:${a.infUpgCenter?"#052e16":"#cbd5e1"};border:1px solid #334155" onclick="ensureSpinnyAuto().infUpgCenter=!ensureSpinnyAuto().infUpgCenter;renderRest()">Center: ${a.infUpgCenter?"ON":"OFF"}</button>
             </div>
           `:lockBox("Locked: Reach 2 Eternities (Σ)")}</div>
         </div>
@@ -2125,18 +2702,18 @@ function renderRest(){
             <div style="display:flex;justify-content:space-around;align-items:flex-start;gap:10px;text-align:center">
               <div>
                 <div class="col-lbl" style="color:#38bdf8;margin-bottom:6px">Stars</div>
-                <button class="col-asc-btn ${a.starOn?"on":""}" style="width:36px;height:36px;margin:0 auto;background:${a.starOn?"#22d3ee":"#1e293b"}" onclick="ensureSpinnyAuto().starOn=!ensureSpinnyAuto().starOn;renderRest()">✔</button>
+                <button class="col-asc-btn ${a.starOn?"on":""}" style="width:36px;height:36px;margin:0 auto;background:${a.starOn?"#22d3ee":"#1c1c1e"}" onclick="ensureSpinnyAuto().starOn=!ensureSpinnyAuto().starOn;renderRest()">✔</button>
               </div>
               <div>
                 <div class="col-lbl" style="color:#60a5fa;margin-bottom:6px">Star Upgrades</div>
                 <div style="display:flex;gap:6px;justify-content:center">
-                  ${Array.of(0,1).map(idx=>`<button class="col-asc-btn ${a.starUpgs.at(idx)?"on":""}" style="width:36px;height:36px;background:${a.starUpgs.at(idx)?"#2563eb":"#1e293b"}" onclick="const s=ensureSpinnyAuto();s.starUpgs.splice(${idx},1,!s.starUpgs.at(${idx}));renderRest()">✔</button>`).join("")}
+                  ${Array.of(0,1).map(idx=>`<button class="col-asc-btn ${a.starUpgs.at(idx)?"on":""}" style="width:36px;height:36px;background:${a.starUpgs.at(idx)?"#2563eb":"#1c1c1e"}" onclick="const s=ensureSpinnyAuto();s.starUpgs.splice(${idx},1,!s.starUpgs.at(${idx}));renderRest()">✔</button>`).join("")}
                 </div>
               </div>
               <div>
                 <div class="col-lbl" style="color:#c084fc;margin-bottom:6px">Stardust Upgrades</div>
                 <div style="display:flex;gap:6px;justify-content:center">
-                  ${Array.of(0,1,2,3).map(idx=>`<button class="col-asc-btn ${a.sdUpgs.at(idx)?"on":""}" style="width:36px;height:36px;background:${a.sdUpgs.at(idx)?"#7c3aed":"#1e293b"}" onclick="const s=ensureSpinnyAuto();s.sdUpgs.splice(${idx},1,!s.sdUpgs.at(${idx}));renderRest()">✔</button>`).join("")}
+                  ${Array.of(0,1,2,3).map(idx=>`<button class="col-asc-btn ${a.sdUpgs.at(idx)?"on":""}" style="width:36px;height:36px;background:${a.sdUpgs.at(idx)?"#7c3aed":"#1c1c1e"}" onclick="const s=ensureSpinnyAuto();s.sdUpgs.splice(${idx},1,!s.sdUpgs.at(${idx}));renderRest()">✔</button>`).join("")}
                 </div>
               </div>
             </div>
@@ -2168,16 +2745,163 @@ function renderRest(){
   setTxt("btn-tf-gain",`Cost: ${fmtTime(120*Math.pow(5,S.tfGainLv))} TF`);
   if(!document.getElementById("tab-6")?.classList.contains("hidden"))renderAchs();
   if(document.getElementById("tab-11")?.classList.contains("active"))S.seenCredits=true;
-  document.getElementById("stat-grid").innerHTML=`
-    <div class="box"><b>Global Stats</b><div>Playtime: ${fmtTime(S.playTime)}</div><div>Real Time: ${fmtTime(S.realTime)}</div><div>Prestiges: ${S.prestiges}</div></div>
-    <div class="box"><b>Records</b><div>Max Score: ${fmt(S.maxScore)} ⊙</div><div>Infinities: ${fmt(S.infs)} ∞</div><div>Eternities: ${fmt(S.etrs)} Σ</div><div>Realities: ${S.reas} ℝ</div></div>`;
+    const sg=document.getElementById("stat-grid");
+  if(sg){
+    const row=(lbl,val,col="#ffffff")=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:.86rem"><span style="color:#e4e4e7">${lbl}</span><b style="color:${col}">${val}</b></div>`;
+    const normTot=ACHS.filter(a=>a.cat!==4).length;
+    const normDone=ACHS.filter((a,idx)=>a.cat!==4&&S.achs.includes(idx)).length;
+    const secDone=ACHS.filter((a,idx)=>a.cat===4&&S.achs.includes(idx)).length;
+    const compPct=normTot?((normDone/normTot)*100).toFixed(1):"0.0";
+    const totProms=S.proms.reduce((a,b)=>a+b,0);
+    const totAscs=S.rings.reduce((a,r)=>a+(r.asc||0),0);
+
+    if(statCat===0){
+      const gap=`<div style="height:12px"></div>`;
+      S.maxIp=Math.max(S.maxIp||0,S.ip||0);
+      S.maxExp=Math.max(S.maxExp||1,S.pExp||1);
+      const lg=x=>x>0?Math.log10(x):0;
+      const rankSc=Math.pow(Math.max(1,(1+lg(1+Math.max(0,lg(Math.max(1e-100,S.maxScore))+100)))*Math.sqrt(S.maxExp)*(1+lg(1+S.infs))*(1+lg(1+lg(1+S.maxIp)))*Math.sqrt(1+S.chals.length/10)*Math.pow(1+S.stars/8,0.3)),0.35);
+      sg.innerHTML=`
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+          <div>
+            <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px">Global Stats</div>
+            ${row("Playtime",fmtTime(S.playTime))}
+            ${row("Unscaled Playtime",fmtTime(S.realTime))}
+            ${gap}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:.86rem">
+              <span style="color:#e4e4e7">Game Completion</span>
+              <div style="width:130px;height:14px;background:#1c1c1e;position:relative;display:flex;align-items:center;justify-content:center">
+                <div style="position:absolute;left:0;top:0;bottom:0;width:${compPct}%;background:#2563eb"></div>
+                <span style="position:relative;font-size:.7rem;font-weight:900;color:#fff">${compPct}%</span>
+              </div>
+            </div>
+            ${row("Achievements",`${normDone}/${normTot}`)}
+            ${row("Secrets",`${secDone}`)}
+            ${gap}
+            ${row("Prestiges",S.prestiges.toLocaleString())}
+            ${row("Total Promotions",totProms.toLocaleString())}
+            ${row("Current Ring Ascensions",totAscs.toLocaleString())}
+            ${row("Game Speed Mult",`x${S.spd}`)}
+          </div>
+          <div>
+            <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px">Scores</div>
+            ${row("Max Score",`${fmt(S.maxScore)} ⊙`)}
+            ${row("Max Infinities",`${fmt(S.infs)} ∞`)}
+            ${row("Max IP",`${fmt(S.maxIp||S.ip)} IP`)}
+            ${row("Max Eternities",`${fmt(S.etrs)} Σ`)}
+            ${row("Max EP",`${fmt(S.maxEp||S.ep||0)} EP`)}
+            ${row("Max Realities",`${fmt(S.reas)} ℝ`)}
+            ${gap}
+            ${row("Ranking Score",fmt(rankSc))}
+          </div>
+        </div>`;
+    }
+    else if(statCat===1){
+      const runs=(S.infRuns||[]).slice(0,10);
+      const runHtml=runs.length
+        ?runs.map((r,idx)=>`<div style="color:#fb923c;font-size:.8rem;font-weight:700;padding:3px 0">#${idx+1} | IP: ${fmt(r.ip)} | Time: ${fmtTime(r.time)} | IP/s: ${fmt(r.ips)}</div>`).join("")
+        :`<div style="color:#71717a;font-size:.82rem;text-align:center;padding:12px 0">Complete an Infinity to log your Last 10 Runs!</div>`;
+      sg.innerHTML=`
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+          <div>
+            <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px;color:#fb923c">Infinity Stats</div>
+            ${row("Time This Infinity",fmtTime(S.infRunTime||0))}
+            ${row("Fastest Infinity",S.bestInfTime?fmtTime(S.bestInfTime):"-")}
+            ${row("Total Infinities",`${fmt(S.infs)} ∞`)}
+            ${row("Current IP",`${fmt(S.ip)} IP`)}
+            ${row("Generator Power",`${fmt(S.gp)} GP`)}
+            ${row("Challenges Completed",`${S.chals.length}/9 (x${1+S.chals.length} IP)`)}
+            ${row("Stars Unlocked",`${S.stars}`)}
+            ${row("Stardust",`${fmt(S.sd)} SD`)}
+          </div>
+          <div>
+            <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px;color:#fb923c">Last 10 Runs</div>
+            ${runHtml}
+          </div>
+        </div>`;
+    }
+    else if(statCat===2){
+      const runs=(S.etrRuns||[]).slice(0,10);
+      const runHtml=runs.length
+        ?runs.map((r,idx)=>`<div style="color:#60a5fa;font-size:.8rem;font-weight:700;padding:3px 0">#${idx+1} | EP: ${fmt(r.ep)} | Time: ${fmtTime(r.time)} | EP/s: ${fmt(r.eps)}</div>`).join("")
+        :`<div style="color:#71717a;font-size:.82rem;text-align:center;padding:12px 0">Eternity comes out soon!</div>`;
+      sg.innerHTML=`
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+          <div>
+            <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px;color:#c084fc">Eternity Stats</div>
+            ${row("Time This Eternity",fmtTime(S.etrTime||0))}
+            ${row("Fastest Eternity",S.bestEtrTime?fmtTime(S.bestEtrTime):"-")}
+            ${row("Total Eternities",`${fmt(S.etrs)} Σ`)}
+            ${row("Current EP",`${fmt(S.ep||0)} EP`)}
+          </div>
+          <div>
+            <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px;color:#c084fc">Last 10 Runs</div>
+            ${runHtml}
+          </div>
+        </div>`;
+    }
+    else{
+      sg.innerHTML=`
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+          <div>
+            <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px;color:#34d399">Reality Stats</div>
+            ${row("Total Realities",`${fmt(S.reas)} ℝ`)}
+            ${row("Reality Cookies Baked",`${(S.cookies?.length||0)}`)}
+          </div>
+          <div>
+            <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px;color:#34d399">Last 10 Runs</div>
+            <div style="color:#71717a;font-size:.82rem;text-align:center;padding:12px 0">Reality arrives after Eternity!</div>
+          </div>
+        </div>`;
+    }
+  }
   document.getElementById("choc-disp").textContent=`${S.choc.toLocaleString()} ◈`;
   const stEl=document.getElementById("shop-stoks");
   if(stEl)stEl.textContent=`${(S.sTokens||0).toLocaleString()} ❖`;
-  setHtml(document.getElementById("shop-boosts"),SHOP_DEFS.map(d=>{
-    const lv=S.shop[d.id]||0,c=Math.floor(d.base*Math.pow(d.mult,lv)),pct=Math.round((sb(d.id)-1)*100);
-    return`<div class="box"><b>${d.n} [${lv}/${d.max}]</b><div style="font-size:.76rem">Bonus: <span class="${lv>0?"grad-boost":""}">+${pct}%</span></div><button class="act-btn" style="background:#eab308;color:#000" ${lv>=d.max||S.choc<c?"disabled":""} onclick="buyShop('${d.id}')">${lv>=d.max?"MAXED":c.toLocaleString()+" ◈"}</button></div>`;
-  }).join(""));
+  const rb=document.getElementById("btn-refund-boosts");
+  if(rb){const sp=calcSpentBoostTokens();rb.textContent=`Refund Boosts (${sp.toLocaleString()} ◈)`;rb.disabled=sp<=0;}
+    const sbEl=document.getElementById("shop-boosts");
+  if(sbEl){
+    const cats=[
+      {name:"Infinity",col:"#fb923c",bg:"#1f1108",bdr:"#9a3412"},
+      {name:"Prestige",col:"#4ade80",bg:"#0a1f12",bdr:"#166534"},
+      {name:"Spinny",col:"#f4f4f5",bg:"#141416",bdr:"#27272a"},
+      {name:"Time Flux",col:"#eab308",bg:"#1c1908",bdr:"#854d0e"}
+    ];
+    const html=cats.map(cat=>{
+      const packs=cat.name==="Time Flux"?TF_PACKS.map(p=>{
+        const nextTf=(S.tf||0)+p.sec;
+        const can=(S.choc||0)>=p.cost;
+        return`<div class="box" style="background:${cat.bg} !important;border:1px solid ${cat.bdr} !important;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:10px">
+          <div>
+            <div style="font-weight:900;font-size:.92rem;color:#fde047;margin-bottom:4px">${p.n}</div>
+            <div style="font-size:.72rem;color:#a1a1aa;margin-bottom:6px">${fmtTime(S.tf||0)} → <b style="color:#4ade80">${fmtTime(nextTf)}</b></div>
+            <div style="font-size:.74rem;color:#cbd5e1;line-height:1.35;margin-bottom:10px">${p.desc}</div>
+          </div>
+          <button class="act-btn" style="background:#eab308;color:#000;font-weight:900" ${!can?"disabled":""} onclick="buyTfPack(${p.sec},${p.cost})">${p.cost.toLocaleString()} ◈</button>
+        </div>`;
+      }).join(""):"";
+
+      const items=SHOP_DEFS.filter(d=>d.cat===cat.name).map(d=>{
+        const lv=S.shop[d.id]||0,c=Math.floor(d.base*Math.pow(d.mult,lv)),pct=Math.round((sb(d.id)-1)*100);
+        return`<div class="box" style="background:${cat.bg} !important;border:1px solid ${cat.bdr} !important;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:#a1a1aa;margin-bottom:4px"><span>${lv}/${d.max}</span><span>◈</span></div>
+            <div style="font-weight:900;font-size:.92rem;margin-bottom:4px">${d.n}</div>
+            <div style="font-size:1.05rem;font-weight:900;margin-bottom:6px" class="${lv>0?"grad-boost":""}">${pct}%</div>
+            <div style="font-size:.74rem;color:#cbd5e1;line-height:1.35;margin-bottom:10px">${d.desc}</div>
+          </div>
+          <button class="act-btn" style="background:${lv>=d.max?"#27272a":"#eab308"};color:${lv>=d.max?"#a1a1aa":"#000"};font-weight:900" ${lv>=d.max||S.choc<c?"disabled":""} onclick="buyShop('${d.id}')">${lv>=d.max?"Max Level":c.toLocaleString()+" ◈"}</button>
+        </div>`;
+      }).join("");
+
+      return`<div style="margin-bottom:14px">
+        <div style="text-align:center;font-weight:900;font-size:1.02rem;color:${cat.col};margin-bottom:8px">${cat.name}</div>
+        <div class="shop-cat-grid">${packs}${items}</div>
+      </div>`;
+    }).join("");
+    setHtml(sbEl,html);
+  }
   const skinBtn=(id,cost)=>{
     const own=id==="ring"||S.skins.includes(id),cur=S.skin===id;
     const can=(S.sTokens||0)>=cost;
@@ -2185,24 +2909,82 @@ function renderRest(){
     const lbl=cur?"Current":(own?"Operate":`${cost} S-Token${cost>1?"s":""} ❖`);
     return`<button class="act-btn" style="background:${bg};color:${col}" onclick="buySkin('${id}',${cost})">${lbl}</button>`;
   };
-  setHtml(document.getElementById("shop-sub-1"),`
-    <div class="box"><b>Ring</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">The classic shape.</p>${skinBtn("ring",0)}</div>
-    <div class="box"><b>Square</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">All right angles.</p>${skinBtn("square",1)}</div>
-    <div class="box"><b>Hexagon</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">The bestagons.</p>${skinBtn("hex",1)}</div>
-    <div class="box"><b>Diamond</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Expensive and worth it.</p>${skinBtn("diamond",1)}</div>
-    <div class="box"><b>Star</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Five directions, huh?</p>${skinBtn("star",1)}</div>
-    <div class="box"><b>Neon</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">It's so bright!</p>${skinBtn("neon",1)}</div>
-    <div class="box"><b>Cookie</b><p style="font-size:.76rem;color:#94a3b8;margin:4px 0">Who's this little guy?</p>${skinBtn("cookie",3)}</div>`);
-  if(!document.getElementById("m-daily").classList.contains("hidden")){
-    const rem=86400000-(Date.now()-S.lastDaily);
-    document.getElementById("daily-stat").textContent=`Streak: ${S.dailyDay}d`+(rem>0?` (Next in ${fmtTime(rem/1000)})`:"");
-    const cb=document.getElementById("btn-claim-daily");cb.disabled=rem>0;cb.textContent=rem>0?"Claimed":"Claim";
+  const sub1El=document.getElementById("shop-sub-1");
+  if(sub1El){
+    const cards=SKIN_LIST.map(sk=>{
+      const owned=sk.cost===0||(S.skins&&S.skins.includes(sk.id));
+      const active=S.skin===sk.id;
+      const btnHtml=active
+        ?`<button class="act-btn" style="background:#27272a;color:#71717a;font-weight:800;border-radius:6px" disabled>Current</button>`
+        :owned
+          ?`<button class="act-btn" style="background:#16a34a;color:#052e16;font-weight:900;border-radius:6px" onclick="S.skin='${sk.id}';saveGame();renderRest()">Operate</button>`
+          :`<button class="act-btn" style="background:#eab308;color:#000;font-weight:900;border-radius:6px" ${(S.sTokens||0)<sk.cost?"disabled":""} onclick="buySkin('${sk.id}',${sk.cost})">${sk.cost} ❖</button>`;
+      return`<div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px">
+        <canvas id="sk-cv-${sk.id}" width="116" height="116" style="margin-bottom:8px"></canvas>
+        <div style="font-weight:800;font-size:.9rem;color:#f4f4f5;margin-bottom:6px">${sk.n}</div>
+        <div style="width:100%;max-width:130px">${btnHtml}</div>
+      </div>`;
+    }).join("");
+    setHtml(sub1El,`<div style="text-align:center;font-weight:900;font-size:1.05rem;color:#f4f4f5;margin:6px 0 12px">Spinny Skins</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px">${cards}</div>`);
   }
+  const sub2El=document.getElementById("shop-sub-2");
+  if(sub2El){
+    S.ascPacks=S.ascPacks||[];
+    const ascCards=ASC_PACKS.map(p=>{
+      const bought=S.ascPacks.includes(p.id);
+      const unlocked=p.unlock();
+      const can=!bought&&unlocked&&(S.sTokens||0)>=p.costSTok;
+      const bodyTxt=bought?"Thank you for your purchase.":(unlocked?p.desc:p.lockTxt);
+      const btnTxt=bought?"Bought!":(unlocked?`${p.costSTok} ❖`:"Locked");
+      return`<div class="box" style="background:${p.cardBg} !important;border:1px solid ${p.bdr} !important;border-radius:8px;overflow:hidden;padding:0;display:flex;flex-direction:column;justify-content:space-between;text-align:center">
+        <div style="background:${p.hdrBg};padding:8px 10px;font-weight:900;font-size:.98rem;color:#fff;display:flex;justify-content:center;align-items:center;position:relative">
+          <span>${p.n}</span>
+          <span style="position:absolute;right:10px;opacity:.85">${p.icon}</span>
+        </div>
+        <div style="padding:12px;display:flex;flex-direction:column;justify-content:space-between;flex:1">
+          <div style="font-size:.78rem;color:${bought?"#f4f4f5":"#cbd5e1"};font-weight:${bought?"800":"500"};line-height:1.4;margin-bottom:14px">${bodyTxt}</div>
+          <button class="act-btn" style="background:${bought?"#18181b":p.btnBg};color:${bought?"#a1a1aa":"#fff"};font-weight:900;font-size:.9rem;padding:8px;border-radius:6px" ${!can?"disabled":""} onclick="buyAscPack('${p.id}')">${btnTxt}</button>
+        </div>
+      </div>`;
+    }).join("");
+
+    const tokCards=TOKEN_PACKS.map((p,idx)=>{
+      const isLeg=p.tier==="legendary";
+      const isEpic=p.tier==="epic";
+      const bdr=isLeg?"2px solid #22d3ee":(isEpic?"2px solid #9333ea":"1px solid #27272a");
+      const glow=isLeg?"box-shadow:0 0 14px rgba(34,211,238,.35),inset 0 0 12px rgba(147,51,234,.2);":(isEpic?"box-shadow:0 0 10px rgba(147,51,234,.25);":"");
+      const titleCol=isLeg?"#38bdf8":(isEpic?"#c084fc":"#f4f4f5");
+      const btnBg=isLeg?"#0891b2":(isEpic?"#581c87":"#15803d");
+      const btnCol=isLeg?"#ecfeff":(isEpic?"#f3e8ff":"#dcfce7");
+      const can=(S.sTokens||0)>=p.cost;
+      return`<div class="box" style="background:#141416 !important;border:${bdr} !important;${glow}border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:12px">
+        <div>
+          <div style="font-size:1.25rem;font-weight:900;color:#fbbf24;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #27272a">x${p.amt.toLocaleString()} ◈</div>
+          <div style="font-weight:900;font-size:.98rem;color:${titleCol};margin-bottom:6px">${p.n}</div>
+          <div style="font-size:.76rem;color:#cbd5e1;line-height:1.4;margin-bottom:14px">${p.desc}</div>
+        </div>
+        <button class="act-btn" style="background:${btnBg};color:${btnCol};font-weight:900;font-size:.92rem;padding:8px;border-radius:6px" ${!can?"disabled":""} onclick="buyTokenPack(${idx})">${p.priceTxt}</button>
+      </div>`;
+    }).join("");
+
+    setHtml(sub2El,`
+      <div style="margin-bottom:16px">
+        <div style="text-align:center;font-weight:900;font-size:1.05rem;color:#f4f4f5;margin:4px 0 10px">Ascension Packs</div>
+        <div class="shop-cat-grid">${ascCards}</div>
+      </div>
+      <div>
+        <div style="text-align:center;font-weight:900;font-size:1.05rem;color:#fbbf24;margin-bottom:10px">Token Packs</div>
+        <div class="shop-cat-grid">${tokCards}</div>
+      </div>
+    `);
+  }
+  if(!document.getElementById("m-daily").classList.contains("hidden"))renderDaily();
   if(!document.getElementById("m-prom").classList.contains("hidden")){
     document.querySelectorAll("#prom-grid .prom-btn").forEach((b,i)=>{
       b.disabled=S.score*1.0001<promCost(i);
     });
   }
+  if(!document.getElementById("m-prom").classList.contains("hidden"))renderModals();
 }
 function renderAch(t,b){curAchSub=t;b.parentNode.querySelectorAll(".sub-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");}
 
@@ -2217,6 +2999,73 @@ function drawPolyPath(ctx,cx,cy,r,sides,rot=-Math.PI/2,starRatio=0){
     if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   }
   ctx.closePath();
+}
+const SKIN_LIST=[
+  {id:"ring",n:"Ring",cost:0},
+  {id:"square",n:"Square",cost:1},
+  {id:"hex",n:"Hexagon",cost:1},
+  {id:"diamond",n:"Diamond",cost:1},
+  {id:"star",n:"Star",cost:1},
+  {id:"neon",n:"Neon",cost:1},
+  {id:"cookie",n:"Cookie",cost:3}
+];
+function drawSkinPreview(cv,skinId){
+  if(!cv)return;
+  const sz=cv.width,c=cv.getContext("2d");
+  c.clearRect(0,0,sz,sz);
+  const cx=sz/2,cy=sz/2,step=(sz*0.44)/10;
+  const t=performance.now()/1000;
+
+  if(skinId==="cookie"){
+    const r=sz*0.36;
+    c.save();
+    c.translate(cx,cy);
+    c.rotate((t*0.6)%(Math.PI*2));
+    c.fillStyle="#d97706";c.strokeStyle="#92400e";c.lineWidth=3;
+    c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle="#451a03";
+    [[-0.42,-0.25,0.12],[0.35,-0.38,0.10],[0.45,0.18,0.13],[-0.15,0.42,0.11],[-0.05,-0.05,0.13],[0.15,0.22,0.09],[-0.45,0.25,0.09]].forEach(([ox,oy,cr])=>{
+      c.beginPath();c.arc(ox*r,oy*r,cr*r,0,Math.PI*2);c.fill();
+    });
+    c.restore();
+    return;
+  }
+
+  for(let i=9;i>=0;i--){
+    const prog=((t*(0.28+i*0.09))%1);
+    const rad=(i+1)*step;
+    const col=COLS.at(i).c;
+    c.lineWidth=step*0.72;
+    c.shadowBlur=0;
+
+    if(skinId==="square"){
+      const s=rad*1.75;
+      if(i===0){c.fillStyle=col;c.fillRect(cx-s/2,cy-s/2,s*prog,s);}
+      else{c.strokeStyle=col;c.setLineDash([s*4*prog,s*4]);c.strokeRect(cx-s/2,cy-s/2,s,s);c.setLineDash([]);}
+    }
+    else if(skinId==="hex"||skinId==="diamond"||skinId==="star"){
+      const sides=skinId==="hex"?6:(skinId==="diamond"?4:5);
+      const starR=skinId==="star"?0.48:0;
+      const polyRad=skinId==="star"?rad*1.12:rad;
+      const perim=polyRad*2*Math.PI;
+      if(i===0){
+        c.save();drawPolyPath(c,cx,cy,polyRad*0.95,sides,-Math.PI/2,starR);c.clip();
+        c.fillStyle=col;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,polyRad*1.3,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);c.fill();
+        c.restore();
+      }else{
+        c.strokeStyle=col;c.setLineDash([perim*prog,perim*2]);
+        drawPolyPath(c,cx,cy,polyRad,sides,-Math.PI/2,starR);c.stroke();
+        c.setLineDash([]);
+      }
+    }else if(i===0){
+      if(skinId==="neon"){c.shadowBlur=10;c.shadowColor=col;}
+      c.fillStyle=col;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,rad*0.85,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);c.fill();
+    }else{
+      if(skinId==="neon"){c.shadowBlur=10;c.shadowColor=col;}
+      c.strokeStyle=col;c.beginPath();c.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);c.stroke();
+    }
+  }
+  c.shadowBlur=0;
 }
 function drawCanvas(){
   const wrap=document.getElementById("cv-wrap"),sz=Math.max(120,Math.min(wrap.clientWidth,wrap.clientHeight)-12);
@@ -2248,56 +3097,55 @@ function drawCanvas(){
   }
 
   for(let i=9;i>=0;i--){
-    const r=S.rings.at(i),spd=ringSpeed(i),solid=S.solid10&&spd>=10,prog=r.lv<=0?0:(solid?1:r.prog),rad=(i+1)*step;
+    const r=S.rings.at(i);
+    if(!r||r.lv<=0)continue;
+    const spd=ringSpeed(i),solid=S.solid10&&spd>=10,prog=solid?1:r.prog,rad=(i+1)*step;
+    if(prog<=0)continue;
     const col=COLS.at(i).c;
-    ctx.strokeStyle="#181c28";ctx.fillStyle="#181c28";ctx.lineWidth=step*0.72;
+    ctx.lineWidth=step*0.72;
     ctx.shadowBlur=0;
 
     if(S.skin==="square"){
       const s=rad*1.75;
-      if(i===0){ctx.fillRect(cx-s/2,cy-s/2,s,s);if(prog>0){ctx.fillStyle=col;ctx.fillRect(cx-s/2,cy-s/2,s*prog,s);}}
-      else{ctx.strokeRect(cx-s/2,cy-s/2,s,s);if(prog>0){ctx.strokeStyle=col;ctx.setLineDash([s*4*prog,s*4]);ctx.strokeRect(cx-s/2,cy-s/2,s,s);ctx.setLineDash([]);}}
+      if(i===0){ctx.fillStyle=col;ctx.fillRect(cx-s/2,cy-s/2,s*prog,s);}
+      else{ctx.strokeStyle=col;ctx.setLineDash([s*4*prog,s*4]);ctx.strokeRect(cx-s/2,cy-s/2,s,s);ctx.setLineDash([]);}
     }else if(S.skin==="hex"||S.skin==="diamond"||S.skin==="star"){
       const sides=S.skin==="hex"?6:(S.skin==="diamond"?4:5);
       const starR=S.skin==="star"?0.48:0;
       const polyRad=S.skin==="star"?rad*1.12:rad;
       const perim=polyRad*2*Math.PI;
       if(i===0){
-        drawPolyPath(ctx,cx,cy,polyRad*0.95,sides,-Math.PI/2,starR);ctx.fill();
-        if(prog>0){
-          ctx.save();drawPolyPath(ctx,cx,cy,polyRad*0.95,sides,-Math.PI/2,starR);ctx.clip();
-          ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,polyRad*1.3,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.fill();
-          ctx.restore();
-        }
+        ctx.save();drawPolyPath(ctx,cx,cy,polyRad*0.95,sides,-Math.PI/2,starR);ctx.clip();
+        ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,polyRad*1.3,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.fill();
+        ctx.restore();
       }else{
+        ctx.strokeStyle=col;ctx.setLineDash([perim*prog,perim*2]);
         drawPolyPath(ctx,cx,cy,polyRad,sides,-Math.PI/2,starR);ctx.stroke();
-        if(prog>0){
-          ctx.strokeStyle=col;ctx.setLineDash([perim*prog,perim*2]);
-          drawPolyPath(ctx,cx,cy,polyRad,sides,-Math.PI/2,starR);ctx.stroke();
-          ctx.setLineDash([]);
-        }
+        ctx.setLineDash([]);
       }
     }else if(i===0){
-      ctx.beginPath();ctx.arc(cx,cy,rad*0.85,0,Math.PI*2);ctx.fill();
-      if(prog>0){
-        if(S.skin==="neon"){ctx.shadowBlur=16;ctx.shadowColor=col;}
-        ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rad*0.85,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.fill();
-      }
+      if(S.skin==="neon"){ctx.shadowBlur=16;ctx.shadowColor=col;}
+      ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rad*0.85,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.fill();
     }else{
-      ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.stroke();
-      if(prog>0){
-        if(S.skin==="neon"){ctx.shadowBlur=16;ctx.shadowColor=col;}
-        ctx.strokeStyle=col;ctx.beginPath();ctx.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.stroke();
-      }
+      if(S.skin==="neon"){ctx.shadowBlur=16;ctx.shadowColor=col;}
+      ctx.strokeStyle=col;ctx.beginPath();ctx.arc(cx,cy,rad,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);ctx.stroke();
     }
   }
   ctx.shadowBlur=0;
+  const sub1=document.getElementById("shop-sub-1");
+  if(sub1&&!sub1.classList.contains("hidden")&&sub1.offsetParent!==null){
+    SKIN_LIST.forEach(sk=>drawSkinPreview(document.getElementById(`sk-cv-${sk.id}`),sk.id));
+  }
 }
 let lastT=performance.now(),saveTimer=0;
 function loop(now){
+  S.maxIp=Math.max(S.maxIp||0,S.ip||0);
+  S.maxEp=Math.max(S.maxEp||0,S.ep||0);
+  S.maxChoc=Math.max(S.maxChoc||0,S.choc||0);
   const realDt=Math.min(0.25,(now-lastT)/1000);lastT=now;S.realTime+=realDt;
   if(S.spd>1){const d=(S.spd-1)*realDt;if(S.tf>=d)S.tf-=d;else{S.tf=0;S.spd=1;}}
   const dt=realDt*S.spd;S.playTime+=dt;
+  if(HELD_KEYS.size>0)runHotkeys();
   if(S.runChal!==7){
     const sdb=sdBoost()*sb("gen")*Math.pow(2,infUpgCount(2))*achPerk().gen;
     for(let i=9;i>=1;i--)S.gens[i-1].amt=clamp(S.gens[i-1].amt+S.gens[i].amt*sdb*dt);
@@ -2311,7 +3159,7 @@ function loop(now){
     if(S.rings[i].prog>=1){
       const loops=Math.floor(S.rings[i].prog);S.rings[i].prog-=loops;
       S.rings[i].mult=clamp(S.rings[i].mult+ringGain(i)*loops);
-      addScore(clamp(calcRevGain(topProduct(),ce)*loops));
+      addScore(clamp(calcRevGain(topProduct(),ce)*sb("inc")*loops));
     }
   }
 
@@ -2320,15 +3168,12 @@ function loop(now){
   S.promRunTime=(S.promRunTime||0)+dt;
   S.infRunTime=(S.infRunTime||0)+dt;
 
-  // --- SPINNY AUTOMATION ---
-  // 1. Automate Ascensions (Unlocks at 2 Infinities)
   if(S.infs>=2){
     for(let i=0;i<10;i++){
       if(au.ringAscs.at(i)&&S.rings[i].lv>=ringCap(i))ascendRing(i,false);
     }
   }
 
-  // 2. Automate Purchases (Unlocks at 1 Infinity)
   if(S.infs>=1){
     for(let i=9;i>=0;i--){
       const pct=au.ringPcts.at(i)||0;
@@ -2336,7 +3181,6 @@ function loop(now){
     }
   }
 
-  // 3. Automate Prestige (Unlocks with Inner Ring of Infinity Upgrades)
   const uPres=Array.of(0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24).every(r=>S.infUpgs.includes(r));
   if(uPres&&au.presOn){
     const pg=prestigeGain();
@@ -2346,11 +3190,16 @@ function loop(now){
     }
   }
 
-  // 4. Automate Promote (Unlocks with Stars / A Star In The Sky)
   if(S.infUpgs.includes(12)&&au.promOn&&au.promRules.length){
     for(const rule of au.promRules){
-      const gain=typeof promGain==="function"?promGain(rule.idx):1;
-      if(gain>=rule.lv&&S.promRunTime>=rule.sec&&S.score*1.0001>=promCost(rule.idx)){
+      const origLv=S.proms.at(rule.idx);
+      let gained=0;
+      while(S.score*1.0001>=promCost(rule.idx)&&gained<10000){
+        S.proms[rule.idx]++;
+        gained++;
+      }
+      S.proms[rule.idx]=origLv;
+      if(gained>=rule.lv&&S.promRunTime>=rule.sec){
         buyProm(rule.idx);
         S.promRunTime=0;
         break;
@@ -2358,8 +3207,6 @@ function loop(now){
     }
   }
 
-  // --- INFINITY AUTOMATION ---
-  // 5. Automate Infinity & IP Adjuster (Unlocks at 1 Eternity; Auto-Inf requires Broken Infinity)
   if(S.etrs>=1){
     if(au.ipAdjOn){
       au.infMinIp=clamp(Math.max(1,S.ip)*Math.max(1,au.ipAdjMult));
@@ -2373,7 +3220,6 @@ function loop(now){
     }
   }
 
-  // 6. Auto-buy Infinity Upgrades & Automate Generators (Unlocks at 2 Eternities)
   if(S.etrs>=2){
     if(au.infUpgOuter)Array.of(0,1,2,3,4,5,9,10,14,15,19,20,21,22,23,24).forEach(id=>buyInfUpg(id));
     if(au.infUpgInner)Array.of(6,7,8,11,13,16,17,18).forEach(id=>buyInfUpg(id));
@@ -2383,7 +3229,6 @@ function loop(now){
     }
   }
 
-  // 7. Automate Stars, Star Upgrades & Stardust Upgrades (Unlocks at 5 Eternities)
   if(S.etrs>=5){
     if(au.starOn&&typeof buyStar==="function")buyStar();
     Array.of(0,1).forEach(idx=>{
@@ -2452,6 +3297,16 @@ function playBgmStep(){
   bell.start(now);bell.stop(now+1.7);
   bgmStep++;
 }
+function saveAudioState(){
+  S.audio={
+    bgmOn:typeof bgmOn!=="undefined"?!!bgmOn:false,
+    sfxOn:typeof sfxOn!=="undefined"?!!sfxOn:true,
+    bgmVol:typeof bgmVol!=="undefined"?Number(bgmVol):0.35,
+    sfxVol:typeof sfxVol!=="undefined"?Number(sfxVol):0.4
+  };
+  saveGame();
+}
+
 function toggleBgm(){
   ensureAudio();
   bgmOn=!bgmOn;
@@ -2460,12 +3315,29 @@ function toggleBgm(){
     btn.textContent=bgmOn?"ON":"OFF";
     btn.style.background=bgmOn?"#16a34a":"#2563eb";
   }
+  clearInterval(bgmTimer);
   if(bgmOn){
     playBgmStep();
     bgmTimer=setInterval(playBgmStep,1100);
-  }else{
-    clearInterval(bgmTimer);
   }
+  saveAudioState();
+}
+function setBgmVol(v){
+  bgmVol=Math.max(0,Math.min(1,Number(v)||0));
+  saveAudioState();
+}
+function toggleSfx(){
+  sfxOn=!sfxOn;
+  const btn=document.getElementById("btn-sfx");
+  if(btn){
+    btn.textContent=sfxOn?"ON":"OFF";
+    btn.style.background=sfxOn?"#16a34a":"#dc2626";
+  }
+  saveAudioState();
+}
+function setSfxVol(v){
+  sfxVol=Math.max(0,Math.min(1,Number(v)||0));
+  saveAudioState();
 }
 function toggleSfx(){
   ensureAudio();
@@ -2477,8 +3349,6 @@ function toggleSfx(){
   }
   if(sfxOn)playSfx("buy");
 }
-const setBgmVol=(v)=>{if(bgmGain&&bgmCtx)bgmGain.gain.setTargetAtTime(Number(v),bgmCtx.currentTime,0.05);};
-const setSfxVol=(v)=>{if(sfxGain&&bgmCtx)sfxGain.gain.setTargetAtTime(Number(v),bgmCtx.currentTime,0.05);};
 function playSfx(type){
   if(typeof sfxOn==="undefined"||!sfxOn)return;
   if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
@@ -2520,6 +3390,13 @@ function playSfx(type){
   });
 }
 function loadGame(){
+  const SAVE_VER="v1.0_release";
+  if(localStorage.getItem("spinny_ver")!==SAVE_VER){
+    localStorage.removeItem("spinny_save");
+    localStorage.setItem("spinny_ver",SAVE_VER);
+    openModal("m-user");
+    return;
+  }
   const raw=localStorage.getItem("spinny_save");if(!raw){openModal("m-user");return;}
   try{Object.assign(S,JSON.parse(raw));}catch(e){}
   S.sTokens=S.sTokens||0;
@@ -2530,7 +3407,7 @@ function loadGame(){
     if(S.reas>=1)S.sTokens++;
   }
   if(!S.user){openModal("m-user");return;}
-  const offSec=Math.max(0,(Date.now()-S.lastSave)/1000),gained=Math.min(S.tfCap-S.tf,(offSec/3600)*tfGainRate());
+  const offSec=S.offline===false?0:Math.max(0,(Date.now()-S.lastSave)/1000),gained=S.tf<S.tfCap?Math.min(S.tfCap-S.tf,(offSec/3600)*tfGainRate()):0;
   S.tf+=Math.max(0,gained);
   document.getElementById("wb-title").textContent=`Welcome back, ${S.user}`;
   document.getElementById("wb-since").textContent=`You have been offline since ${new Date(S.lastSave).toLocaleString()}`;
@@ -2539,8 +3416,43 @@ function loadGame(){
   document.getElementById("wb-daily").textContent=rem<=0?"Your daily is ready!":`Next daily in ${fmtTime(rem/1000)}`;
   openModal("m-wb");
 }
+function syncLoadedUI(){
+  const bm=document.getElementById("buy-mode");if(bm)bm.textContent=BUY_MODES.at(S.buyIdx||0)||"1x";
+
+  const optNot=document.getElementById("opt-not");
+  if(optNot)optNot.value=S.not||"sci";
+  const optSolid=document.getElementById("opt-solid");
+  if(optSolid)optSolid.checked=S.solid10!==false;
+  const optToasts=document.getElementById("opt-toasts");
+  if(optToasts)optToasts.checked=S.toasts!==false;
+  const optOffline=document.getElementById("opt-offline");
+  if(optOffline)optOffline.checked=S.offline!==false;
+
+  const custInp=document.getElementById("spd-cust-inp");
+  if(custInp&&S.custSpd)custInp.value=S.custSpd;
+  const custBtn=document.getElementById("spd-cust-btn");
+  if(custBtn&&S.custSpd)custBtn.textContent=`x${S.custSpd}`;
+
+  if(S.audio){
+    bgmOn=!!S.audio.bgmOn;
+    sfxOn=S.audio.sfxOn!==false;
+    bgmVol=Number(S.audio.bgmVol??0.35);
+    sfxVol=Number(S.audio.sfxVol??0.4);
+    const bv=document.getElementById("bgm-vol");if(bv)bv.value=bgmVol;
+    const sv=document.getElementById("sfx-vol");if(sv)sv.value=sfxVol;
+    const bb=document.getElementById("btn-bgm");
+    if(bb){bb.textContent=bgmOn?"ON":"OFF";bb.style.background=bgmOn?"#16a34a":"#2563eb";}
+    const bs=document.getElementById("btn-sfx");
+    if(bs){bs.textContent=sfxOn?"ON":"OFF";bs.style.background=sfxOn?"#16a34a":"#dc2626";}
+    clearInterval(bgmTimer);
+    if(bgmOn){
+      const resumeBgm=()=>{ensureAudio();playBgmStep();bgmTimer=setInterval(playBgmStep,1100);document.removeEventListener("pointerdown",resumeBgm);};
+      document.addEventListener("pointerdown",resumeBgm,{once:true});
+    }
+  }
+}
 window.addEventListener("resize", layoutInfGrid);
-buildStatic();loadGame();requestAnimationFrame(loop);
+buildStatic();loadGame();if(typeof syncLoadedUI==="function")syncLoadedUI();requestAnimationFrame(loop);renderHelp();
 </script>
 <div id="m-dlg" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:999;padding:16px">
   <div class="box" style="max-width:420px;width:100%;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.7)">
