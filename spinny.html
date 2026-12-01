@@ -2167,8 +2167,8 @@ const LB_TREE={
         order:"val.desc",
         ready:()=>(S.proms||[0,0,0,0]).reduce((a,b)=>a+b,0)>=1,
         val:()=>(S.proms||[0,0,0,0]).reduce((a,b)=>a+b,0),
-        sub:()=>"",
-        fmt:(v,r)=>r.sub_info&&r.sub_info.includes("/")?`${r.sub_info} <span style="color:#94a3b8;font-size:.74rem;font-weight:400">(Total: ${Math.floor(v)})</span>`:`${Math.floor(v)}`,
+        sub:()=>(S.proms||[0,0,0,0]).join("/"),
+        fmt:(v,r)=>r.sub_info&&r.sub_info.includes("/")?`${r.sub_info} <span style="color:#94a3b8;font-size:.74rem;font-weight:400">(Total: ${Math.floor(v)})</span><style>#m-lb span[style*="margin-left:6px"]{display:none}</style>`:`${Math.floor(v)}`,
         myText:()=>`${(S.proms||[0,0,0,0]).join("/")} (Total: ${(S.proms||[0,0,0,0]).reduce((a,b)=>a+b,0)})`
       }
     }
