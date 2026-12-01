@@ -2318,6 +2318,16 @@ const LB_TREE={
         sub:()=>"",
         fmt:v=>`${Math.floor(v)} ${Math.floor(v)===1?"press":"presses"}`,
         myText:()=>S.mysteryPresses?`${S.mysteryPresses} ${S.mysteryPresses===1?"press":"presses"}`:"0 presses"
+      },
+      sec_cookies:{
+        label:"Cookies",
+        title:"Just keep clicking... WRONG MENU DUDE",
+        order:"val.desc",
+        ready:()=>(S.cvTaps||0)>=1,
+        val:()=>Math.floor(S.cvTaps||0),
+        sub:()=>"",
+        fmt:v=>`${Math.floor(v).toLocaleString()} cookies`,
+        myText:()=>`${Math.floor(S.cvTaps||0).toLocaleString()} cookies`
       }
     }
   }
@@ -3553,6 +3563,10 @@ function drawSkinPreview(cv,skinId){
   c.shadowBlur=0;
 }
 function drawCanvas(){
+  const sub1=document.getElementById("shop-sub-1");
+  if(sub1&&!sub1.classList.contains("hidden")&&sub1.offsetParent!==null){
+    SKIN_LIST.forEach(sk=>drawSkinPreview(document.getElementById(`sk-cv-${sk.id}`),sk.id));
+  }
   const wrap=document.getElementById("cv-wrap"),sz=Math.max(120,Math.min(wrap.clientWidth,wrap.clientHeight)-12);
   const tab0=document.getElementById("tab-0");
   if(tab0)tab0.style.background=S.skin==="cookie"?"radial-gradient(circle at center,#451a03 0%,#1c0a00 85%)":"";
@@ -3617,10 +3631,6 @@ function drawCanvas(){
     }
   }
   ctx.shadowBlur=0;
-  const sub1=document.getElementById("shop-sub-1");
-  if(sub1&&!sub1.classList.contains("hidden")&&sub1.offsetParent!==null){
-    SKIN_LIST.forEach(sk=>drawSkinPreview(document.getElementById(`sk-cv-${sk.id}`),sk.id));
-  }
 }
 let lastT=performance.now(),saveTimer=0;
 function loop(now){
