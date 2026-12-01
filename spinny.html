@@ -1512,7 +1512,7 @@ function fmt(n){
   const curse=str=>{
     if(mode!=="cursed")return str;
     const cur="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-    let seed=Math.floor(Date.now()/1000);
+    let seed=Math.floor(Date.now()/2000);
     for(let i=cur.length-1;i>0;i--){
       seed=(seed*1664525+1013904223)>>>0;
       const j=seed%(i+1);
