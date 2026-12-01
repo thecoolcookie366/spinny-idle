@@ -3945,9 +3945,12 @@ function loadGame(){
   }
   const raw=localStorage.getItem("spinny_save");if(!raw){openModal("m-user");return;}
   try{Object.assign(S,JSON.parse(raw));}catch(e){}
+  if(isLbBanned()&&!S.usedDebug&&S.banReason!=="Banned by admin"){
+    localStorage.removeItem("spinny_lb_ban");delete S.lbBanned;delete S.banReason;saveGame();
+  }
   fetchTreasury();
   if(S.bestEtr1e10Time&&S.bestEtr1e10Time<5)delete S.bestEtr1e10Time;
-  S.sTokens=S.sTokens||0;
+  S.sTokens=Math.ceil(S.sTokens||0);
   if(!S.sTokMigrated){
     S.sTokMigrated=true;
     if(S.infs>=1)S.sTokens++;
