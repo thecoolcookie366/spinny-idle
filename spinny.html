@@ -2191,15 +2191,16 @@ function buildStatic(){
       bm.onclick=e=>{
         e.stopPropagation();
         S.buyIdx=((S.buyIdx||0)+1)%BUY_MODES.length;
-        bm.textContent=BUY_MODES.at(S.buyIdx);
+        const m=BUY_MODES.at(S.buyIdx);
+        bm.textContent=typeof m==="number"?`${m}x`:m;
         saveGame();
       };
       row.appendChild(bm);
-      rc.appendChild(row);
       const br=document.createElement("div");
       br.className="mob-bulk-row";
       br.innerHTML=`<button style="background:#16a34a" onpointerdown="buyAllRings()" onclick="buyAllRings()">Buy All</button><button style="background:#2563eb" onpointerdown="ascendAllRings()" onclick="ascendAllRings()">Ascend All</button>`;
       rc.appendChild(br);
+      rc.appendChild(row);
     }
     else{
       rc.appendChild(row);
