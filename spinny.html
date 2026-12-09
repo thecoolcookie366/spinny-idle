@@ -908,7 +908,7 @@ body.cursed-glitch::after{
     </div>
   </div>
 
-  <!-- 12-TAB NAVIGATION DOCK -->
+ <!-- 12-TAB NAVIGATION DOCK -->
   <div id="nav-dock">
     <button class="nav-btn active" style="color:#f8fafc" onclick="goTab(0,this)" title="Spinny">⊙</button>
     <button class="nav-btn" style="color:var(--inf)" onclick="goTab(1,this)" title="Infinity">∞</button>
@@ -922,6 +922,7 @@ body.cursed-glitch::after{
     <button class="nav-btn" style="color:#38bdf8" onclick="goTab(9,this)" title="Help">?</button>
     <button class="nav-btn" style="color:#fbbf24" onclick="goTab(10,this)" title="Shop">◈</button>
     <button class="nav-btn" style="color:#e879f9" onclick="goTab(11,this)" title="Credits">i</button>
+    <button class="nav-btn" style="color:#2dd4bf" onclick="toggleChat()" title="Chat">✉</button>
   </div>
 </div>
 <!-- TOOLTIP & MODALS -->
@@ -995,10 +996,10 @@ body.cursed-glitch::after{
 
 <div id="m-patch" class="modal-bg hidden">
   <div class="modal-card">
-    <div class="modal-hdr"><span>Patch Notes - v1.000</span><button class="x-btn" onclick="closeModal('m-patch')">✕</button></div>
+    <div class="modal-hdr"><span>Patch Notes - v1.000b</span><button class="x-btn" onclick="closeModal('m-patch')">✕</button></div>
     <div style="font-size:.8rem;line-height:1.45;color:#cbd5e1">
-      <p>- Initial release of Spinny Idle by <b>thecoolcookie366</b></p>
-      <p>- Adds features from Revolution Idle up to Eternity. And a few changes.</p>
+      <p>- Fixes all those bugs you asked me over the weeks.</p>
+      <p>- Adds chat. Is discord not enough for you?</p>
     </div>
   </div>
 </div>
@@ -1034,7 +1035,7 @@ const SHOP_DEFS=[
 ];
 
 const TF_PACKS=[
-  {id:"tf0.00027",n:"1s TF",sec:1,cost:-0.001,desc:"Backup Time Flux just in case :)"},
+  {id:"tf0.00027",n:"0s TF",sec:0,cost:-0.001,desc:"Takes 0.001 ◈ straight from cookie's balance :)"},
   {id:"tf1m",n:"0:01:00 TF",sec:60,cost:40,desc:"Tiny 1-minute Time Flux top-up"},
   {id:"tf5m",n:"0:05:00 TF",sec:300,cost:180,desc:"Handy 5-minute Time Flux burst"},
   {id:"tf15m",n:"0:15:00 TF",sec:900,cost:500,desc:"Solid 15-minute Time Flux increase"},
@@ -2111,8 +2112,16 @@ const SB_KEY="sb_publishable_gsf1jj76JxwFg0QXZss0fg_qtX0Bzdz";
 let lbCat="general",lbBoard="gen_score",lbCaches={},lbLoading=false,lbMsg="";
 
 function getPlayerId(){
+  if(S&&S.pid){
+    localStorage.setItem("spinny_pid",S.pid);
+    return S.pid;
+  }
   let id=localStorage.getItem("spinny_pid");
-  if(!id){id="p_"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("spinny_pid",id);}
+  if(!id){
+    id="p_"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+    localStorage.setItem("spinny_pid",id);
+  }
+  if(S)S.pid=id;
   return id;
 }
 
@@ -2358,7 +2367,7 @@ async function fetchLeaderboard(board=lbBoard){
   if(typeof renderModals==="function")renderModals();
   try{
     const cfg=getCurBoardCfg();
-    const r=await fetch(`${SB_URL}/rest/v1/leaderboards?select=player_id,nickname,val,sub_info&board=eq.${board}&banned=eq.false&order=${cfg.order}&limit=10`,{
+    const r=await fetch(`${SB_URL}/rest/v1/leaderboards?select=player_id,nickname,val,sub_info&board=eq.${board}&banned=eq.false&order=${cfg.order}&limit=100`,{
       headers:{apikey:SB_KEY},
       cache:"no-store"
     });
@@ -2472,24 +2481,25 @@ async function claimCommunityJar(){
     const r=await fetch(`${SB_URL}/rest/v1/rpc/claim_community_jar`,{
       method:"POST",
       headers:{apikey:SB_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({claimer_name:S.user||"Player",is_jp:jackpot,mult})
+      body:JSON.stringify({p_id:getPlayerId(),claimer_name:S.user||"Player",is_jp:jackpot,mult})
     });
     if(r.ok){
-      const pot=Number(await r.json())||0;
-      if(pot<=0){
-        alert("Someone just claimed the jar right before you! It's at 0 ◈.");
+      const res=await r.json();
+      if(!res||!res.ok){
+        alert(res?.err||"Someone just claimed the jar right before you! It's at 0 ◈.");
         fetchTreasury();
         return;
       }
+      const pot=Number(res.pot)||0;
       const wonTokens=Math.round(pot*mult*1000)/1000;
       S.choc=Math.round(((S.choc||0)+wonTokens)*1000)/1000;
       if(jackpot&&curStok>0){
         S.sTokens=curStok*2;
-        alert(` Doubled your Special Tokens (${curStok} → ${S.sTokens} ❖) + won ${wonTokens.toFixed(3)} ◈${nextClaim?" (10th Claim 2x!)":""}!`);
+        alert(`Doubled your Special Tokens (${curStok} → ${S.sTokens} ❖) + won ${wonTokens.toFixed(3)} ◈${nextClaim?" (10th Claim 2x!)":""}! (${res.daily_left}/5 claims left today)`);
       }else if(jackpot){
-        alert(`0 ❖ so the jar TRIPLED (+${wonTokens.toFixed(3)} ◈)${nextClaim?" + 10th Claim 2x!":""}!`);
+        alert(`0 ❖ so the jar TRIPLED (+${wonTokens.toFixed(3)} ◈)${nextClaim?" + 10th Claim 2x!":""}! (${res.daily_left}/5 claims left today)`);
       }else{
-        alert(`You claimed ${wonTokens.toFixed(3)} ◈ from the community jar${nextClaim?" (10th Claim 2x Bonus!)":""}!`);
+        alert(`You claimed ${wonTokens.toFixed(3)} ◈ from the community jar${nextClaim?" (10th Claim 2x Bonus!)":""}! (${res.daily_left}/5 claims left today)`);
       }
       saveGame();
       fetchTreasury();
@@ -2498,9 +2508,205 @@ async function claimCommunityJar(){
     }
   }catch(e){}
 }
+let chatMsgs=[],chatTagId="auto",chatOpen=false,chatErr="";
+
+function hasLimitReacher(){
+  return Math.max(S.score||0,S.bestScore||0)>=1.79e308;
+}
+
+function getUnlockedChatTags(){
+  const tags=[{id:"none",label:"no tag",col:"#71717a"}];
+  if((S.infs||0)>=1)tags.push({id:"infinity",label:"infinity",col:"#fb923c"});
+  if((S.etrs||0)>=1)tags.push({id:"eternity",label:"eternity",col:"#c084fc"});
+  if((S.reas||0)>=1)tags.push({id:"reality",label:"reality",col:"#4ade80"});
+  if(hasLimitReacher())tags.push({id:"limit",label:"limit reacher",col:"linear-gradient(90deg,#ef4444,#7f1d1d)"});
+  if(getPlayerId()===OWNER_ID)tags.push({id:"owner",label:"owner",col:"linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#3b82f6,#a855f7)"});
+  return tags;
+}
+
+function getActiveChatTag(){
+  const unlocked=getUnlockedChatTags();
+  if(chatTagId==="auto")return unlocked[unlocked.length-1];
+  return unlocked.find(t=>t.id===chatTagId)||unlocked[unlocked.length-1];
+}
+
+function renderTagBadge(label,col){
+  if(!label)return"";
+  const safe=String(label).replace(/[<>&"]/g,"");
+  const isGrad=String(col).startsWith("linear-gradient");
+  const txtStyle=isGrad
+    ?`background:${col};-webkit-background-clip:text;background-clip:text;color:transparent`
+    :`color:${col||"#94a3b8"}`;
+  return`<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:.7rem;font-weight:900;letter-spacing:.2px"><span style="${txtStyle}">[${safe}]</span></span>`;
+}
+
+function buildChatMessagesHtml(){
+  const pid=getPlayerId();
+  const isOwner=pid===OWNER_ID;
+  return chatMsgs.length?chatMsgs.map(m=>{
+    const me=m.player_id===pid;
+    const safeNick=String(m.nickname||"spinner").replace(/[<>&]/g,"");
+    const safeMsg=String(m.msg||"").replace(/[<>&]/g,"");
+    const delBtn=isOwner&&typeof m.id==="number"
+      ?`<button onclick="deleteChatMsg(${m.id})" title="delete message" style="float:right;background:transparent;border:none;color:#f87171;font-weight:900;font-size:.72rem;cursor:pointer;padding:0 3px;line-height:1">✕</button>`
+      :"";
+    return`<div style="font-size:.78rem;line-height:1.35;padding:4px 6px;border-radius:5px;background:${me?"rgba(234,179,8,.1)":"rgba(255,255,255,.03)"}">
+      ${delBtn}
+      ${renderTagBadge(m.tag,m.tag_col)}
+      <b style="color:${me?"#fde047":"#e2e8f0"};margin-left:3px">${safeNick}:</b>
+      <span style="color:#cbd5e1;word-break:break-word">${safeMsg}</span>
+    </div>`;
+  }).join(""):`<div style="text-align:center;color:#71717a;font-size:.76rem;padding:24px 8px">no messages yet - say hi!</div>`;
+}
+
+async function fetchChat(){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/global_chat?select=id,player_id,nickname,tag,tag_col,msg,created_at&order=id.desc&limit=45`,{
+      headers:{apikey:SB_KEY},
+      cache:"no-store"
+    });
+    if(r.ok){
+      const rows=await r.json();
+      chatMsgs=rows.reverse();
+      const sc=document.getElementById("chat-scroll");
+      if(sc){
+        const atBottom=sc.scrollHeight-sc.scrollTop-sc.clientHeight<40;
+        sc.innerHTML=buildChatMessagesHtml();
+        if(atBottom)sc.scrollTop=sc.scrollHeight;
+      }else{
+        renderChat();
+      }
+    }
+  }catch(e){}
+}
+
+async function deleteChatMsg(msgId){
+  if(getPlayerId()!==OWNER_ID)return;
+  chatMsgs=chatMsgs.filter(m=>m.id!==msgId);
+  const sc=document.getElementById("chat-scroll");
+  if(sc)sc.innerHTML=buildChatMessagesHtml();
+  if(typeof msgId!=="number")return;
+  try{
+    await fetch(`${SB_URL}/rest/v1/rpc/delete_chat_msg`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({p_id:getPlayerId(),msg_id:msgId})
+    });
+    fetchChat();
+  }catch(e){}
+}
+
+async function sendChat(){
+  const inp=document.getElementById("chat-inp");
+  if(!inp)return;
+  const txt=inp.value.trim();
+  if(!txt)return;
+  if(S.isGuest||isLbBanned()){
+    chatErr="guests and banned accounts cannot chat.";
+    renderChat();
+    return;
+  }
+  const tag=getActiveChatTag();
+  const nick=(S.nick||S.user||"spinner").trim().slice(0,20)||"spinner";
+  const tempId="tmp_"+Date.now();
+  inp.value="";
+  chatErr="";
+
+  // Show message instantly in UI
+  chatMsgs.push({
+    id:tempId,
+    player_id:getPlayerId(),
+    nickname:nick,
+    tag:tag.id==="none"?"":tag.label,
+    tag_col:tag.col,
+    msg:txt
+  });
+  const sc=document.getElementById("chat-scroll");
+  if(sc){sc.innerHTML=buildChatMessagesHtml();sc.scrollTop=sc.scrollHeight;}
+
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/send_chat_msg`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({
+        p_id:getPlayerId(),
+        p_nick:nick,
+        p_tag:tag.id==="none"?"":tag.label,
+        p_tag_col:tag.col,
+        p_msg:txt,
+        has_limit:hasLimitReacher()
+      })
+    });
+    if(r.ok){
+      const res=await r.json();
+      if(!res?.ok){
+        chatMsgs=chatMsgs.filter(m=>m.id!==tempId);
+        chatErr=String(res?.err||"failed to send.").toLowerCase();
+        renderChat();
+      }else{
+        fetchChat();
+      }
+    }else{
+      chatMsgs=chatMsgs.filter(m=>m.id!==tempId);
+      chatErr="error ("+r.status+").";
+      renderChat();
+    }
+  }catch(e){
+    chatMsgs=chatMsgs.filter(m=>m.id!==tempId);
+    chatErr="offline.";
+    renderChat();
+  }
+}
+
+function toggleChat(){
+  chatOpen=!chatOpen;
+  if(chatOpen)fetchChat();
+  renderChat();
+}
+
+function renderChat(){
+  let root=document.getElementById("chat-widget");
+  if(!root){
+    root=document.createElement("div");
+    root.id="chat-widget";
+    document.body.appendChild(root);
+  }
+  if(!chatOpen){
+    root.innerHTML="";
+    return;
+  }
+  const tags=getUnlockedChatTags();
+  const activeTag=getActiveChatTag();
+  const maxLen=hasLimitReacher()?500:250;
+  const opts=tags.map(t=>`<option value="${t.id}" ${t.id===activeTag.id?"selected":""}>${t.label}</option>`).join("");
+
+  root.innerHTML=`<div style="position:fixed;right:58px;bottom:14px;width:330px;max-width:calc(100vw - 72px);height:380px;max-height:70vh;z-index:900;background:#121215;border:1px solid #27272a;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.75);overflow:hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#18181b;border-bottom:1px solid #27272a">
+      <div style="display:flex;align-items:center;gap:6px">
+        <strong style="font-size:.84rem;color:#f4f4f5">global chat</strong>
+        ${renderTagBadge(activeTag.label,activeTag.col)}
+      </div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <select onchange="chatTagId=this.value;renderChat()" title="equip chat tag" style="background:#09090b;color:#e4e4e7;border:1px solid #3f3f46;border-radius:5px;padding:2px 4px;font-size:.72rem">${opts}</select>
+        <button class="act-btn" onclick="toggleChat()" style="background:#27272a;color:#a1a1aa;padding:3px 8px;font-size:.75rem">✕</button>
+      </div>
+    </div>
+    <div id="chat-scroll" style="flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px">${buildChatMessagesHtml()}</div>
+    ${chatErr?`<div style="font-size:.7rem;color:#f87171;padding:2px 8px">${chatErr}</div>`:""}
+    <div style="display:flex;gap:5px;padding:8px;background:#18181b;border-top:1px solid #27272a">
+      <input id="chat-inp" maxlength="${maxLen}" placeholder="${S.isGuest?"guests cannot chat":`message (${maxLen} max)...`}" ${S.isGuest?"disabled":""} onkeydown="event.stopPropagation();if(event.key==='Enter')sendChat()" onkeyup="event.stopPropagation()" style="flex:1;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:6px 8px;font-size:.78rem"/>
+      <button class="act-btn" onclick="sendChat()" ${S.isGuest?"disabled":""} style="background:#3b82f6;color:#fff;font-weight:800;padding:6px 10px;font-size:.78rem">send</button>
+    </div>
+  </div>`;
+  const sc=document.getElementById("chat-scroll");
+  if(sc)sc.scrollTop=sc.scrollHeight;
+}
+
+setInterval(()=>{if(chatOpen)fetchChat();},3500);
+
 async function sendTokensToOwner(amt){
   const n=Number(amt)||0;
-  if(n===0||S.isGuest||S.usedDebug||isLbBanned())return;
+  if(n===0||getPlayerId()===OWNER_ID||S.isGuest||S.usedDebug||isLbBanned())return;
   try{
     await fetch(`${SB_URL}/rest/v1/rpc/donate_dev_tokens`,{
       method:"POST",
@@ -2610,8 +2816,11 @@ function openDlg({title,msg,inpVal=null,readOnly=false,btns=[]}){
   openModal("m-dlg");
 }
 function hardReset(){
+  const keep=new Set(["spinny_pid","spinny_lb_ban","spinny_classic_save"]);
   const wipe=()=>{
-    Object.keys(localStorage).filter(k=>k.toLowerCase().includes("spinny")).forEach(k=>localStorage.removeItem(k));
+    Object.keys(localStorage)
+      .filter(k=>k.toLowerCase().includes("spinny")&&!keep.has(k))
+      .forEach(k=>localStorage.removeItem(k));
     location.reload();
   };
   let shownSecret=false;
