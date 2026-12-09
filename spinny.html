@@ -2540,59 +2540,159 @@ function renderTagBadge(label,col){
   return`<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:.7rem;font-weight:900;letter-spacing:.2px"><span style="${txtStyle}">[${safe}]</span></span>`;
 }
 
+let lastSeenMentionId=0;
+
+function isChatBlocked(str){
+  const map={"@":"a","3":"e","1":"i","!":"i","0":"o","$":"s","5":"s","7":"t"};
+  const norm=String(str||"").toLowerCase().replace(/[@31!0$57]/g,ch=>map[ch]||ch);
+  return/\b(bitch|cunt|nigger|nigga|faggot|retard|kys|kill\s*yourself|slut|whore|dick|cock|pussy)\b/i.test(norm);
+}
+
+function getMyChatMeta(){
+  const achs=Array.isArray(S.achs)?S.achs.length:(S.achs&&typeof S.achs==="object"?Object.values(S.achs).filter(Boolean).length:0);
+  const totProm=Array.isArray(S.proms)?S.proms.reduce((a,b)=>a+b,0):0;
+  return{
+    score:typeof fmt==="function"?fmt(S.score||0):String(S.score||0),
+    bestScore:typeof fmt==="function"?fmt(Math.max(S.score||0,S.bestScore||0)):String(S.score||0),
+    ip:typeof fmt==="function"?fmt(S.ip||0):String(S.ip||0),
+    ep:typeof fmt==="function"?fmt(S.ep||0):String(S.ep||0),
+    infs:Math.floor(S.infs||0).toLocaleString(),
+    etrs:Math.floor(S.etrs||0).toLocaleString(),
+    reas:Math.floor(S.reas||0).toLocaleString(),
+    pres:Math.floor(S.pres||0).toLocaleString(),
+    proms:totProm.toLocaleString(),
+    chals:`${Math.min(9,new Set(S.chals||[]).size)} / 9`,
+    achs:achs.toLocaleString(),
+    playtime:typeof fmtTime==="function"?fmtTime(S.playTime||0):`${Math.floor((S.playTime||0)/60)}m`,
+    skin:S.skin||"ring",
+    cookies:Math.floor(S.cvTaps||0).toLocaleString(),
+    tags:getUnlockedChatTags().filter(t=>t.id!=="none").map(t=>({label:t.label,col:t.col}))
+  };
+}
+
+function formatChatText(raw,myNick){
+  const safe=String(raw||"").replace(/[<>&]/g,"");
+  return safe.replace(/(^|\s)(@[a-zA-Z0-9_.-]{1,20})/g,(full,sp,tag)=>{
+    const isMe=myNick&&tag.slice(1).toLowerCase()===myNick.toLowerCase();
+    const bg=isMe?"rgba(56,189,248,.24)":"rgba(255,255,255,.08)";
+    const col=isMe?"#7dd3fc":"#93c5fd";
+    return`${sp}<span style="background:${bg};color:${col};font-weight:800;padding:0 4px;border-radius:4px">${tag}</span>`;
+  });
+}
+
+function mentionPlayer(nick){
+  closeChatProfile();
+  const inp=document.getElementById("chat-inp");
+  if(inp&&!inp.disabled){
+    const prefix=`@${nick} `;
+    if(!inp.value.startsWith(prefix))inp.value=prefix+inp.value;
+    inp.focus();
+  }
+}
+
+function closeChatProfile(){
+  const m=document.getElementById("chat-prof-modal");
+  if(m)m.remove();
+}
+
+function openChatProfile(idx){
+  const m=chatMsgs[idx];
+  if(!m)return;
+  closeChatProfile();
+  const pm=m.meta||{};
+  const pNick=String(m.nickname||"spinner").replace(/[<>&]/g,"");
+  const safeJsNick=String(m.nickname||"spinner").replace(/['"\\]/g,"");
+  const isOwner=getPlayerId()===OWNER_ID;
+  const unlockedHtml=Array.isArray(pm.tags)&&pm.tags.length
+    ?pm.tags.map(t=>renderTagBadge(t.label,t.col)).join(" ")
+    :(m.tag?renderTagBadge(m.tag,m.tag_col):`<span style="color:#71717a;font-size:.72rem">none</span>`);
+  const rows=[
+    ["score",`${pm.score||"?"} ⊙`,"#fde047"],
+    ["best score",`${pm.bestScore||pm.score||"?"} ⊙`,"#facc15"],
+    ["infinities",`${pm.infs??"?"} ∞`,"#fb923c"],
+    ["infinity pts",`${pm.ip??"?"} IP`,"#fdba74"],
+    ["eternities",`${pm.etrs??"?"} Σ`,"#c084fc"],
+    ["eternity pts",`${pm.ep??"?"} EP`,"#d8b4fe"],
+    ["realities",`${pm.reas??"?"} ℝ`,"#4ade80"],
+    ["challenges",pm.chals||"? / 9","#34d399"],
+    ["achievements",pm.achs??"?","#38bdf8"],
+    ["prestiges",pm.pres??"?","#60a5fa"],
+    ["promotions",pm.proms??"?","#fb7185"],
+    ["playtime",pm.playtime||"?","#cbd5e1"],
+    ["equipped skin",pm.skin||"ring","#e879f9"],
+    ["cookie clicks",pm.cookies??"0","#f59e0b"]
+  ];
+  const statsGrid=rows.map(([k,v,col])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#18181b;border:1px solid #27272a;border-radius:6px;font-size:.76rem"><span style="color:#94a3b8">${k}</span><b style="color:${col}">${String(v).replace(/[<>&]/g,"")}</b></div>`).join("");
+  const overlay=document.createElement("div");
+  overlay.id="chat-prof-modal";
+  overlay.style.cssText="position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px";
+  overlay.onclick=(e)=>{if(e.target===overlay)closeChatProfile();};
+  overlay.innerHTML=`<div style="width:380px;max-width:100%;max-height:85vh;overflow-y:auto;background:#121215;border:1px solid #3f3f46;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 48px rgba(0,0,0,.85)">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #27272a;padding-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${renderTagBadge(m.tag,m.tag_col)}<strong style="font-size:1.05rem;color:#f8fafc">${pNick}</strong></div>
+      <button class="act-btn" onclick="closeChatProfile()" style="background:#27272a;color:#a1a1aa;padding:4px 9px;font-size:.8rem">✕</button>
+    </div>
+    <div><div style="font-size:.72rem;color:#94a3b8;margin-bottom:4px;font-weight:700">unlocked tags</div><div style="display:flex;flex-wrap:wrap;gap:4px">${unlockedHtml}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${statsGrid}</div>
+    ${isOwner?`<div style="font-size:.7rem;color:#71717a;background:#09090b;padding:5px 8px;border-radius:6px;border:1px solid #27272a;display:flex;justify-content:space-between;align-items:center"><span>id: <code style="color:#a1a1aa">${String(m.player_id||"").replace(/[<>&]/g,"")}</code></span><button class="act-btn" onclick="navigator.clipboard?.writeText('${String(m.player_id||"").replace(/['"\\]/g,"")}')" style="background:#27272a;color:#e4e4e7;padding:2px 6px;font-size:.68rem">copy id</button></div>`:""}
+    <div style="display:flex;gap:8px;margin-top:2px">
+      <button class="act-btn" onclick="mentionPlayer('${safeJsNick}')" style="flex:1;background:#2563eb;color:#fff;padding:8px;font-weight:800;font-size:.82rem">@mention ${pNick}</button>
+      <button class="act-btn" onclick="closeChatProfile()" style="background:#27272a;color:#e4e4e7;padding:8px 14px;font-weight:800;font-size:.82rem">close</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
 function buildChatMessagesHtml(){
   const pid=getPlayerId();
   const isOwner=pid===OWNER_ID;
-  return chatMsgs.length?chatMsgs.map(m=>{
+  const myNick=(S.nick||S.user||"").trim().toLowerCase();
+  return chatMsgs.length?chatMsgs.map((m,idx)=>{
     const me=m.player_id===pid;
     const safeNick=String(m.nickname||"spinner").replace(/[<>&]/g,"");
-    const safeMsg=String(m.msg||"").replace(/[<>&]/g,"");
+    const mentioned=myNick&&!me&&new RegExp(`(^|\\s)@${myNick.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(\\b|\\s|$)`,"i").test(String(m.msg||""));
     const delBtn=isOwner&&typeof m.id==="number"
       ?`<button onclick="deleteChatMsg(${m.id})" title="delete message" style="float:right;background:transparent;border:none;color:#f87171;font-weight:900;font-size:.72rem;cursor:pointer;padding:0 3px;line-height:1">✕</button>`
       :"";
-    return`<div style="font-size:.78rem;line-height:1.35;padding:4px 6px;border-radius:5px;background:${me?"rgba(234,179,8,.1)":"rgba(255,255,255,.03)"}">
+    const bg=mentioned?"rgba(56,189,248,.14)":(me?"rgba(234,179,8,.1)":"rgba(255,255,255,.03)");
+    const bdr=mentioned?"1px solid rgba(56,189,248,.45)":"1px solid transparent";
+    return`<div style="font-size:.78rem;line-height:1.35;padding:4px 6px;border-radius:5px;background:${bg};border:${bdr}">
       ${delBtn}
       ${renderTagBadge(m.tag,m.tag_col)}
-      <b style="color:${me?"#fde047":"#e2e8f0"};margin-left:3px">${safeNick}:</b>
-      <span style="color:#cbd5e1;word-break:break-word">${safeMsg}</span>
+      <b onclick="openChatProfile(${idx})" title="view profile" style="color:${me?"#fde047":"#e2e8f0"};margin-left:3px;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.25)">${safeNick}</b><b style="color:${me?"#fde047":"#e2e8f0"}">:</b>
+      <span style="color:#cbd5e1;word-break:break-word">${formatChatText(m.msg,myNick)}</span>
     </div>`;
-  }).join(""):`<div style="text-align:center;color:#71717a;font-size:.76rem;padding:24px 8px">no messages yet - say hi!</div>`;
+  }).join(""):`<div style="text-align:center;color:#71717a;font-size:.76rem;padding:24px 8px">no messages yet — say hi!</div>`;
 }
 
 async function fetchChat(){
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/global_chat?select=id,player_id,nickname,tag,tag_col,msg,created_at&order=id.desc&limit=45`,{
+    const r=await fetch(`${SB_URL}/rest/v1/global_chat?select=id,player_id,nickname,tag,tag_col,msg,meta,created_at&order=id.desc&limit=45`,{
       headers:{apikey:SB_KEY},
       cache:"no-store"
     });
     if(r.ok){
       const rows=await r.json();
       chatMsgs=rows.reverse();
+      const pid=getPlayerId();
+      const myNick=(S.nick||S.user||"").trim().toLowerCase();
+      if(myNick){
+        const rx=new RegExp(`(^|\\s)@${myNick.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(\\b|\\s|$)`,"i");
+        const newestMention=[...chatMsgs].reverse().find(m=>typeof m.id==="number"&&m.player_id!==pid&&rx.test(String(m.msg||"")));
+        if(newestMention&&newestMention.id>lastSeenMentionId){
+          if(lastSeenMentionId>0&&typeof playSfx==="function")playSfx("buy");
+          lastSeenMentionId=newestMention.id;
+        }
+      }
       const sc=document.getElementById("chat-scroll");
       if(sc){
         const atBottom=sc.scrollHeight-sc.scrollTop-sc.clientHeight<40;
         sc.innerHTML=buildChatMessagesHtml();
         if(atBottom)sc.scrollTop=sc.scrollHeight;
-      }else{
+      }else if(chatOpen){
         renderChat();
       }
     }
-  }catch(e){}
-}
-
-async function deleteChatMsg(msgId){
-  if(getPlayerId()!==OWNER_ID)return;
-  chatMsgs=chatMsgs.filter(m=>m.id!==msgId);
-  const sc=document.getElementById("chat-scroll");
-  if(sc)sc.innerHTML=buildChatMessagesHtml();
-  if(typeof msgId!=="number")return;
-  try{
-    await fetch(`${SB_URL}/rest/v1/rpc/delete_chat_msg`,{
-      method:"POST",
-      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({p_id:getPlayerId(),msg_id:msgId})
-    });
-    fetchChat();
   }catch(e){}
 }
 
@@ -2606,20 +2706,26 @@ async function sendChat(){
     renderChat();
     return;
   }
+  if(isChatBlocked(txt)||isChatBlocked(S.nick||S.user||"")){
+    chatErr="message blocked by chat filter.";
+    renderChat();
+    return;
+  }
   const tag=getActiveChatTag();
   const nick=(S.nick||S.user||"spinner").trim().slice(0,20)||"spinner";
+  const meta=getMyChatMeta();
   const tempId="tmp_"+Date.now();
   inp.value="";
   chatErr="";
 
-  // Show message instantly in UI
   chatMsgs.push({
     id:tempId,
     player_id:getPlayerId(),
     nickname:nick,
     tag:tag.id==="none"?"":tag.label,
     tag_col:tag.col,
-    msg:txt
+    msg:txt,
+    meta
   });
   const sc=document.getElementById("chat-scroll");
   if(sc){sc.innerHTML=buildChatMessagesHtml();sc.scrollTop=sc.scrollHeight;}
@@ -2634,7 +2740,8 @@ async function sendChat(){
         p_tag:tag.id==="none"?"":tag.label,
         p_tag_col:tag.col,
         p_msg:txt,
-        has_limit:hasLimitReacher()
+        has_limit:hasLimitReacher(),
+        p_meta:meta
       })
     });
     if(r.ok){
@@ -2658,10 +2765,32 @@ async function sendChat(){
   }
 }
 
+async function deleteChatMsg(msgId){
+  if(getPlayerId()!==OWNER_ID)return;
+  chatMsgs=chatMsgs.filter(m=>m.id!==msgId);
+  const sc=document.getElementById("chat-scroll");
+  if(sc)sc.innerHTML=buildChatMessagesHtml();
+  if(typeof msgId!=="number")return;
+  try{
+    await fetch(`${SB_URL}/rest/v1/rpc/delete_chat_msg`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({p_id:getPlayerId(),msg_id:msgId})
+    });
+    fetchChat();
+  }catch(e){}
+}
+
 function toggleChat(){
   chatOpen=!chatOpen;
   if(chatOpen)fetchChat();
   renderChat();
+}
+
+function isChatBlocked(str){
+  const map={"@":"a","3":"e","1":"i","!":"i","0":"o","$":"s","5":"s","7":"t"};
+  const norm=String(str||"").toLowerCase().replace(/[@31!0$57]/g,ch=>map[ch]||ch);
+  return/\b(bitch|cunt|nigger|nigga|faggot|retard|kys|kill\s*yourself|slut|whore|dick|cock|pussy)\b/i.test(norm);
 }
 
 function renderChat(){
@@ -2677,7 +2806,7 @@ function renderChat(){
   }
   const tags=getUnlockedChatTags();
   const activeTag=getActiveChatTag();
-  const maxLen=hasLimitReacher()?500:250;
+  const maxLen=getPlayerId()===OWNER_ID?1000:(hasLimitReacher()?500:250);
   const opts=tags.map(t=>`<option value="${t.id}" ${t.id===activeTag.id?"selected":""}>${t.label}</option>`).join("");
 
   root.innerHTML=`<div style="position:fixed;right:58px;bottom:14px;width:330px;max-width:calc(100vw - 72px);height:380px;max-height:70vh;z-index:900;background:#121215;border:1px solid #27272a;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.75);overflow:hidden">
