@@ -221,6 +221,22 @@ body{background:var(--bg);color:#f1f5f9;height:100dvh;display:flex;flex-directio
   background:#22c55e;
   border-color:#4ade80;
 }
+.auto-card.etr{
+  background:linear-gradient(180deg,#172554 0%,#0f172a 100%);
+  border-color:#3b82f6;
+}
+.auto-card.etr .auto-hdr{
+  background:linear-gradient(90deg,#1d4ed8 0%,#2563eb 100%);
+  border-bottom-color:#3b82f6;
+}
+.auto-card.etr .auto-chk-btn{
+  background:#1e3a8a;
+  border-color:#3b82f6;
+}
+.auto-card.etr .auto-chk-btn.on{
+  background:#22c55e;
+  border-color:#4ade80;
+}
 
 /* Modals & Tooltip */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:1000;padding:14px}
@@ -710,10 +726,7 @@ body.cursed-glitch::after{
     <!-- TAB 2: ETERNITY -->
     <div id="tab-2" class="tab-pane">
       <h2 style="color:var(--etr);margin-bottom:8px">Eternity (Σ)</h2>
-      <div class="box"><div class="box-title"><span>Eternity Layer (Unlocks at 1e10 ⊙)</span></div>
-        <p style="font-size:.82rem;color:#cbd5e1">Eternating resets Infinity progress for Eternity Points (EP) and Σ. Cats, Experiments & Dilation are reserved for a future update!</p>
-        <button id="btn-break-etr" class="act-btn" style="background:var(--etr);color:#fff;width:fit-content" onclick="toggleBreakEtr()">Not yet, dude.</button>
-      </div>
+      <div id="etr-body"></div>
     </div>
 
     <!-- TAB 3: REALITY -->
@@ -721,7 +734,7 @@ body.cursed-glitch::after{
       <h2 style="color:var(--rea);margin-bottom:8px">Reality (ℝ)</h2>
       <div class="box"><div class="box-title"><span>Reality & Cookies (Unlocks at 1e200 ⊙)</span></div>
         <p style="font-size:.82rem;color:#cbd5e1">Realizing resets Eternity progress to bake Cookies and earn ℝ. Full Cookie inventory & Break Reality options are coming in a future update!</p>
-        <button id="btn-break-rea" class="act-btn" style="background:var(--rea);color:#000;width:fit-content" onclick="toggleBreakRea()">Not yet, dude.</button>
+        <button id="btn-break-rea" class="act-btn" style="background:var(--rea);color:#000;width:fit-content" onclick="">Not yet, dude.</button>
       </div>
     </div>
 
@@ -731,7 +744,7 @@ body.cursed-glitch::after{
       <div class="sub-bar">
         <button class="sub-btn active" onclick="setAutoSub(0,this)">Spinny</button>
         <button class="sub-btn" onclick="setAutoSub(1,this)">Infinity</button>
-        <button class="sub-btn hidden" onclick="setAutoSub(2,this)">Eternity</button>
+        <button class="sub-btn" onclick="setAutoSub(2,this)">Eternity</button>
         <button class="sub-btn hidden" onclick="setAutoSub(3,this)">Reality</button>
       </div>
       <div id="auto-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:10px;border-radius:8px"></div>
@@ -892,7 +905,7 @@ body.cursed-glitch::after{
     <div id="tab-11" class="tab-pane">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <h2 style="color:#e879f9">Credits</h2>
-        <span style="font-weight:800;color:#94a3b8">Version: #1.000</span>
+        <span style="font-weight:800;color:#94a3b8">Version: #1.012</span>
       </div>
       <div class="box" style="gap:10px">
         <div style="font-size:1.05rem;font-weight:900">Game made by <span style="color:#fbbf24">thecoolcookie366</span></div>
@@ -906,9 +919,18 @@ body.cursed-glitch::after{
         </div>
       </div>
     </div>
+
+    <!-- TAB 12: ONLINE -->
+    <div id="tab-12" class="tab-pane">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2 style="color:#2dd4bf">Online Hub</h2>
+        <button class="act-btn" onclick="openModal('m-lb')" style="background:#eab308;color:#09090b;font-weight:900;padding:5px 10px;font-size:.78rem">🏆 Leaderboards</button>
+      </div>
+      <div id="online-body"></div>
+    </div>
   </div>
 
- <!-- 12-TAB NAVIGATION DOCK -->
+ <!-- 13-TAB NAVIGATION DOCK -->
   <div id="nav-dock">
     <button class="nav-btn active" style="color:#f8fafc" onclick="goTab(0,this)" title="Spinny">⊙</button>
     <button class="nav-btn" style="color:var(--inf)" onclick="goTab(1,this)" title="Infinity">∞</button>
@@ -922,7 +944,14 @@ body.cursed-glitch::after{
     <button class="nav-btn" style="color:#38bdf8" onclick="goTab(9,this)" title="Help">?</button>
     <button class="nav-btn" style="color:#fbbf24" onclick="goTab(10,this)" title="Shop">◈</button>
     <button class="nav-btn" style="color:#e879f9" onclick="goTab(11,this)" title="Credits">i</button>
-    <button class="nav-btn" style="color:#2dd4bf" onclick="toggleChat()" title="Chat">✉</button>
+    <button class="nav-btn" style="color:#2dd4bf" onclick="goTab(12,this);renderOnlineTab()" title="Online">
+      <svg xmlns="http://w3.org" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h.01"/>
+        <path d="M2 8.82a15 15 0 0 1 20 0"/>
+        <path d="M5 12.859a10 10 0 0 1 14 0"/>
+        <path d="M8.5 16.429a5 5 0 0 1 7 0"/>
+      </svg>
+    </button>
   </div>
 </div>
 <!-- TOOLTIP & MODALS -->
@@ -933,7 +962,7 @@ body.cursed-glitch::after{
     <div class="modal-hdr"><span style="color:#fde047">Welcome to Spinny Idle!</span></div>
     <p style="font-size:.85rem">Enter a username to begin:</p>
     <input id="inp-user" type="text" maxlength="20" placeholder="Username..." oninput="valUser()">
-    <div id="user-err" style="font-size:.75rem;color:#fca5a5">Must be 2–20 chars, have numbers or letters, and only 1 underscore which cannot be at the start or the end.</div>
+    <div id="user-err" style="font-size:.75rem;color:#fca5a5">Must be 2-20 chars, have numbers or letters, and only 1 underscore which cannot be at the start or the end.</div>
     <div style="background:rgba(255,255,255,.04);border:1px solid rgba(253,224,71,.25);border-radius:8px;padding:8px 10px;font-size:.77rem;color:#cbd5e1;line-height:1.45">
       <div><b style="color:#fde047">Setting a username </b> displays you on the global Top 10 Leaderboard and in your offline progress window.</div>
       <div style="margin-top:4px"><b style="color:#787878">Guest Mode </b> lets you start playing instantly without a username, but your scores will <b>not</b> be posted to the leaderboard. PS: if you're just looking to cheat, please use this mode :)</div>
@@ -996,10 +1025,10 @@ body.cursed-glitch::after{
 
 <div id="m-patch" class="modal-bg hidden">
   <div class="modal-card">
-    <div class="modal-hdr"><span>Patch Notes - v1.000b</span><button class="x-btn" onclick="closeModal('m-patch')">✕</button></div>
+    <div class="modal-hdr"><span>Patch Notes - v1.012</span><button class="x-btn" onclick="closeModal('m-patch')">✕</button></div>
     <div style="font-size:.8rem;line-height:1.45;color:#cbd5e1">
-      <p>- Fixes all those bugs you asked me over the weeks.</p>
-      <p>- Adds chat. Is discord not enough for you?</p>
+      <p>- Adds some eternity features.</p>
+      <p>- Uhh</p>
     </div>
   </div>
 </div>
@@ -1021,6 +1050,10 @@ const COLS=[
 ];
 const BUY_MODES=[1,5,10,25,100,"MAX"];
 const SHOP_DEFS=[
+  {id:"ep",cat:"Eternity",n:"EP Gain",desc:"Increase your Eternity Point Gain",step:0.05334,base:400,mult:2.0,max:15},
+  {id:"lab",cat:"Eternity",n:"Laboratory Points Gain",desc:"Increases Laboratory Points gain",step:0.05,base:500,mult:2.1,max:10,locked:true},
+  {id:"etr",cat:"Eternity",n:"Eternity Gain",desc:"Increase your Eternity gain",step:0.10,base:400,mult:2.0,max:15},
+  {id:"dp",cat:"Eternity",n:"DP Gain",desc:"Increase your Dilation Point Gain",step:0.10667,base:600,mult:2.2,max:15,locked:true},
   {id:"inf",cat:"Infinity",n:"Infinity Gain",desc:"Increase your Infinity gain",step:0.10,base:200,mult:1.8,max:15},
   {id:"ip",cat:"Infinity",n:"IP Gain",desc:"Increase your IP gain",step:0.10,base:200,mult:1.8,max:15},
   {id:"gen",cat:"Infinity",n:"Generator Mult",desc:"A bonus multiplier for Generators",step:0.20,base:250,mult:1.9,max:15},
@@ -1439,7 +1472,9 @@ function defState(){
     tf:0,tfCap:600,tfGainLv:0,spd:1,custSpd:4,
     choc:0,sTokens:0,sTokMigrated:true,shop:{},skin:"ring",skins:["ring"],codes:[],
     dailyDay:0,lastDaily:0,achs:[],not:"sci",solid10:true,showMini:true,
-    playTime:0,realTime:0,debug:false
+    playTime:0,realTime:0,debug:false,etrRunTime:0,bestEtrTime:null,
+    catEpBought:0, catIpBought:0, catScBought:0, cats:[], selCat:0,
+    etrChals:[0,0,0,0,0,0,0,0,0,0],runEtrChal:-1,runEtrDiff:1,selEtrChal:0,
   };
 }
 function layoutInfGrid(){
@@ -1630,17 +1665,19 @@ function ringBulkInfo(i){
   return{cnt,cost:total,capped:false};
 }
 function ringSpeed(i){
-  const r=S.rings[i];if(r.lv<=0)return 0;
+  const b=v11Boosts(),r=S.rings[i],effLv=r.lv+b.freeLv;
+  if(effLv<=0)return 0;
   if(S.runChal===4&&i>=5)return 0;
-  let spd=COLS[i].bs*(1+r.lv*0.35)*promMult(1)*sb("spd")*Math.pow(1.5,infUpgCount(1))*achPerk().spd;
+  let spd=COLS[i].bs*(1+effLv*0.35)*promMult(1)*sb("spd")*Math.pow(1.5,infUpgCount(1))*achPerk().spd*b.spd;
   if(S.runChal===0)spd/=4;
-  return spd;
+  return Math.pow(Math.max(0,spd),b.spdExp);
 }
 function ringGain(i){
-  const r=S.rings[i],pk=achPerk();
-  const ascPow=Math.pow(1.1*(S.runChal===1?0.5:1)*promMult(2)*sb("asc"),r.asc);
-  const gpBoost=S.runChal===7?1:(1+Math.pow(S.gp+1,0.35)-1)*sb("gen");
-  return clamp(COLS[i].bm*ascPow*promMult(0)*achMult()*pk.mult*(i<3?pk.rgb:1)*gpBoost*Math.pow(2.5,infUpgCount(0)));
+  const b=v11Boosts(),r=S.rings[i],pk=achPerk();
+  const ascPow=b.asc===0?1:Math.pow(1.1*(S.runChal===1?0.5:1)*promMult(2)*sb("asc")*b.asc,r.asc);
+  const gpBoost=(S.runChal===7||b.gen===0)?1:(1+Math.pow(S.gp+1,0.35)-1)*sb("gen");
+  const raw=COLS[i].bm*ascPow*promMult(0)*achMult()*pk.mult*(i<3?pk.rgb:1)*gpBoost*Math.pow(2.5,infUpgCount(0))*b.mult;
+  return clamp(Math.pow(Math.max(1,raw),b.multExp));
 }
 function commonExp(){
   let e=S.pExp+(S.shop.pexp||0)*0.02-(S.runChal===5?0.08:0)+S.sdUpgs[3]*0.03;
@@ -1656,7 +1693,7 @@ function topProduct(){
 }
 function scoreCap(){
   if(!S.breakInf)return 1;
-  if(!S.breakEtr)return 1e10;
+  if(!S.breakEtr&&!hasEtrMile(32)&&(S.runEtrChal??-1)<0)return 1e10;
   if(!S.breakRea)return 1e200;
   return MAX_NUM;
 }
@@ -1701,12 +1738,12 @@ function ascendAllRings(){
 }
 function buyRing(i,manual=true){
   if(S.runChal===8&&S.rings.at(i).lv>=1)return;
-  const r=S.rings[i],cap=ringCap(i),mode=BUY_MODES[S.buyIdx];
+  const r=S.rings[i],cap=ringCap(i),mode=BUY_MODES[S.buyIdx],free=hasEtrMile(5);
   let left=mode==="MAX"?cap-r.lv:Math.min(mode,cap-r.lv),bought=0;
   while(left-->0){
     const c=ringCost(i);
     if(S.score*1.0001<c)break;
-    S.score=Math.max(0,S.score-c);
+    if(!free)S.score=Math.max(0,S.score-c);
     r.lv++;bought++;
   }
   if(manual&&bought>0)playSfx("buy");
@@ -1730,9 +1767,11 @@ function ascendAll(manual=true){
 }
 function prestigeGain(){
   if(S.score<1e-90)return{exp:S.pExp,mult:S.pMult,can:false};
+  const b=v11Boosts();
   const x=Math.max(0,Math.log10(S.score)+90);
-  const newExp=+(1+Math.pow(x,0.55)*0.04).toFixed(2);
-  const newMult=clamp(Math.pow(Math.pow(1.35,x),achPerk().pPow));
+  const newExp=+(1+Math.pow(x,0.55)*0.04+b.pExpAdd).toFixed(2);
+  const rawMult=Math.pow(Math.pow(1.35,x),achPerk().pPow)*b.pMult;
+  const newMult=clamp(Math.pow(Math.max(1,rawMult),b.pMultExp));
   const exp=Math.max(S.pExp,newExp);
   const mult=Math.max(S.pMult,newMult);
   return{exp,mult,can:exp>S.pExp||mult>S.pMult};
@@ -1747,6 +1786,7 @@ function doPrestige(manual=true){
 }
 function promCost(i){return Math.pow(10,-50+i*6+S.proms[i]*4);}
 function buyProm(i){
+  if((S.runEtrChal??-1)===5)return;
   if(S.score*1.0001<promCost(i))return;
   let gained=0;
   while(S.score*1.0001>=promCost(i)&&gained<10000){
@@ -1760,8 +1800,10 @@ function buyProm(i){
 }
 function ipGain(){
   if(S.score<1)return 0;
+  const b=v11Boosts();
   const base=Math.pow(10,Math.log10(S.score)*0.45);
-  return clamp(Math.floor(base*(1+S.chals.length)*sb("ip")*Math.pow(2,infUpgCount(2))*(1+S.sdUpgs.at(2)*0.5)*achPerk().ip));
+  const raw=base*(1+S.chals.length)*sb("ip")*Math.pow(2,infUpgCount(2))*(1+S.sdUpgs.at(2)*0.5)*achPerk().ip*b.ip;
+  return clamp(Math.floor(Math.pow(Math.max(1,raw),b.ipExp)));
 }
 function doInfinity(forced=false){
   if(S.score<1)return;
@@ -1777,7 +1819,8 @@ function doInfinity(forced=false){
   if(S.infRuns.length>10)S.infRuns.length=10;
   if(!S.bestInfTime||runDur<S.bestInfTime)S.bestInfTime=runDur;
   S.infRunTime=0;
-  const infGain=Math.max(1,Math.round(sb("inf")*100)/100);
+  const b=v11Boosts();
+  const infGain=clamp(Math.max(1,Math.round(Math.pow(sb("inf")*b.inf,b.infExp)*100)/100));
   S.ip=clamp(S.ip+gainedIp);S.infs=clamp((S.infs||0)+infGain);
   S.score=START_SC;S.pExp=1;S.pMult=1;S.proms=[0,0,0,0];
   S.rings=COLS.map(()=>({lv:0,asc:0,prog:0,mult:0}));
@@ -1785,15 +1828,397 @@ function doInfinity(forced=false){
   if(wonChal)playSfx("chalDone");
   else if(!forced)playSfx("inf");
 }
+let etrSubTab="mile";
+
+function epGain(){
+  if((S.score||0)<1e10)return 0;
+  const b=v11Boosts();
+  return Math.max(1,Math.floor(Math.pow(Math.pow((S.score||0)/1e10,0.18)*sb("ep")*b.ep,b.epExp)));
+}
+
+function etrBonuses(){
+  const e=Math.max(0,S.etrs||0);
+  if(e<=0)return{asc:1,spd:1,mult:1,inf:1,gen:1,sd:1,ip:1};
+  return{
+    asc:1+Math.log10(1+e)*0.15,
+    spd:Math.pow(1.08,Math.min(e,100))*Math.pow(1+e,0.35),
+    mult:Math.pow(1.15,Math.min(e,100))*Math.pow(1+e,0.5),
+    inf:1+Math.floor(e*0.5),
+    gen:Math.pow(1.2,Math.min(e,100))*Math.pow(1+e,0.6),
+    sd:Math.pow(1.25,Math.min(e,100))*Math.pow(1+e,0.75),
+    ip:e>=100?Math.pow(1.05,Math.min(e,1000))*Math.pow(1.005,Math.max(0,e-1000)):1
+  };
+}
+
+const ETR_MILESTONES=[
+  {id:0,req:1,name:"Milestone 1 - Have 1 Σ",desc:"Unlock Eternity Milestones and Automate Infinity & IP Adjuster."},
+  {id:1,req:2,name:"Milestone 2 - Have 2 Σ",desc:"Unlock Auto-buy Infinity Upgrades & Automate Generators."},
+  {id:2,req:3,name:"Milestone 3 - Have 3 Σ",desc:"Unlock Cats."},
+  {id:3,req:5,name:"Milestone 4 - Have 5 Σ",desc:"Unlock Automate Stars, and buying Rings no longer consumes Score."},
+  {id:4,req:8,name:"Milestone 5 - Have 8 Σ",desc:"Unlock Eternity Challenges."},
+  {id:5,req:16,name:"Milestone 6 - Have 16 Σ",desc:"Unlock Auto Eternity."},
+  {id:6,req:32,name:"Milestone 7 - Have 32 Σ",desc:"Break Eternity: Score is no longer hardcapped at 1e10."},
+  {id:7,req:100,name:"Milestone 8 - Have 100 Σ",desc:"x1.05 to IP gain per Eternity (softcapped at 1,000 Σ)."}
+];
+
+function hasEtrMile(req){
+  return(S.etrs||0)>=req;
+}
+
 function doEternity(auto=false){
-  if(S.score<1e10)return;
-  S.ep=clamp(S.ep+Math.max(1,epGain()));S.etrs++;
-  S.ip=0;S.infs=0;S.infUpgs=[];S.chals=[];S.runChal=-1;S.breakInf=false;
+  if((S.score||0)<1e10)return;
+  const gainedEp=epGain();
+  const runDur=Math.max(0.01,S.etrRunTime||0.01);
+  S.etrRuns=S.etrRuns||[];
+  S.etrRuns.unshift({ep:gainedEp,time:runDur,eps:gainedEp/runDur});
+  if(S.etrRuns.length>10)S.etrRuns.length=10;
+  if(!S.bestEtrTime||runDur<S.bestEtrTime)S.bestEtrTime=runDur;
+  S.etrRunTime=0;
+  S.infRunTime=0;
+
+  S.ep=clamp((S.ep||0)+gainedEp);
+  const etrGain=Math.max(1,Math.round(sb("etr")*100)/100);
+  S.etrs=clamp((S.etrs||0)+etrGain);
+  S.ip=0;
+  S.infs=0;
+  S.infUpgs=[];
+  S.chals=[];
+  S.runChal=-1;
+  S.breakInf=false;
+
   S.stars=0;S.sd=0;S.starBase=0;S.starExp=0;S.sdUpgs=[0,0,0,0];
-  S.gens=Array.from({length:8},()=>({bought:0,amt:0}));
+  S.gens=Array.from({length:10},()=>({bought:0,amt:0}));
+  S.gp=0;
   S.score=START_SC;S.pExp=1;S.pMult=1;S.proms=[0,0,0,0];
   S.rings=COLS.map(()=>({lv:0,asc:0,prog:0,mult:0}));
+
+  saveGame();
   if(!auto)playSfx("etr");
+  if(typeof renderRest==="function")renderRest();
+  if(typeof renderUI==="function")renderUI();
+}
+
+const CAT_DEFS=[
+  {id:0,pos:"[1;1]",n:"Tier I Cat",cost:1,c:"#f97316",d:"IP gain x Eternities (Σ)."},
+  {id:1,pos:"[2;1]",n:"Tier II Cat",cost:1,c:"#fbbf24",d:"Lap Speed x1.25 per bought Cat."},
+  {id:2,pos:"[3;1]",n:"Tier III Cat",cost:1,c:"#64748b",d:"Mult gain x3."},
+  {id:3,pos:"[4;1]",n:"Tier IV Cat",cost:2,c:"#fde68a",d:"Generator Power x4."},
+  {id:4,pos:"[5;1]",n:"Tier V Cat",cost:2,c:"#f472b6",d:"Stardust gain x5."},
+  {id:5,pos:"[6;1]",n:"Tier VI Cat",cost:2,c:"#fb923c",d:"Prestige Mult ^1.04."},
+  {id:6,pos:"[7;1]",n:"Tier VII Cat",cost:3,c:"#e2e8f0",d:"Ascension Power +8%."},
+  {id:7,pos:"[8;1]",n:"Tier VIII Cat",cost:3,c:"#b45309",d:"Infinity (∞) gain x3."},
+  {id:8,pos:"[9;1]",n:"Tier IX Cat",cost:3,c:"#60a5fa",d:"EP gain x1.5."},
+  {id:9,pos:"[1;2]",n:"Tier X Cat",cost:2,c:"#cbd5e1",d:"Unspent EP boosts IP gain."},
+  {id:10,pos:"[2;2]",n:"Tier XI Cat",cost:2,c:"#f8fafc",d:"All Rings +5 free levels."},
+  {id:11,pos:"[3;2]",n:"Tier XII Cat",cost:3,c:"#ea580c",d:"Generators 1-3 x8."},
+  {id:12,pos:"[4;2]",n:"Tier XIII Cat",cost:3,c:"#a8a29e",d:"Stardust boosts Gen Power 2x."},
+  {id:13,pos:"[5;2]",n:"Tier XIV Cat",cost:4,c:"#fef3c7",d:"Promotions 5% cheaper."},
+  {id:14,pos:"[6;2]",n:"Tier XV Cat",cost:4,c:"#f59e0b",d:"Lap Speed x2.5."},
+  {id:15,pos:"[7;2]",n:"Tier XVI Cat",cost:4,c:"#eab308",d:"IP gain x12."},
+  {id:16,pos:"[8;2]",n:"Tier XVII Cat",cost:5,c:"#3f3f46",d:"IP gain ^1.02."},
+  {id:17,pos:"[9;2]",n:"Tier XVIII Cat",cost:5,c:"#94a3b8",d:"All Rings +10 free levels."},
+  {id:18,pos:"[1;3]",n:"Tier XIX Cat",cost:4,c:"#38bdf8",d:"Stardust gain x20."},
+  {id:19,pos:"[2;3]",n:"Tier XX Cat",cost:4,c:"#f9a8d4",d:"Generators 4-6 x10."},
+  {id:20,pos:"[3;3]",n:"Tier XXI Cat",cost:5,c:"#d97706",d:"Prestige Exp +0.12."},
+  {id:21,pos:"[4;3]",n:"Tier XXII Cat",cost:5,c:"#cbd5e1",d:"EP gain x2."},
+  {id:22,pos:"[5;3]",n:"Tier XXIII Cat",cost:6,c:"#a3e635",d:"Infinity (∞) gain x8."},
+  {id:23,pos:"[6;3]",n:"Tier XXIV Cat",cost:6,c:"#facc15",d:"IP gain x40."},
+  {id:24,pos:"[7;3]",n:"Tier XXV Cat",cost:6,c:"#22d3ee",d:"Lap Speed x3."},
+  {id:25,pos:"[8;3]",n:"Tier XXVI Cat",cost:7,c:"#c084fc",d:"Total CatP boosts EP gain."},
+  {id:26,pos:"[9;3]",n:"Tier XXVII Cat",cost:7,c:"#fbbf24",d:"Stars 10% cheaper."},
+  {id:27,pos:"[1;4]",n:"Tier XXVIII Cat",cost:5,c:"#7c3aed",d:"Ascension Power +15%."},
+  {id:28,pos:"[2;4]",n:"Tier XXIX Cat",cost:6,c:"#34d399",d:"All 10 Rings x4 Mult/lap."},
+  {id:29,pos:"[3;4]",n:"Tier XXX Cat",cost:6,c:"#38bdf8",d:"Eternities count as 1.5x for bonuses."},
+  {id:30,pos:"[4;4]",n:"Tier XXXI Cat",cost:7,c:"#fb923c",d:"IP gain ^1.03."},
+  {id:31,pos:"[5;4]",n:"Tier XXXII Cat",cost:7,c:"#e879f9",d:"Generators 7-10 x15."},
+  {id:32,pos:"[6;4]",n:"Tier XXXIII Cat",cost:8,c:"#2dd4bf",d:"Stardust boosts IP gain."},
+  {id:33,pos:"[7;4]",n:"Tier XXXIV Cat",cost:8,c:"#fde047",d:"Prestige Mult x25."},
+  {id:34,pos:"[8;4]",n:"Tier XXXV Cat",cost:9,c:"#a78bfa",d:"Unspent IP boosts Lap Speed."},
+  {id:35,pos:"[9;4]",n:"Tier XXXVI Cat",cost:9,c:"#f43f5e",d:"EP gain x3."},
+  {id:36,pos:"[1;5]",n:"Tier XXXVII Cat",cost:7,c:"#f97316",d:"Red & Orange Rings x15 Mult."},
+  {id:37,pos:"[2;5]",n:"Tier XXXVIII Cat",cost:8,c:"#facc15",d:"Yellow & Green Rings x15 Mult."},
+  {id:38,pos:"[3;5]",n:"Tier XXXIX Cat",cost:8,c:"#38bdf8",d:"Cyan & Blue Rings x15 Mult."},
+  {id:39,pos:"[4;5]",n:"Tier XL Cat",cost:9,c:"#e879f9",d:"Purple & Pink Rings x15 Mult."},
+  {id:40,pos:"[5;5]",n:"Tier XLI Cat",cost:10,c:"#eab308",d:"This cat does nothing, but it appreciates you for buying it! :)"},
+  {id:41,pos:"[6;5]",n:"Tier XLII Cat",cost:9,c:"#f8fafc",d:"White Ring x15 Mult."},
+  {id:42,pos:"[7;5]",n:"Tier XLIII Cat",cost:10,c:"#4ade80",d:"Total Achievements boost IP gain."},
+  {id:43,pos:"[8;5]",n:"Tier XLIV Cat",cost:10,c:"#fb923c",d:"Total Challenges boost EP gain."},
+  {id:44,pos:"[9;5]",n:"Tier XLV Cat",cost:11,c:"#f59e0b",d:"Cookie clicks boost Lap Speed."},
+  {id:45,pos:"[1;6]",n:"Tier XLVI Cat",cost:9,c:"#fde68a",d:"Generator Power ^1.03."},
+  {id:46,pos:"[2;6]",n:"Tier XLVII Cat",cost:10,c:"#f472b6",d:"Stardust gain ^1.04."},
+  {id:47,pos:"[3;6]",n:"Tier XLVIII Cat",cost:10,c:"#22d3ee",d:"Lap Speed ^1.03."},
+  {id:48,pos:"[4;6]",n:"Tier XLIX Cat",cost:11,c:"#d97706",d:"Prestige Exp +0.25."},
+  {id:49,pos:"[5;6]",n:"Tier L Cat",cost:11,c:"#94a3b8",d:"All Rings +20 free levels."},
+  {id:50,pos:"[6;6]",n:"Tier LI Cat",cost:12,c:"#c084fc",d:"EP gain ^1.04."},
+  {id:51,pos:"[7;6]",n:"Tier LII Cat",cost:12,c:"#fde047",d:"Score gain ^1.015."},
+  {id:52,pos:"[8;6]",n:"Tier LIII Cat",cost:13,c:"#fb923c",d:"Infinity (∞) gain ^1.05."},
+  {id:53,pos:"[9;6]",n:"Tier LIV Cat",cost:13,c:"#fef3c7",d:"Promotion scaling 8% cheaper."},
+  {id:54,pos:"[1;7]",n:"Tier LV Cat",cost:11,c:"#38bdf8",d:"Auto-Infinity runs 2x faster."},
+  {id:55,pos:"[2;7]",n:"Tier LVI Cat",cost:12,c:"#a3e635",d:"Auto-Prestige threshold halved."},
+  {id:56,pos:"[3;7]",n:"Tier LVII Cat",cost:12,c:"#e2e8f0",d:"Stardust boosts Ascension Power."},
+  {id:57,pos:"[4;7]",n:"Tier LVIII Cat",cost:13,c:"#ea580c",d:"Unspent Score boosts Gen Power."},
+  {id:58,pos:"[5;7]",n:"Tier LIX Cat",cost:13,c:"#f9a8d4",d:"Bought Cats boost Stardust x1.5 each."},
+  {id:59,pos:"[6;7]",n:"Tier LX Cat",cost:14,c:"#a855f7",d:"EP gain x10."},
+  {id:60,pos:"[7;7]",n:"Tier LXI Cat",cost:14,c:"#f97316",d:"IP gain x500."},
+  {id:61,pos:"[8;7]",n:"Tier LXII Cat",cost:15,c:"#34d399",d:"Ring Level scaling 5% cheaper."},
+  {id:62,pos:"[9;7]",n:"Tier LXIII Cat",cost:15,c:"#60a5fa",d:"Ascension requirement -2 levels."},
+  {id:63,pos:"[1;8]",n:"Tier LXIV Cat",cost:13,c:"#fbbf24",d:"Generator 1 produces 10x faster."},
+  {id:64,pos:"[2;8]",n:"Tier LXV Cat",cost:14,c:"#f59e0b",d:"Generator 10 produces 25x faster."},
+  {id:65,pos:"[3;8]",n:"Tier LXVI Cat",cost:14,c:"#fb923c",d:"Infinity Upgrades are 2x stronger."},
+  {id:66,pos:"[4;8]",n:"Tier LXVII Cat",cost:15,c:"#fde047",d:"Star Base is +25% stronger."},
+  {id:67,pos:"[5;8]",n:"Tier LXVIII Cat",cost:15,c:"#facc15",d:"Star Exponent is +0.10 stronger."},
+  {id:68,pos:"[6;8]",n:"Tier LXIX Cat",cost:16,c:"#fb7185",d:"Prestige Mult ^1.06."},
+  {id:69,pos:"[7;8]",n:"Tier LXX Cat",cost:16,c:"#c084fc",d:"Eternity time boosts EP gain."},
+  {id:70,pos:"[8;8]",n:"Tier LXXI Cat",cost:17,c:"#fdba74",d:"Infinity time boosts IP gain."},
+  {id:71,pos:"[9;8]",n:"Tier LXXII Cat",cost:17,c:"#cbd5e1",d:"All Rings +35 free levels."},
+  {id:72,pos:"[1;9]",n:"Tier LXXIII Cat",cost:16,c:"#fb923c",d:"IP gain ^1.04."},
+  {id:73,pos:"[2;9]",n:"Tier LXXIV Cat",cost:17,c:"#c084fc",d:"EP gain ^1.05."},
+  {id:74,pos:"[3;9]",n:"Tier LXXV Cat",cost:18,c:"#2dd4bf",d:"Generator Power ^1.05."},
+  {id:75,pos:"[4;9]",n:"Tier LXXVI Cat",cost:19,c:"#f472b6",d:"Stardust gain ^1.06."},
+  {id:76,pos:"[5;9]",n:"Tier LXXVII Cat",cost:20,c:"#22d3ee",d:"Lap Speed ^1.05."},
+  {id:77,pos:"[6;9]",n:"Tier LXXVIII Cat",cost:21,c:"#e2e8f0",d:"Ascension Power +25%."},
+  {id:78,pos:"[7;9]",n:"Tier LXXIX Cat",cost:22,c:"#d97706",d:"Prestige Exp +0.50."},
+  {id:79,pos:"[8;9]",n:"Tier LXXX Cat",cost:23,c:"#fde047",d:"Score gain ^1.025."},
+  {id:80,pos:"[9;9]",n:"Tier LXXXI Cat",cost:25,c:"#facc15",d:"All Cat effects x3 & +50 Ring levels!"}
+];
+const catEpCost=()=>Math.pow(2,S.catEpBought||0);
+const catIpCost=()=>1e10*Math.pow(100,S.catIpBought||0);
+const catScCost=()=>1e10*Math.pow(1e5,S.catScBought||0);
+
+const ETR_CHALS=[
+  {id:0,n:"#1 - The Slow Experience",pen:"Lap Speed is divided by 100, each difficulty multiplying by 100.",goals:[1e10,1e14,1e20,1e30,1e45],rew:"x10 Lap Speed per completion"},
+  {id:1,n:"#2 - The Squared Root",pen:"Mult gain exponent is reduced (^0.5).",goals:[1e10,1e15,1e22,1e35,1e50],rew:"x25 Mult gain per completion"},
+  {id:2,n:"#3 - The Boring Sky",pen:"Stars and Stardust are completely disabled.",goals:[1e10,1e16,1e25,1e40,1e60],rew:"x50 Stardust gain per completion"},
+  {id:3,n:"#4 - The Gamebreaking Fix",pen:"Generator Power is disabled.",goals:[1e10,1e18,1e28,1e45,1e70],rew:"x50 Generator Power per completion"},
+  {id:4,n:"#5 - The Inflation Reverter",pen:"Ascensions are disabled.",goals:[1e10,1e20,1e32,1e50,1e80],rew:"+5% Ascension Power per completion"},
+  {id:5,n:"#6 - The 'where is asc power promotion' Situation",pen:"Promotions are disabled.",goals:[1e10,1e22,1e36,1e58,1e95],rew:"x15 Prestige Mult per completion"},
+  {id:6,n:"#7 - The Dog Lover",pen:"Cats are disabled.",goals:[1e10,1e25,1e42,1e68,1e110],rew:"x5 EP gain per completion"},
+  {id:7,n:"#8 - The IP < Score",pen:"IP gain is raised to ^0.1.",goals:[1e10,1e28,1e48,1e78,1e125],rew:"x100 IP gain per completion"},
+  {id:8,n:"#9 - The Weaker Fix",pen:"Only Generator 1 works (Generators 2-10 disabled).",goals:[1e10,1e32,1e55,1e90,1e145],rew:"Generators 1-10 x25 per completion"},
+  {id:9,n:"#10 - The Score Glue",pen:"All Ring speeds & gains are raised to ^0.4.",goals:[1e10,1e36,1e65,1e105,1e170],rew:"All Eternity & Cat boosts x1.5 per completion"}
+];
+
+const totalEtrChalDone=()=>(S.etrChals||[]).reduce((a,b)=>a+(b||0),0);
+const isEtrChalUnlocked=id=>hasEtrMile(8)&&(id===0||((S.etrChals||[])[id-1]||0)>=2);
+const totalCatP=()=>(S.catEpBought||0)+(S.catIpBought||0)+(S.catScBought||0)+totalEtrChalDone();
+
+function toggleEtrChal(id,diff){
+  if(!isEtrChalUnlocked(id))return;
+  if((S.runEtrChal??-1)===id){
+    S.runEtrChal=-1;
+  }else{
+    S.runEtrChal=id;
+    const maxD=Math.min(5,((S.etrChals||[])[id]||0)+1);
+    S.runEtrDiff=Math.max(1,Math.min(maxD,diff));
+  }
+  S.ip=0;S.infs=0;S.infUpgs=[];S.chals=[];S.runChal=-1;S.breakInf=false;
+  S.stars=0;S.sd=0;S.starBase=0;S.starExp=0;S.sdUpgs=[0,0,0,0];
+  S.gens=Array.from({length:10},()=>({bought:0,amt:0}));
+  S.gp=0;S.score=START_SC;S.pExp=1;S.pMult=1;S.proms=[0,0,0,0];
+  S.rings=COLS.map(()=>({lv:0,asc:0,prog:0,mult:0}));
+  S.etrRunTime=0;S.infRunTime=0;
+  saveGame();renderEternity();
+  if(typeof renderUI==="function")renderUI();
+}
+const freeCatP=()=>Math.max(0,totalCatP()-(S.cats||[]).reduce((s,id)=>s+(CAT_DEFS[id]?.cost||0),0));
+const catColor=c=>{const x=c.id%9,y=Math.floor(c.id/9);return`rgb(${Math.round(35+x*31)},${Math.round(35+(7-x)*6+(4-y)*8)},${Math.round(45+y*52)})`;};
+const catSvg=(c,sz=30)=>{const col=catColor(c);return`<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><polygon points="12,26 18,8 30,20" fill="${col}"/><polygon points="52,26 46,8 34,20" fill="${col}"/><circle cx="32" cy="36" r="20" fill="${col}"/><circle cx="24" cy="34" r="3" fill="#09090b"/><circle cx="40" cy="34" r="3" fill="#09090b"/><polygon points="29,40 35,40 32,43" fill="#f43f5e"/></svg>`;};
+
+function buyCatP(t,max=false){
+  if(!hasEtrMile(3))return;
+  let n=0;
+  while(!max?n<1:n<500){
+    const c=t==="ep"?catEpCost():(t==="ip"?catIpCost():catScCost());
+    if(t==="ep"&&(S.ep||0)>=c){S.ep-=c;S.catEpBought=(S.catEpBought||0)+1;n++;}
+    else if(t==="ip"&&(S.ip||0)>=c){S.ip-=c;S.catIpBought=(S.catIpBought||0)+1;n++;}
+    else if(t==="sc"&&(S.score||0)>=c){S.score-=c;S.catScBought=(S.catScBought||0)+1;n++;}
+    else break;
+  }
+  if(n>0){playSfx("buy");saveGame();renderEternity();}
+}
+function buyCat(id){
+  const c=CAT_DEFS[id];
+  if(!hasEtrMile(3)||!c||(S.cats||[]).includes(id)||freeCatP()<c.cost)return;
+  (S.cats||(S.cats=[])).push(id);playSfx("buy");saveGame();renderEternity();
+}
+function respecCats(){
+  if(!(S.cats&&S.cats.length))return;
+  S.cats=[];S.ip=0;S.infs=0;S.infUpgs=[];S.chals=[];S.runChal=-1;S.breakInf=false;
+  S.stars=0;S.sd=0;S.starBase=0;S.starExp=0;S.sdUpgs=[0,0,0,0];
+  S.gens=Array.from({length:10},()=>({bought:0,amt:0}));
+  S.gp=0;S.score=START_SC;S.pExp=1;S.pMult=1;S.proms=[0,0,0,0];
+  S.rings=COLS.map(()=>({lv:0,asc:0,prog:0,mult:0}));
+  S.etrRunTime=0;S.infRunTime=0;saveGame();renderEternity();
+}
+function v11Boosts(){
+  const ec=S.runEtrChal??-1,df=S.runEtrDiff||1,ch=S.etrChals||[];
+  const hasC=id=>ec!==6&&(S.cats||[]).includes(id);
+  const cMult=hasC(80)?3:1;
+  const eb=etrBonuses();
+  const eMult=(hasC(29)?1.5:1);
+
+  return{
+    spd: eb.spd * Math.pow(10,ch[0]||0) * (hasC(1)?Math.pow(1.25,(S.cats||[]).length):1) * (hasC(14)?2.5:1) * (hasC(24)?3:1) * (hasC(34)?Math.pow(Math.max(1,S.ip||1),0.05):1) * (hasC(44)?1+Math.log10(1+(S.cvTaps||0)):1) / (ec===0?Math.pow(100,df):1),
+    spdExp: (hasC(47)?1.03:1) * (hasC(76)?1.05:1) * (ec===9?0.4:1),
+    mult: eb.mult * Math.pow(25,ch[1]||0) * (hasC(2)?3:1) * (hasC(28)?4:1) * cMult,
+    multExp: (ec===1?0.5:1) * (ec===9?0.4:1),
+    ip: eb.ip * Math.pow(100,ch[7]||0) * (hasC(0)?Math.max(1,(S.etrs||1)*eMult):1) * (hasC(8)?1+Math.pow(S.ep||0,0.5):1) * (hasC(15)?12:1) * (hasC(23)?40:1) * (hasC(32)?1+Math.log10(1+(S.sd||0)):1) * (hasC(42)?1+(S.achs||[]).length*0.1:1) * (hasC(60)?500:1) * (hasC(70)?1+(S.infRunTime||0)*0.05:1) * cMult,
+    ipExp: (hasC(16)?1.02:1) * (hasC(30)?1.03:1) * (hasC(72)?1.04:1) * (ec===7?0.1:1),
+    ep: Math.pow(5,ch[6]||0) * (hasC(10)?1.5:1) * (hasC(21)?2:1) * (hasC(25)?1+totalCatP()*0.05:1) * (hasC(35)?3:1) * (hasC(43)?1+totalEtrChalDone()*0.1:1) * (hasC(59)?10:1) * (hasC(69)?1+(S.etrRunTime||0)*0.02:1) * cMult,
+    epExp: (hasC(50)?1.04:1) * (hasC(73)?1.05:1),
+    gen: ec===3?0:(eb.gen * Math.pow(50,ch[3]||0) * (hasC(3)?4:1) * (hasC(12)?2:1) * (hasC(57)?1+Math.log10(1+(S.score||0)):1) * cMult),
+    genExp: (hasC(45)?1.03:1) * (hasC(74)?1.05:1),
+    sd: ec===2?0:(eb.sd * Math.pow(50,ch[2]||0) * (hasC(4)?5:1) * (hasC(18)?20:1) * (hasC(58)?Math.pow(1.5,(S.cats||[]).length):1) * cMult),
+    sdExp: (hasC(46)?1.04:1) * (hasC(75)?1.06:1),
+    inf: eb.inf * (hasC(7)?3:1) * (hasC(22)?8:1),
+    infExp: hasC(52)?1.05:1,
+    asc: ec===4?0:(eb.asc * (1+(ch[4]||0)*0.05) * (hasC(6)?1.08:1) * (hasC(27)?1.15:1) * (hasC(56)?1+Math.log10(1+(S.sd||0))*0.01:1) * (hasC(77)?1.25:1)),
+    sc: Math.pow(1.5,ch[9]||0),
+    scExp: (hasC(51)?1.015:1) * (hasC(79)?1.025:1),
+    freeLv: (hasC(10)?5:0) + (hasC(17)?10:0) + (hasC(49)?20:0) + (hasC(71)?35:0) + (hasC(80)?50:0),
+    pMult: Math.pow(15,ch[5]||0) * (hasC(33)?25:1),
+    pMultExp: (hasC(5)?1.04:1) * (hasC(68)?1.06:1),
+    pExpAdd: (hasC(20)?0.12:0) + (hasC(48)?0.25:0) + (hasC(78)?0.50:0)
+  };
+}
+
+function renderEternity(){
+  const el=document.getElementById("etr-body");
+  if(!el)return;
+  const canEtr=(S.score||0)>=1e10;
+  const gain=epGain();
+  const eb=etrBonuses();
+
+  const subTabs=[
+    ["mile","Milestones"],
+    ["cats",hasEtrMile(3)?"Cats" :"Locked"],
+    ["chal",hasEtrMile(8)?"Challenges":"Locked"],
+    ["sn","Supernova"]
+  ].map(([id,lbl])=>{
+    const act=etrSubTab===id;
+    return`<button class="act-btn" style="flex:1;padding:6px 6px;font-size:.76rem;font-weight:800;background:${act?"var(--etr)":"rgba(255,255,255,.05)"};color:${act?"#09090b":"#cbd5e1"};border:1px solid ${act?"var(--etr)":"rgba(255,255,255,.1)"}" onclick="etrSubTab='${id}';renderEternity()">${lbl}</button>`;
+  }).join("");
+
+  const bonusStrip=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-radius:8px;background:rgba(192,132,252,.08);border:1px solid rgba(192,132,252,.25);font-size:.73rem;text-align:center;margin-bottom:10px">
+    <div><b style="color:#e9d5ff">x${fmt(eb.asc)}</b> Ascension Power<br><b style="color:#e9d5ff">x${fmt(eb.inf)}</b> Infinity gain</div>
+    <div><b style="color:#e9d5ff">x${fmt(eb.spd)}</b> Lap Speed<br><b style="color:#e9d5ff">x${fmt(eb.gen)}</b> Generator Power</div>
+    <div><b style="color:#e9d5ff">x${fmt(eb.mult)}</b> Mult gain<br><b style="color:#e9d5ff">x${fmt(eb.sd)}</b> Stardust gain</div>
+  </div>`;
+
+  let bodyHtml="";
+  if(etrSubTab==="mile"){
+    bodyHtml=`<div style="display:flex;flex-direction:column;gap:8px;position:relative;padding:4px 0">
+      ${ETR_MILESTONES.map((m,i)=>{
+        const got=hasEtrMile(m.req);
+        const leftSide=i%2===0;
+        return`<div style="display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:8px">
+          <div style="text-align:right;font-size:.76rem;${leftSide?"":"visibility:hidden"}">
+            <div style="font-weight:900;color:${got?"#f8fafc":"#94a3b8"}">${m.name}</div>
+            <div style="color:${got?"#4ade80":"#71717a"};font-size:.72rem">${m.desc}</div>
+          </div>
+          <div style="width:28px;height:28px;margin:0 auto;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.72rem;background:${got?"#22c55e":"#27272a"};color:${got?"#052e16":"#a1a1aa"};border:2px solid ${got?"#86efac":"#3f3f46"}">${m.req}</div>
+          <div style="text-align:left;font-size:.76rem;${!leftSide?"":"visibility:hidden"}">
+            <div style="font-weight:900;color:${got?"#f8fafc":"#94a3b8"}">${m.name}</div>
+            <div style="color:${got?"#4ade80":"#71717a"};font-size:.72rem">${m.desc}</div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+  else if(etrSubTab==="cats"){
+    if(!hasEtrMile(3))bodyHtml=`<div class="box" style="text-align:center;color:#d8b4fe;padding:20px">⚿ Locked: Reach 3 Eternities (Σ) to unlock Cats!</div>`;
+    else{
+      const sel=CAT_DEFS[S.selCat||0]||CAT_DEFS[0],owned=(S.cats||[]).includes(sel.id),canBuy=!owned&&freeCatP()>=sel.cost;
+      const btn=(t,lbl,col,c,ok)=>`<div style="flex:1;min-width:115px"><div style="font-size:.68rem;color:#cbd5e1;text-align:center">Cost: <b style="color:${col}">${fmt(c)} ${lbl}</b></div><div style="display:flex;gap:3px"><button class="act-btn" style="flex:1;padding:4px;font-size:.72rem;background:${ok?"#78350f":"#27272a"};color:${ok?"#fef3c7":"#71717a"}" ${ok?"":"disabled"} onclick="buyCatP('${t}',false)">Buy 1 CatP</button><button class="act-btn" style="padding:4px 6px;font-size:.7rem;background:${ok?"#92400e":"#27272a"};color:${ok?"#fff":"#71717a"}" ${ok?"":"disabled"} onclick="buyCatP('${t}',true)">MAX</button></div></div>`;
+      bodyHtml=`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:6px;border-radius:8px;background:rgba(255,255,255,.03)">
+        <div style="width:46px;height:46px;border-radius:99px;border:3px solid #eab308;background:#1c1917;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#fef08a;line-height:1"><span style="font-size:.95rem">${totalCatP()}</span><span style="font-size:.55rem;color:#a1a1aa">${freeCatP()} free</span></div>
+        ${btn("ep","EP","#c084fc",catEpCost(),(S.ep||0)>=catEpCost())}
+        ${btn("ip","IP","#fb923c",catIpCost(),(S.ip||0)>=catIpCost())}
+        ${btn("sc","⊙","#fde047",catScCost(),(S.score||0)>=catScCost())}
+        <button class="act-btn" onclick="respecCats()" title="Respec Cats" style="background:#16a34a;color:#fff;font-weight:900;padding:7px 9px">↻</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch">
+        <div style="flex:999 1 280px;min-width:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px">${CAT_DEFS.map(c=>{const o=(S.cats||[]).includes(c.id),s=(S.selCat||0)===c.id;return`<div onclick="S.selCat=${c.id};renderEternity()" style="position:relative;min-width:0;padding:2px 0 9px;border-radius:4px;cursor:pointer;background:${o?"rgba(34,197,94,.16)":(c.id===40?"rgba(234,179,8,.1)":"#18181b")};border:1.5px solid ${s?"#eab308":(o?"#22c55e":(c.id===40?"#a16207":"#27272a"))}">${catSvg(c,18)}<span style="position:absolute;right:1px;bottom:0;font-size:.44rem;color:#a1a1aa;letter-spacing:-.3px">${c.pos}</span></div>`;}).join("")}</div>
+        <div style="flex:1 1 175px;background:#18181b;border:1px solid #3f3f46;border-radius:8px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:6px">
+          <div style="width:100%;display:flex;justify-content:space-between;font-size:.7rem;color:#94a3b8"><span>${sel.pos}</span><b>${sel.cost} CatP</b></div>
+          ${catSvg(sel,54)}<b style="font-size:.85rem">${sel.n}</b><div style="font-size:.73rem;color:#cbd5e1">${sel.d}</div>
+          ${owned?`<b style="color:#fb923c;font-size:.84rem">Bought!</b>`:`<button class="act-btn" style="width:100%;padding:6px;font-weight:900;background:${canBuy?"#22c55e":"#27272a"};color:${canBuy?"#052e16":"#71717a"}" ${canBuy?"":"disabled"} onclick="buyCat(${sel.id})">Buy (${sel.cost} CatP)</button>`}
+        </div>
+      </div>`;
+    }
+  }
+  else if(etrSubTab==="chal"){
+    if(!hasEtrMile(8))bodyHtml=`<div class="box" style="text-align:center;color:#d8b4fe;padding:20px">⚿ Locked: Reach 8 Eternities (Σ) to unlock Eternity Challenges!</div>`;
+    else{
+      S.etrChals=S.etrChals||[0,0,0,0,0,0,0,0,0,0];
+      const sel=ETR_CHALS[S.selEtrChal||0]||ETR_CHALS[0];
+      const unl=isEtrChalUnlocked(sel.id);
+      const done=S.etrChals[sel.id]||0;
+      const maxDiff=Math.min(5,done+1);
+      const dView=Math.max(1,Math.min(maxDiff,S.runEtrDiff||maxDiff));
+      const diffDone=dView<=done;
+      const inThis=(S.runEtrChal??-1)===sel.id;
+      const tot=totalEtrChalDone();
+      const progBar=`<div style="margin-bottom:8px;padding:8px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)">
+        <div style="display:flex;justify-content:space-between;font-size:.76rem;margin-bottom:4px">
+          <span>Completions: <b style="color:#38bdf8">${tot} / 50</b></span>
+          <span>Free CatP: <b style="color:#4ade80">+${tot}</b></span>
+        </div>
+        <div style="height:8px;border-radius:99px;background:#18181b;overflow:hidden"><div style="width:${(tot/50)*100}%;height:100%;background:linear-gradient(90deg,#2563eb,#38bdf8)"></div></div>
+      </div>`;
+      const cards=ETR_CHALS.map(c=>{
+        const u=isEtrChalUnlocked(c.id),lv=S.etrChals[c.id]||0,isSel=(S.selEtrChal||0)===c.id,act=(S.runEtrChal??-1)===c.id;
+        return`<div onclick="S.selEtrChal=${c.id};S.runEtrDiff=Math.min(5,(S.etrChals[${c.id}]||0)+1);renderEternity()" style="padding:8px;border-radius:8px;cursor:pointer;background:${act?"rgba(59,130,246,.22)":(u?"#172554":"#18181b")};border:2px solid ${isSel?"#eab308":(lv>=5?"#22c55e":(u?"#3b82f6":"#27272a"))};opacity:${u?1:0.55}">
+          <div style="display:flex;justify-content:space-between;font-size:.7rem;font-weight:900;color:${lv>=5?"#4ade80":"#93c5fd"}"><span>${lv}/5</span><span>${lv>=5?"✔":(u?"":"⚿")}</span></div>
+          <div style="font-weight:900;font-size:.78rem;color:#f8fafc;margin-top:4px">${u?c.n:`Locked (EC${c.id} lv2)`}</div>
+        </div>`;
+      }).join("");
+      const inspector=`<div style="flex:1 1 200px;background:#18181b;border:1px solid #3f3f46;border-radius:8px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:7px">
+        <div style="font-weight:900;font-size:.9rem;color:#f8fafc;text-align:center">${unl?sel.n:"Locked Challenge"}</div>
+        <div style="font-size:.73rem"><span style="color:#f87171;font-weight:800">Penalty:</span> <span style="color:#cbd5e1">${unl?sel.pen:`Complete Difficulty 2 of ${ETR_CHALS[sel.id-1]?.n||"previous challenge"}.`}</span></div>
+        <div style="font-size:.73rem"><span style="color:#38bdf8;font-weight:800">Goal:</span> <b style="color:#fde047">${fmt(sel.goals[dView-1])} ⊙</b></div>
+        <div style="font-size:.73rem"><span style="color:#4ade80;font-weight:800">Reward:</span> <span style="color:#e2e8f0">${sel.rew}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
+          <span>Difficulty: <b style="color:${diffDone?"#4ade80":"#38bdf8"};font-size:.68rem">(${diffDone?"✔ Completed":"Next"})</b></span>
+          <div style="display:flex;align-items:center;gap:4px">
+            <button class="act-btn" style="padding:2px 8px;background:#27272a;color:#fff" ${dView<=1?"disabled":""} onclick="S.runEtrDiff=Math.max(1,${dView}-1);renderEternity()">-</button>
+            <b>${dView}/5</b>
+            <button class="act-btn" style="padding:2px 8px;background:#27272a;color:#fff" ${dView>=maxDiff?"disabled":""} onclick="S.runEtrDiff=Math.min(${maxDiff},${dView}+1);renderEternity()">+</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px">
+          ${[1,2,3,4,5].map(n=>{
+            const ok=n<=done,nxt=n===done+1,selD=n===dView;
+            return`<div onclick="${n<=maxDiff?`S.runEtrDiff=${n};renderEternity()`:""}" style="text-align:center;padding:2px 0;border-radius:4px;font-size:.68rem;font-weight:900;cursor:${n<=maxDiff?"pointer":"not-allowed"};background:${ok?"rgba(34,197,94,.2)":(nxt?"rgba(59,130,246,.2)":"#09090b")};color:${ok?"#4ade80":(nxt?"#93c5fd":"#52525b")};border:1px solid ${selD?"#eab308":(ok?"#22c55e":"#27272a")}">${ok?`✔${n}`:n}</div>`;
+          }).join("")}
+        </div>
+        <button class="act-btn" style="width:100%;padding:8px;font-weight:900;background:${!unl?"#27272a":(inThis?"#dc2626":"#2563eb")};color:${unl?"#fff":"#71717a"}" ${unl?"":"disabled"} onclick="toggleEtrChal(${sel.id},${dView})">${inThis?"Exit Challenge":"Enter Challenge"}</button>
+      </div>`;
+      bodyHtml=`${progBar}<div style="display:flex;flex-wrap:wrap;gap:8px">
+        <div style="flex:999 1 320px;display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px">${cards}</div>
+        ${inspector}
+      </div>`;
+    }
+  }
+  else{
+    bodyHtml=`<div class="box" style="text-align:center;color:#94a3b8;font-size:.8rem;padding:18px">Not yet...</div>`;
+  }
+
+  const html=`
+    <div class="box" style="margin-bottom:10px;border-color:rgba(192,132,252,.4)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div>
+          <div style="font-size:.95rem;font-weight:900;color:#e9d5ff">Eternity Points: <span style="color:var(--etr)">${fmt(S.ep||0)} EP</span> · Eternities: <span style="color:var(--etr)">${fmt(S.etrs||0)} Σ</span></div>
+          <div style="font-size:.74rem;color:#94a3b8">Eternate at 1.00e10 ⊙ to earn EP and permanent Σ Milestones.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">${subTabs}</div>
+    </div>
+    ${bonusStrip}
+    ${bodyHtml}
+  `;
+  if(typeof setHtml==="function")setHtml(el,html);
+  else el.innerHTML=html;
 }
 function doReality(){
   if(S.score<1e200)return;
@@ -1801,7 +2226,7 @@ function doReality(){
   S.ep=0;S.etrs=0;S.breakEtr=false;
   S.ip=0;S.infs=0;S.infUpgs=[];S.chals=[];S.runChal=-1;S.breakInf=false;
   S.stars=0;S.sd=0;S.starBase=0;S.starExp=0;S.sdUpgs=[0,0,0,0];
-  S.gens=Array.from({length:8},()=>({bought:0,amt:0}));
+  S.gens=Array.from({length:10},()=>({bought:0,amt:0}));
   S.score=START_SC;S.pExp=1;S.pMult=1;S.proms=[0,0,0,0];
   S.rings=COLS.map(()=>({lv:0,asc:0,prog:0,mult:0}));
   playSfx("rea");
@@ -1861,7 +2286,12 @@ function buyStarUpg(t){
   if(t===0)S.starBase++;else S.starExp++;
   playSfx("star");
 }
-function sdRate(){return S.stars*(1+S.starBase*0.75)*(1+S.sdUpgs.at(1)*0.5)*achPerk().sd*sb("sd");}
+function sdRate(){
+  const b=v11Boosts();
+  if(b.sd===0)return 0;
+  const raw=S.stars*(1+S.starBase*0.75)*(1+S.sdUpgs.at(1)*0.5)*achPerk().sd*sb("sd")*b.sd;
+  return clamp(Math.pow(Math.max(0,raw),b.sdExp));
+}
 function sdBoost(){
   const p=Math.min(0.85,0.35+S.starExp*0.04);
   let b=Math.pow(S.sd+1,p);
@@ -1884,7 +2314,7 @@ function setSpeed(sp){
 function setCustSpd(v){S.custSpd=Math.min(3600,Math.max(4,Math.floor(+v||4)));if(S.spd>3)S.spd=S.custSpd;}
 function buyShop(id){
   const d=SHOP_DEFS.find(x=>x.id===id);
-  if(!d)return;
+  if(!d||d.locked)return;
   const lv=S.shop[id]||0,cost=d.base*Math.pow(d.mult,lv);
   if(lv>=d.max||S.choc<cost){playSfx("err");return;}
   S.choc-=cost;S.shop[id]=lv+1;
@@ -1912,7 +2342,7 @@ const HELP_DATA=[
   [
     {t:"Going Infinite",c:"#f97316",b:"Reach <b>1.00 ⊙</b> to Infinite for Infinity Points (IP). Early on, each Infinity resets your Spinny layer and grants 1 IP."},
     {t:"Infinity Upgrades & Generators",c:"#fb923c",b:"Spend IP on the Infinity Upgrade tree for automation and permanent boosts. Generators produce Generator Power (GP), multiplying your Mult Gain."},
-    {t:"Infinity Challenges (IC1–IC9)",c:"#f59e0b",b:"9 special infinities with harder rules. Each completed challenge adds +1x IP gain (up to x10 at 9/9) and unlocks Break Infinity at 9/9."},
+    {t:"Infinity Challenges (IC1-IC9)",c:"#f59e0b",b:"9 special infinities with harder rules. Each completed challenge adds +1x IP gain (up to x10 at 9/9) and unlocks Break Infinity at 9/9."},
     {t:"Break Infinity & Stars",c:"#fde047",b:"Breaking Infinity lets Score exceed <b>1.00 ⊙</b> so IP scales dynamically with Score. Unlock Stars to generate Stardust (SD) and boost Generators."}
   ],
   [
@@ -1938,7 +2368,7 @@ const HELP_DATA=[
     {t:"Part 4c: Infinity Challenges",c:"#14b8a6",b:"Complete them to get bonus IP and be able to break infinity! Try them once every sometimes, because they could become easier!"},
     {t:"Part 5: Break Infinity → Stars (1e6 IP)",c:"#06b6d4",b:"At 9/9 challenges, click Break Infinity. You will get tons of IP. Reach 1e6 to unlock Stars!"},
     {t:"Part 6: Stars → Eternity (→ 1e10 ⊙)",c:"#3b82f6",b:"Buy stars, star upgrades, and stardust upgrades to push past 1.00e10 ⊙ and go eternal."},
-    {t:"Part 7: Eternity → Reality (1e10 → 1e200 ⊙)",c:"#a855f7",b:"wait for the update lol"},
+    {t:"Part 7: Eternity → Reality (1e10 → 1e200 ⊙)",c:"#a855f7",b:"too lazy to write, someone please write"},
     {t:"Part 8: Reality → Endgame (1e200 → 1.79e308 ⊙)",c:"#ec4899",b:"be patient son"}
   ]
 ];
@@ -2021,6 +2451,12 @@ function redeemCode(){
       hint:"Requires at least 15,000 Tokens ◈!",
       run:()=>{S.choc=(S.choc||0)-15000;S.sTokens=(S.sTokens||0)+3;},
       ok:"-15,000 Tokens ◈ & +3 Special Tokens! ❖"
+    },
+    RVRFUKSJVFLVUERBVEVJTJU:{
+      req:()=>false,
+      hint:"Eternity update is not in 5. Also how the fuck?",
+      run:()=>{S.reas=5;},
+      ok:"Set realities to 5. AH~!"
     },
   };
 
@@ -2360,24 +2796,37 @@ function setLbBoard(b){
   fetchLeaderboard(b);
 }
 
-async function fetchLeaderboard(board=lbBoard){
+let lbPage=0;
+
+function jumpToMyLbPage(board=lbBoard){
+  const list=lbCaches[board]||[];
+  const pid=getPlayerId();
+  const myIdx=!S.isGuest?list.findIndex(e=>e.player_id===pid):-1;
+  lbPage=myIdx>=0?Math.floor(myIdx/10):0;
+}
+
+async function fetchLeaderboard(board=lbBoard,autoJump=true){
   if(lbLoading)return;
   lbLoading=true;
   lbMsg="Refreshing...";
   if(typeof renderModals==="function")renderModals();
   try{
     const cfg=getCurBoardCfg();
-    const r=await fetch(`${SB_URL}/rest/v1/leaderboards?select=player_id,nickname,val,sub_info&board=eq.${board}&banned=eq.false&order=${cfg.order}&limit=100`,{
+    const r=await fetch(`${SB_URL}/rest/v1/leaderboards?select=player_id,nickname,val,sub_info&board=eq.${board}&banned=eq.false&order=${cfg.order}`,{
       headers:{apikey:SB_KEY},
       cache:"no-store"
     });
-    if(r.ok){lbCaches[board]=await r.json();lbMsg="";}
-    else lbMsg="Could not load ("+r.status+").";
+    if(r.ok){
+      lbCaches[board]=await r.json();
+      lbMsg="";
+      if(autoJump)jumpToMyLbPage(board);
+    }else lbMsg="Could not load ("+r.status+").";
   }catch(e){lbMsg="Offline or network blocked.";}
   finally{lbLoading=false;}
   checkServerBan();
   if(typeof renderModals==="function")renderModals();
 }
+
 
 async function checkServerBan(){
   if(S.isGuest||isLbBanned())return;
@@ -2595,54 +3044,6 @@ function closeChatProfile(){
   if(m)m.remove();
 }
 
-function openChatProfile(idx){
-  const m=chatMsgs[idx];
-  if(!m)return;
-  closeChatProfile();
-  const pm=m.meta||{};
-  const pNick=String(m.nickname||"spinner").replace(/[<>&]/g,"");
-  const safeJsNick=String(m.nickname||"spinner").replace(/['"\\]/g,"");
-  const isOwner=getPlayerId()===OWNER_ID;
-  const unlockedHtml=Array.isArray(pm.tags)&&pm.tags.length
-    ?pm.tags.map(t=>renderTagBadge(t.label,t.col)).join(" ")
-    :(m.tag?renderTagBadge(m.tag,m.tag_col):`<span style="color:#71717a;font-size:.72rem">none</span>`);
-  const rows=[
-    ["score",`${pm.score||"?"} ⊙`,"#fde047"],
-    ["best score",`${pm.bestScore||pm.score||"?"} ⊙`,"#facc15"],
-    ["infinities",`${pm.infs??"?"} ∞`,"#fb923c"],
-    ["infinity pts",`${pm.ip??"?"} IP`,"#fdba74"],
-    ["eternities",`${pm.etrs??"?"} Σ`,"#c084fc"],
-    ["eternity pts",`${pm.ep??"?"} EP`,"#d8b4fe"],
-    ["realities",`${pm.reas??"?"} ℝ`,"#4ade80"],
-    ["challenges",pm.chals||"? / 9","#34d399"],
-    ["achievements",pm.achs??"?","#38bdf8"],
-    ["prestiges",pm.pres??"?","#60a5fa"],
-    ["promotions",pm.proms??"?","#fb7185"],
-    ["playtime",pm.playtime||"?","#cbd5e1"],
-    ["equipped skin",pm.skin||"ring","#e879f9"],
-    ["cookie clicks",pm.cookies??"0","#f59e0b"]
-  ];
-  const statsGrid=rows.map(([k,v,col])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#18181b;border:1px solid #27272a;border-radius:6px;font-size:.76rem"><span style="color:#94a3b8">${k}</span><b style="color:${col}">${String(v).replace(/[<>&]/g,"")}</b></div>`).join("");
-  const overlay=document.createElement("div");
-  overlay.id="chat-prof-modal";
-  overlay.style.cssText="position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px";
-  overlay.onclick=(e)=>{if(e.target===overlay)closeChatProfile();};
-  overlay.innerHTML=`<div style="width:380px;max-width:100%;max-height:85vh;overflow-y:auto;background:#121215;border:1px solid #3f3f46;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 48px rgba(0,0,0,.85)">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #27272a;padding-bottom:8px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${renderTagBadge(m.tag,m.tag_col)}<strong style="font-size:1.05rem;color:#f8fafc">${pNick}</strong></div>
-      <button class="act-btn" onclick="closeChatProfile()" style="background:#27272a;color:#a1a1aa;padding:4px 9px;font-size:.8rem">✕</button>
-    </div>
-    <div><div style="font-size:.72rem;color:#94a3b8;margin-bottom:4px;font-weight:700">unlocked tags</div><div style="display:flex;flex-wrap:wrap;gap:4px">${unlockedHtml}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${statsGrid}</div>
-    ${isOwner?`<div style="font-size:.7rem;color:#71717a;background:#09090b;padding:5px 8px;border-radius:6px;border:1px solid #27272a;display:flex;justify-content:space-between;align-items:center"><span>id: <code style="color:#a1a1aa">${String(m.player_id||"").replace(/[<>&]/g,"")}</code></span><button class="act-btn" onclick="navigator.clipboard?.writeText('${String(m.player_id||"").replace(/['"\\]/g,"")}')" style="background:#27272a;color:#e4e4e7;padding:2px 6px;font-size:.68rem">copy id</button></div>`:""}
-    <div style="display:flex;gap:8px;margin-top:2px">
-      <button class="act-btn" onclick="mentionPlayer('${safeJsNick}')" style="flex:1;background:#2563eb;color:#fff;padding:8px;font-weight:800;font-size:.82rem">@mention ${pNick}</button>
-      <button class="act-btn" onclick="closeChatProfile()" style="background:#27272a;color:#e4e4e7;padding:8px 14px;font-weight:800;font-size:.82rem">close</button>
-    </div>
-  </div>`;
-  document.body.appendChild(overlay);
-}
-
 function buildChatMessagesHtml(){
   const pid=getPlayerId();
   const isOwner=pid===OWNER_ID;
@@ -2662,7 +3063,7 @@ function buildChatMessagesHtml(){
       <b onclick="openChatProfile(${idx})" title="view profile" style="color:${me?"#fde047":"#e2e8f0"};margin-left:3px;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.25)">${safeNick}</b><b style="color:${me?"#fde047":"#e2e8f0"}">:</b>
       <span style="color:#cbd5e1;word-break:break-word">${formatChatText(m.msg,myNick)}</span>
     </div>`;
-  }).join(""):`<div style="text-align:center;color:#71717a;font-size:.76rem;padding:24px 8px">no messages yet — say hi!</div>`;
+  }).join(""):`<div style="text-align:center;color:#71717a;font-size:.76rem;padding:24px 8px">no messages yet - say hi!</div>`;
 }
 
 async function fetchChat(){
@@ -2781,52 +3182,272 @@ async function deleteChatMsg(msgId){
   }catch(e){}
 }
 
-function toggleChat(){
-  chatOpen=!chatOpen;
-  if(chatOpen)fetchChat();
-  renderChat();
-}
-
 function isChatBlocked(str){
   const map={"@":"a","3":"e","1":"i","!":"i","0":"o","$":"s","5":"s","7":"t"};
   const norm=String(str||"").toLowerCase().replace(/[@31!0$57]/g,ch=>map[ch]||ch);
   return/\b(bitch|cunt|nigger|nigga|faggot|retard|kys|kill\s*yourself|slut|whore|dick|cock|pussy)\b/i.test(norm);
 }
 
-function renderChat(){
-  let root=document.getElementById("chat-widget");
-  if(!root){
-    root=document.createElement("div");
-    root.id="chat-widget";
-    document.body.appendChild(root);
-  }
-  if(!chatOpen){
-    root.innerHTML="";
-    return;
-  }
+const shortPid=id=>String(id||"")===OWNER_ID?"0366":String(id||"").replace(/^p_/,"").slice(-4).toLowerCase();
+
+function openMyChatProfile(){
+  const tag=getActiveChatTag();
+  openChatProfileObj({
+    player_id:getPlayerId(),
+    nickname:(S.nick||S.user||"spinner").trim().slice(0,20)||"spinner",
+    tag:tag.id==="none"?"":tag.label,
+    tag_col:tag.col,
+    meta:getMyChatMeta()
+  });
+}
+
+function openChatProfile(idx){
+  const m=chatMsgs[idx];
+  if(m)openChatProfileObj(m);
+}
+
+function openChatProfileObj(m){
+  if(!m)return;
+  closeChatProfile();
+  const latestWithMeta=[...chatMsgs].reverse().find(x=>x.player_id===m.player_id&&x.meta&&x.meta.score);
+  const pm=(m.meta&&m.meta.score?m.meta:(latestWithMeta?.meta))||{};
+  const pNick=String(m.nickname||"spinner").replace(/[<>&]/g,"");
+  const safeJsNick=String(m.nickname||"spinner").replace(/['"\\]/g,"");
+  const isOwner=getPlayerId()===OWNER_ID;
+  const disc=shortPid(m.player_id);
+  const unlockedHtml=Array.isArray(pm.tags)&&pm.tags.length
+    ?pm.tags.map(t=>renderTagBadge(t.label,t.col)).join(" ")
+    :(m.tag?renderTagBadge(m.tag,m.tag_col):`<span style="color:#71717a;font-size:.72rem">none</span>`);
+  const rows=[
+    ["score",`${pm.score||"?"} ⊙`,"#fde047"],
+    ["best score",`${pm.bestScore||pm.score||"?"} ⊙`,"#facc15"],
+    ["infinities",`${pm.infs??"?"} ∞`,"#fb923c"],
+    ["infinity pts",`${pm.ip??"?"} IP`,"#fdba74"],
+    ["eternities",`${pm.etrs??"?"} Σ`,"#c084fc"],
+    ["eternity pts",`${pm.ep??"?"} EP`,"#d8b4fe"],
+    ["realities",`${pm.reas??"?"} ℝ`,"#4ade80"],
+    ["challenges",pm.chals||"? / 9","#34d399"],
+    ["achievements",pm.achs??"?","#38bdf8"],
+    ["prestiges",pm.pres??"?","#60a5fa"],
+    ["promotions",pm.proms??"?","#fb7185"],
+    ["playtime",pm.playtime||"?","#cbd5e1"],
+    ["equipped skin",pm.skin||"ring","#e879f9"],
+    ["cookie clicks",pm.cookies??"0","#f59e0b"]
+  ];
+  const statsGrid=rows.map(([k,v,col])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#18181b;border:1px solid #27272a;border-radius:6px;font-size:.76rem"><span style="color:#94a3b8">${k}</span><b style="color:${col}">${String(v).replace(/[<>&]/g,"")}</b></div>`).join("");
+  const overlay=document.createElement("div");
+  overlay.id="chat-prof-modal";
+  overlay.style.cssText="position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px";
+  overlay.onclick=(e)=>{if(e.target===overlay)closeChatProfile();};
+  overlay.innerHTML=`<div style="width:380px;max-width:100%;max-height:85vh;overflow-y:auto;background:#121215;border:1px solid #3f3f46;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 48px rgba(0,0,0,.85)">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #27272a;padding-bottom:8px">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${renderTagBadge(m.tag,m.tag_col)}<strong style="font-size:1.05rem;color:#f8fafc">${pNick}</strong>${disc?`<span style="color:#71717a;font-size:.78rem;font-weight:800">#${disc}</span>`:""}</div>
+      <button class="act-btn" onclick="closeChatProfile()" style="background:#27272a;color:#a1a1aa;padding:4px 9px;font-size:.8rem">✕</button>
+    </div>
+    <div><div style="font-size:.72rem;color:#94a3b8;margin-bottom:4px;font-weight:700">unlocked tags</div><div style="display:flex;flex-wrap:wrap;gap:4px">${unlockedHtml}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${statsGrid}</div>
+    ${isOwner?`<div style="font-size:.7rem;color:#71717a;background:#09090b;padding:5px 8px;border-radius:6px;border:1px solid #27272a;display:flex;justify-content:space-between;align-items:center"><span>id: <code style="color:#a1a1aa">${String(m.player_id||"").replace(/[<>&]/g,"")}</code></span><button class="act-btn" onclick="navigator.clipboard?.writeText('${String(m.player_id||"").replace(/['"\\]/g,"")}')" style="background:#27272a;color:#e4e4e7;padding:2px 6px;font-size:.68rem">copy id</button></div>`:""}
+    <div style="display:flex;gap:8px;margin-top:2px">
+      <button class="act-btn" onclick="mentionPlayer('${safeJsNick}')" style="flex:1;background:#2563eb;color:#fff;padding:8px;font-weight:800;font-size:.82rem">@mention ${pNick}</button>
+      <button class="act-btn" onclick="closeChatProfile()" style="background:#27272a;color:#e4e4e7;padding:8px 14px;font-weight:800;font-size:.82rem">close</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+let onlinePlayers=[],giftMsg="",onlineSub="chat";
+
+async function pingOnline(){
+  if(S.isGuest||isLbBanned())return;
+  const tag=getActiveChatTag();
+  const nick=(S.nick||S.user||"spinner").trim().slice(0,20)||"spinner";
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/ping_online`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({p_id:getPlayerId(),p_nick:nick,p_tag:tag.id==="none"?"":tag.label,p_tag_col:tag.col,p_meta:getMyChatMeta()})
+    });
+    if(r.ok){
+      const res=await r.json();
+      if(res?.claimed_tokens>0){
+        S.choc=clamp((S.choc||0)+Number(res.claimed_tokens));
+        saveGame();
+        if(typeof showToast==="function")showToast(`Received +${fmt(res.claimed_tokens)} ◈ gift!`);
+      }
+    }
+    const cutoff=new Date(Date.now()-5*60*1000).toISOString();
+    const pr=await fetch(`${SB_URL}/rest/v1/online_presence?select=player_id,nickname,tag,tag_col,meta,last_seen&last_seen=gte.${cutoff}&order=last_seen.desc&limit=50`,{
+      headers:{apikey:SB_KEY},cache:"no-store"
+    });
+    if(pr.ok)onlinePlayers=await pr.json();
+  }catch(e){}
+  if(document.getElementById("tab-12")?.classList.contains("active"))renderOnlineTab();
+}
+setInterval(pingOnline,25000);
+
+async function sendTokenGift(){
+  const toEl=document.getElementById("gift-to"),amtEl=document.getElementById("gift-amt");
+  if(!toEl||!amtEl)return;
+  const toNick=toEl.value.trim(),amt=Math.floor(Number(amtEl.value)||0);
+  if(S.isGuest||S.usedDebug||isLbBanned()){giftMsg="Guests and debug saves cannot gift tokens.";renderOnlineTab();return;}
+  if(!toNick||amt<10){giftMsg="Enter a player nickname and at least 10 ◈.";renderOnlineTab();return;}
+  if((S.choc||0)<amt){giftMsg="Not enough ◈ Tokens.";renderOnlineTab();return;}
+  const myNick=(S.nick||S.user||"spinner").trim().slice(0,20)||"spinner";
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/send_token_gift`,{
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({from_id:getPlayerId(),from_nick:myNick,to_nick:toNick,amt})
+    });
+    const res=r.ok?await r.json():null;
+    if(res?.ok){
+      S.choc=Math.max(0,(S.choc||0)-amt);
+      saveGame();
+      giftMsg=`Sent ${fmt(amt)} ◈ to ${toNick}!`;
+      amtEl.value="";
+    }else giftMsg=res?.err||"Failed to send gift.";
+  }catch(e){giftMsg="Offline or network error.";}
+  renderOnlineTab();
+}
+
+function renderChat(){renderOnlineTab();}
+let srvAnn={body:"",active:false};
+
+function formatAnnHtml(raw){
+  let s=String(raw||"").replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+  s=s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>");
+  s=s.replace(/`(.+?)`/g,'<code style="background:rgba(0,0,0,.35);padding:1px 5px;border-radius:4px">$1</code>');
+  s=s.replace(/\[color=(#[0-9a-fA-F]{3,6})\](.+?)\[\/color\]/g,'<span style="color:$1">$2</span>');
+  s=s.replace(/\[timer:([^\]]+)\]/g,(_,ts)=>{
+    const ms=Date.parse(ts.trim());
+    return isNaN(ms)?"":`<span class="ann-timer" data-end="${ms}" style="font-family:monospace;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.25);font-weight:900">--:--:--</span>`;
+  });
+  return s;
+}
+
+function tickAnnTimers(){
+  document.querySelectorAll(".ann-timer").forEach(el=>{
+    const left=Math.max(0,Math.floor(((Number(el.dataset.end)||0)-Date.now())/1000));
+    if(left<=0){el.textContent="ENDED";return;}
+    const d=Math.floor(left/86400),h=Math.floor((left%86400)/3600),m=Math.floor((left%3600)/60),s=left%60;
+    const pad=n=>String(n).padStart(2,"0");
+    el.textContent=(d>0?`${d}d `:"")+`${pad(h)}:${pad(m)}:${pad(s)}`;
+  });
+}
+setInterval(tickAnnTimers,1000);
+
+async function fetchSrvBanner(){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/server_announcement?select=body,active&id=eq.1`,{headers:{apikey:SB_KEY},cache:"no-store"});
+    if(r.ok){
+      const rows=await r.json();
+      if(rows&&rows[0]){srvAnn=rows[0];if(document.getElementById("tab-12")?.classList.contains("active"))renderOnlineTab();}
+    }
+  }catch(e){}
+}
+setInterval(fetchSrvBanner,15000);
+
+function insertAnnTimer(mins){
+  const inp=document.getElementById("ann-inp");
+  if(inp)inp.value=(inp.value+" "+`[timer:${new Date(Date.now()+mins*60000).toISOString().slice(0,19)+"Z"}]`).trim();
+}
+
+async function publishSrvBanner(active){
+  if(getPlayerId()!==OWNER_ID)return;
+  const inp=document.getElementById("ann-inp"),body=inp?inp.value.trim():srvAnn.body;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/rpc/set_server_announcement`,{
+      method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({p_id:getPlayerId(),p_body:body,p_active:active})
+    });
+    if(r.ok){srvAnn={body,active};renderOnlineTab();}
+  }catch(e){}
+}
+
+function renderOnlineTab(){
+  const el=document.getElementById("online-body");
+  if(!el)return;
   const tags=getUnlockedChatTags();
   const activeTag=getActiveChatTag();
   const maxLen=getPlayerId()===OWNER_ID?1000:(hasLimitReacher()?500:250);
   const opts=tags.map(t=>`<option value="${t.id}" ${t.id===activeTag.id?"selected":""}>${t.label}</option>`).join("");
+  const redBanner=(srvAnn.active&&srvAnn.body.trim())
+    ?`<div style="background:linear-gradient(90deg,#991b1b,#dc2626,#991b1b);color:#fff;border:1px solid #fca5a5;border-radius:8px;padding:8px 12px;margin-bottom:8px;text-align:center;font-size:.82rem;font-weight:700">${formatAnnHtml(srvAnn.body)}</div>`:"";
 
-  root.innerHTML=`<div style="position:fixed;right:58px;bottom:14px;width:330px;max-width:calc(100vw - 72px);height:380px;max-height:70vh;z-index:900;background:#121215;border:1px solid #27272a;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.75);overflow:hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#18181b;border-bottom:1px solid #27272a">
-      <div style="display:flex;align-items:center;gap:6px">
-        <strong style="font-size:.84rem;color:#f4f4f5">global chat</strong>
-        ${renderTagBadge(activeTag.label,activeTag.col)}
-      </div>
-      <div style="display:flex;align-items:center;gap:4px">
-        <select onchange="chatTagId=this.value;renderChat()" title="equip chat tag" style="background:#09090b;color:#e4e4e7;border:1px solid #3f3f46;border-radius:5px;padding:2px 4px;font-size:.72rem">${opts}</select>
-        <button class="act-btn" onclick="toggleChat()" style="background:#27272a;color:#a1a1aa;padding:3px 8px;font-size:.75rem">✕</button>
-      </div>
+  const ownerPanel=getPlayerId()===OWNER_ID?`<div class="box" style="border-color:#dc2626;background:rgba(153,27,27,.18);margin-bottom:8px;gap:6px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+      <b style="color:#fca5a5;font-size:.8rem">announcement</b>
+      <span style="font-size:.68rem;color:#cbd5e1">**bold**, *italic*, \`code\`, [color=#fde047]text[/color]</span>
     </div>
-    <div id="chat-scroll" style="flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px">${buildChatMessagesHtml()}</div>
-    ${chatErr?`<div style="font-size:.7rem;color:#f87171;padding:2px 8px">${chatErr}</div>`:""}
-    <div style="display:flex;gap:5px;padding:8px;background:#18181b;border-top:1px solid #27272a">
-      <input id="chat-inp" maxlength="${maxLen}" placeholder="${S.isGuest?"guests cannot chat":`message (${maxLen} max)...`}" ${S.isGuest?"disabled":""} onkeydown="event.stopPropagation();if(event.key==='Enter')sendChat()" onkeyup="event.stopPropagation()" style="flex:1;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:6px 8px;font-size:.78rem"/>
-      <button class="act-btn" onclick="sendChat()" ${S.isGuest?"disabled":""} style="background:#3b82f6;color:#fff;font-weight:800;padding:6px 10px;font-size:.78rem">send</button>
+    <input id="ann-inp" maxlength="500" value="${String(srvAnn.body||"").replace(/"/g,"&quot;")}" placeholder="e.g. update in [timer:2026-12-12T18:00:00Z]!" onkeydown="event.stopPropagation()" onkeyup="event.stopPropagation()" style="background:#09090b;color:#fff;border:1px solid #ef4444;border-radius:6px;padding:6px 8px;font-size:.8rem"/>
+    <div style="display:flex;gap:4px;flex-wrap:wrap">
+      <button class="act-btn" onclick="insertAnnTimer(15)" style="background:#27272a;color:#e4e4e7;padding:3px 7px;font-size:.7rem">+15m timer</button>
+      <button class="act-btn" onclick="insertAnnTimer(60)" style="background:#27272a;color:#e4e4e7;padding:3px 7px;font-size:.7rem">+1h timer</button>
+      <button class="act-btn" onclick="insertAnnTimer(1440)" style="background:#27272a;color:#e4e4e7;padding:3px 7px;font-size:.7rem">+24h timer</button>
+      <button class="act-btn" onclick="publishSrvBanner(true)" style="margin-left:auto;background:#dc2626;color:#fff;font-weight:900;padding:4px 10px;font-size:.75rem">Publish</button>
+      <button class="act-btn" onclick="publishSrvBanner(false)" style="background:#27272a;color:#fca5a5;font-weight:800;padding:4px 9px;font-size:.75rem">Hide</button>
     </div>
+  </div>`:"";
+
+  const subBar=`<div style="display:flex;gap:6px;margin-bottom:8px">
+    <button class="act-btn" style="flex:1;padding:6px;font-weight:800;font-size:.78rem;background:${onlineSub==="chat"?"#2dd4bf":"#18181b"};color:${onlineSub==="chat"?"#09090b":"#cbd5e1"};border:1px solid #2dd4bf" onclick="onlineSub='chat';renderOnlineTab()">Global Chat</button>
+    <button class="act-btn" style="flex:1;padding:6px;font-weight:800;font-size:.78rem;background:${onlineSub==="players"?"#38bdf8":"#18181b"};color:${onlineSub==="players"?"#09090b":"#cbd5e1"};border:1px solid #38bdf8" onclick="onlineSub='players';pingOnline();renderOnlineTab()">Online (${onlinePlayers.length||1})</button>
+    <button class="act-btn" style="flex:1;padding:6px;font-weight:800;font-size:.78rem;background:${onlineSub==="gift"?"#eab308":"#18181b"};color:${onlineSub==="gift"?"#09090b":"#cbd5e1"};border:1px solid #eab308" onclick="onlineSub='gift';renderOnlineTab()">Gift ◈</button>
   </div>`;
+
+  let body="";
+  if(onlineSub==="chat"){
+    body=`<div class="box" style="padding:0;overflow:hidden;border-color:#27272a">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#18181b;border-bottom:1px solid #27272a;flex-wrap:wrap;gap:6px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <strong style="font-size:.84rem;color:#f4f4f5">global chat</strong>
+          ${renderTagBadge(activeTag.label,activeTag.col)}
+        </div>
+        <div style="display:flex;align-items:center;gap:5px">
+          <button class="act-btn" onclick="openMyChatProfile()" style="background:#27272a;color:#e4e4e7;padding:3px 8px;font-size:.74rem;font-weight:800">profile</button>
+          <select onchange="chatTagId=this.value;renderOnlineTab()" style="background:#09090b;color:#e4e4e7;border:1px solid #3f3f46;border-radius:5px;padding:3px 5px;font-size:.74rem">${opts}</select>
+          <button class="act-btn" onclick="fetchChat()" style="background:#27272a;color:#e4e4e7;padding:3px 7px;font-size:.74rem">↻</button>
+        </div>
+      </div>
+      <div id="chat-scroll" style="height:320px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px">${buildChatMessagesHtml()}</div>
+      ${chatErr?`<div style="font-size:.72rem;color:#f87171;padding:3px 8px">${chatErr}</div>`:""}
+      <div style="display:flex;gap:6px;padding:8px;background:#18181b;border-top:1px solid #27272a">
+        <input id="chat-inp" maxlength="${maxLen}" placeholder="${S.isGuest?"guests cannot chat":`message (${maxLen} max)...`}" ${S.isGuest?"disabled":""} onkeydown="event.stopPropagation();if(event.key==='Enter')sendChat()" onkeyup="event.stopPropagation()" style="flex:1;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:7px 9px;font-size:.8rem"/>
+        <button class="act-btn" onclick="sendChat()" ${S.isGuest?"disabled":""} style="background:#2dd4bf;color:#09090b;font-weight:900;padding:7px 14px;font-size:.8rem">send</button>
+      </div>
+    </div>`;
+  }else if(onlineSub==="players"){
+    const list=onlinePlayers.length?onlinePlayers:[{player_id:getPlayerId(),nickname:S.nick||S.user||"spinner",tag:activeTag.label,tag_col:activeTag.col,meta:getMyChatMeta()}];
+    window._curOnlineList=list;
+    body=`<div class="box" style="gap:6px">
+      <div style="font-size:.78rem;color:#94a3b8;margin-bottom:2px">Players active in the last 5 minutes (click to inspect profile):</div>
+      ${list.map((p,i)=>{
+        const pNick=String(p.nickname||"spinner").replace(/[<>&]/g,"");
+        const disc=shortPid(p.player_id);
+        return`<div onclick="openChatProfileObj(window._curOnlineList[${i}])" style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:6px;background:#18181b;border:1px solid #27272a;cursor:pointer">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="width:7px;height:7px;border-radius:99px;background:#22c55e;display:inline-block"></span>
+            ${renderTagBadge(p.tag,p.tag_col)}
+            <b style="font-size:.84rem;color:#f8fafc">${pNick}</b>
+            <span style="font-size:.72rem;color:#71717a">#${disc}</span>
+          </div>
+          <div style="font-size:.74rem;color:#cbd5e1">${p.meta?.etrs?`${p.meta.etrs} Σ`:`${p.meta?.score||"?"} ⊙`}</div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }else if(onlineSub==="gift"){
+    body=`<div class="box" style="gap:8px">
+      <div style="font-size:.86rem;font-weight:900;color:#fde047">Send ◈ Tokens to Another Player</div>
+      <div style="font-size:.75rem;color:#cbd5e1">Your balance: <b style="color:#eab308">${fmt(S.choc||0)} ◈</b> · Minimum gift: <b>10 ◈</b></div>
+      <input id="gift-to" maxlength="20" placeholder="Recipient exact username..." style="background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:7px 9px;font-size:.82rem"/>
+      <input id="gift-amt" type="number" min="10" placeholder="Amount of ◈ to send..." style="background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:7px 9px;font-size:.82rem"/>
+      ${giftMsg?`<div style="font-size:.76rem;color:#fde047">${giftMsg}</div>`:""}
+      <button class="act-btn" onclick="sendTokenGift()" style="background:#eab308;color:#09090b;font-weight:900;padding:8px;font-size:.84rem">Send Gift ◈</button>
+    </div>`;
+  }
+
+  el.innerHTML=`${redBanner}${ownerPanel}${subBar}${body}`;
+  tickAnnTimers();
   const sc=document.getElementById("chat-scroll");
   if(sc)sc.scrollTop=sc.scrollHeight;
 }
@@ -3111,11 +3732,16 @@ function renderModals(){
     bw.innerHTML+=`<div>${d.n}: <b class="${pct>0?"grad-boost":""}">+${pct}%</b></div>`;
   });
   const lb=document.getElementById("lb-list")||document.querySelector("#m-lb > div > div:last-child");
-  if(lb){
+    if(lb){
     const pid=getPlayerId();
     const cat=LB_TREE[lbCat]||LB_TREE.general;
     const cfg=getCurBoardCfg();
     const list=lbCaches[lbBoard]||[];
+    const totalPages=Math.max(1,Math.ceil(list.length/10));
+    lbPage=Math.max(0,Math.min(lbPage,totalPages-1));
+    const startIdx=lbPage*10;
+    const pageSlice=list.slice(startIdx,startIdx+10);
+    const myIdx=!S.isGuest?list.findIndex(e=>e.player_id===pid):-1;
 
     const catTabs=Object.entries(LB_TREE).map(([k,c])=>{
       const act=k===lbCat;
@@ -3128,7 +3754,8 @@ function renderModals(){
       return`<button class="act-btn" style="flex:1;padding:4px 6px;font-size:.7rem;background:${act?"rgba(255,255,255,.14)":"rgba(255,255,255,.03)"};color:${act?"#fff":"#94a3b8"};border:1px solid ${act?cat.color:"rgba(255,255,255,.08)"}" onclick="setLbBoard('${bk}')">${b.label}</button>`;
     }).join("")}</div>`:"";
 
-    const rows=list.length?list.map((e,idx)=>{
+    const rows=pageSlice.length?pageSlice.map((e,i)=>{
+      const idx=startIdx+i;
       const me=!S.isGuest&&e.player_id===pid;
       const medal=idx===0?"🥇":(idx===1?"🥈":(idx===2?"🥉":`#${idx+1}`));
       return`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;background:${me?"rgba(234,179,8,.18)":"rgba(255,255,255,.04)"};border:1px solid ${me?"#eab308":"rgba(255,255,255,.06)"}">
@@ -3141,17 +3768,29 @@ function renderModals(){
           ${e.sub_info&&!lbBoard.endsWith("_score")&&!lbBoard.endsWith("_ip")&&!lbBoard.endsWith("_ep")?`<span style="color:#94a3b8;font-size:.74rem;margin-left:6px">(${e.sub_info})</span>`:""}
         </div>
       </div>`;
-    }).join(""):`<div style="text-align:center;color:#94a3b8;padding:16px;font-size:.84rem">${lbLoading?"Loading Top 10...":"No runs recorded yet in this category!"}</div>`;
+    }).join(""):`<div style="text-align:center;color:#94a3b8;padding:16px;font-size:.84rem">${lbLoading?"Loading Leaderboard...":"No runs recorded yet in this category!"}</div>`;
+
+    const pagerHtml=list.length?`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)">
+      <div style="display:flex;align-items:center;gap:4px">
+        <button class="act-btn" style="padding:4px 9px;background:#27272a;color:#e4e4e7;font-weight:900" ${lbPage<=0?"disabled":""} onclick="lbPage=Math.max(0,lbPage-1);renderModals()">◀</button>
+        <button class="act-btn" title="Top 10 (#1)" style="padding:4px 9px;background:${lbPage===0?cat.color:"#27272a"};color:${lbPage===0?"#09090b":"#fde047"};font-weight:900" onclick="lbPage=0;renderModals()">👑</button>
+        <button class="act-btn" style="padding:4px 9px;background:#27272a;color:#e4e4e7;font-weight:900" ${lbPage>=totalPages-1?"disabled":""} onclick="lbPage=Math.min(${totalPages-1},lbPage+1);renderModals()">▶</button>
+      </div>
+      <div style="font-size:.74rem;color:#cbd5e1;font-weight:800">
+        Page ${lbPage+1}/${totalPages} <span style="color:#71717a">(#${startIdx+1}–#${Math.min(list.length,startIdx+10)})</span>
+      </div>
+      ${myIdx>=0?`<button class="act-btn" title="Jump to my rank (#${myIdx+1})" style="padding:4px 8px;font-size:.72rem;background:rgba(234,179,8,.18);color:#fde047;border:1px solid #eab308;font-weight:800" onclick="jumpToMyLbPage();renderModals()">#${myIdx+1}</button>`:`<span></span>`}
+    </div>`:"";
 
     const topControls=S.isGuest
       ? `<div style="display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#fbbf24;background:rgba(234,179,8,.12);padding:6px 8px;border-radius:6px;border:1px solid rgba(234,179,8,.3)">
           <span>Playing as <b>Guest</b>, leaderboard submission disabled.</span>
-          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:4px 8px" onclick="fetchLeaderboard()">↻</button>
+          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:4px 8px" onclick="fetchLeaderboard(lbBoard,false)">↻</button>
         </div>`
       : `<div style="display:flex;gap:6px;align-items:center">
           <input id="lb-nick" maxlength="20" placeholder="Nickname..." value="${(S.nick||S.user||"").replace(/"/g,"&quot;")}" oninput="S.nick=this.value" style="flex:1;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:6px 8px;font-size:.82rem"/>
           <button class="act-btn" style="background:${cat.color};color:#09090b;font-weight:800;padding:6px 10px" onclick="submitLeaderboard()">Submit</button>
-          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:6px 10px" onclick="fetchLeaderboard()">↻</button>
+          <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:6px 10px" onclick="fetchLeaderboard(lbBoard,false)">↻</button>
         </div>`;
 
     lb.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">
@@ -3162,6 +3801,7 @@ function renderModals(){
         <span>${cfg.title}</span>
         <b style="white-space:nowrap">Best: <span style="color:${cat.color}">${cfg.myText()}</span></b>
       </div>
+      ${pagerHtml}
       ${lbMsg?`<div style="font-size:.75rem;color:#fbbf24;text-align:center">${lbMsg}</div>`:""}
       ${isLbBanned()?`<div style="font-size:.78rem;color:#fca5a5;text-align:center;background:rgba(220,38,38,.18);padding:6px 8px;border-radius:6px;border:1px solid #dc2626"><b>Banned from Leaderboard:</b> ${S.banReason||"Cheating / tampering detected."}</div>`:""}
       ${S.usedDebug?`<div style="font-size:.75rem;color:#f87171;text-align:center">Debug mode was used on this save, leaderboard submission disabled.</div>`:""}
@@ -3225,8 +3865,10 @@ function renderUI(){
   bInf.innerHTML=`Infinite for ${fmt(Math.max(1,ipGain()))} IP${gradTag("ip")}`;
   bEtr.classList.toggle("hidden",S.score<1e10);
   bEtr.disabled=S.score<1e10;
-  bRea.classList.toggle("hidden",S.score<1e200);
-  bRea.disabled=S.score<1e200;
+  bEtr.innerHTML=`Eternate for ${fmt(Math.max(1,epGain()))} EP${gradTag("ep")}`;
+  bRea.classList.add("hidden");
+  bRea.disabled=true;
+  if(bRea){bRea.classList.add("hidden");bRea.disabled=true;}
 
   const ipNow=typeof ipGain==="function"?ipGain():0;
   const pastInf=S.breakInf&&S.score>1&&ipNow>=1;
@@ -3252,7 +3894,7 @@ function renderUI(){
     <div style="color:#4ade80;grid-column:1 / -1;white-space:nowrap">Promotions: ${S.proms.join("/")}</div>
     <div style="color:#f472b6">${fmt(S.ip)} IP</div><div>${fmt(S.infs)} ∞</div>
     <div style="color:#60a5fa">${fmt(S.ep)} EP</div><div>${fmt(S.etrs)} Σ</div>
-    <div style="color:#f87171">0 CatP</div><div style="color:#4ade80">0 ExP</div>
+    <div style="color:#f87171">${fmt(totalCatP())} CatP</div><div style="color:#4ade80">0 ExP</div>
     <div style="color:#818cf8">0 DP</div><div style="color:#22c55e">${S.reas} ℝ</div>`;
   document.getElementById("inf-hdr-stats").innerHTML=`${fmt(S.ip)} IP | ${fmt(S.infs)} ∞${gradTag("inf")}`;
   document.getElementById("sub-stars-btn").classList.toggle("hidden",!S.infUpgs.includes(12));
@@ -3367,6 +4009,9 @@ function ensureSpinnyAuto(){
   if(typeof a.starOn!=="boolean")a.starOn=false;
   if(!Array.isArray(a.starUpgs)||a.starUpgs.length<2)a.starUpgs=Array.of(false,false);
   if(!Array.isArray(a.sdUpgs)||a.sdUpgs.length<4)a.sdUpgs=Array.of(false,false,false,false);
+  if(typeof a.etrOn!=="boolean")a.etrOn=false;
+  if(typeof a.etrMinEp!=="number"||!isFinite(a.etrMinEp))a.etrMinEp=1;
+  if(typeof a.etrTime!=="number")a.etrTime=0;
   return a;
 }
 function cycleAutoColPct(i){
@@ -3441,6 +4086,7 @@ function setStatCat(idx){
   });
 }
 function renderRest(){
+  if(typeof renderEternity==="function")renderEternity();
   const ap=document.getElementById("auto-panel")||document.getElementById("auto-list");
   const bg=Array.of("rgba(255,255,255,.04)","rgba(249,115,22,.08)","rgba(168,85,247,.08)","rgba(34,197,94,.08)")[curAutoSub];
   ap.style.background=bg;
@@ -3615,7 +4261,25 @@ function renderRest(){
         </div>
       </div>`);
   }
-  else ap.innerHTML=`<div style="color:#94a3b8;font-size:.82rem">Unlocks with future Eternity & Reality expansions!</div>`;
+  else if(curAutoSub===2){
+    const a=ensureSpinnyAuto();
+    const uEtr16=(S.etrs||0)>=16;
+    const lockBox=msg=>`<div style="padding:18px 10px;text-align:center;color:#e9d5ff;font-size:.82rem;font-weight:800">⚿ ${msg}</div>`;
+    setHtml(ap,`
+      <div class="auto-grid-2">
+        <div class="auto-card etr" style="border-color:rgba(168,85,247,.35)">
+          <div class="auto-hdr">
+            <div class="auto-hdr-l"><span>Σ</span><span>Automate Eternity</span></div>
+            ${uEtr16?`<button class="auto-chk-btn ${a.etrOn?"on":""}" onclick="ensureSpinnyAuto().etrOn=!ensureSpinnyAuto().etrOn;renderRest()">${a.etrOn?"✔":""}</button>`:""}
+          </div>
+          <div class="auto-body">${uEtr16?`
+            <div class="auto-row"><span>Min EP</span><input class="auto-inp" type="text" value="${fmt(a.etrMinEp)}" onchange="const v=Number(this.value);if(!isNaN(v)&&v>=0)ensureSpinnyAuto().etrMinEp=v;renderRest()"></div>
+            <div class="auto-row"><span>Min Time (s)</span><input class="auto-inp" type="number" step="0.01" min="0" value="${a.etrTime}" onchange="ensureSpinnyAuto().etrTime=Math.max(0,Number(this.value)||0)"></div>
+          `:lockBox("Locked: Reach 16 Eternities (Σ)")}</div>
+        </div>
+      </div>`);
+  }
+  else ap.innerHTML=`<div style="color:#94a3b8;font-size:.82rem">Unlocks with future Reality expansions!</div>`;
 
   const setTxt=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   setTxt("tf-stat-main",`${fmtTime(S.tf)} / ${fmtTime(S.tfCap)} (${Math.round(S.tf/S.tfCap*100)}%)`);
@@ -3717,14 +4381,14 @@ function renderRest(){
     else if(statCat===2){
       const runs=(S.etrRuns||[]).slice(0,10);
       const runHtml=runs.length
-        ?runs.map((r,idx)=>`<div style="color:#60a5fa;font-size:.8rem;font-weight:700;padding:3px 0">#${idx+1} | EP: ${fmt(r.ep)} | Time: ${fmtTime(r.time)} | EP/s: ${fmt(r.eps)}</div>`).join("")
-        :`<div style="color:#71717a;font-size:.82rem;text-align:center;padding:12px 0">Eternity comes out soon!</div>`;
+        ?runs.map((r,idx)=>`<div style="color:#c084fc;font-size:.8rem;font-weight:700;padding:3px 0">#${idx+1} | EP: ${fmt(r.ep)} | Time: ${fmtTime(r.time)} | EP/s: ${fmt(r.eps)}</div>`).join("")
+        :`<div style="color:#71717a;font-size:.82rem;text-align:center;padding:12px 0">Complete an Eternity to log your Last 10 Runs!</div>`;
       sg.innerHTML=`
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
           <div>
             <div style="text-align:center;font-weight:900;font-size:.98rem;margin-bottom:10px;color:#c084fc">Eternity Stats</div>
-            ${row("Time This Eternity",fmtTime(Infinity))}
-            ${row("Fastest Eternity","-")}
+            ${row("Time This Eternity",fmtTime(S.etrRunTime||0))}
+            ${row("Fastest Eternity",S.bestEtrTime>0?fmtTime(S.bestEtrTime):"-")}
             ${row("Total Eternities",`${fmt(S.etrs)} Σ`)}
             ${row("Current EP",`${fmt(S.ep||0)} EP`)}
           </div>
@@ -3757,6 +4421,7 @@ function renderRest(){
   const sbEl=document.getElementById("shop-boosts");
   if(sbEl){
     const cats=[
+      {name:"Eternity",col:"#c084fc",bg:"#190b28",bdr:"#7e22ce"},
       {name:"Infinity",col:"#fb923c",bg:"#1f1108",bdr:"#9a3412"},
       {name:"Prestige",col:"#4ade80",bg:"#0a1f12",bdr:"#166534"},
       {name:"Spinny",col:"#f4f4f5",bg:"#141416",bdr:"#27272a"},
@@ -3779,17 +4444,19 @@ function renderRest(){
 
       const items=SHOP_DEFS.filter(d=>d.cat===cat.name).map(d=>{
         const lv=S.shop[d.id]||0,c=Math.floor(d.base*Math.pow(d.mult,lv)),pct=Math.round((sb(d.id)-1)*100);
-        return`<div class="box" style="background:${cat.bg} !important;border:1px solid ${cat.bdr} !important;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:10px">
+        const btnHtml=d.locked
+          ?`<button class="act-btn" style="background:#27272a;color:#71717a;font-weight:900" disabled>Coming soon</button>`
+          :`<button class="act-btn" style="background:${lv>=d.max?"#27272a":"#eab308"};color:${lv>=d.max?"#a1a1aa":"#000"};font-weight:900" ${lv>=d.max||S.choc<c?"disabled":""} onclick="buyShop('${d.id}')">${lv>=d.max?"Max Level":c.toLocaleString()+" ◈"}</button>`;
+        return`<div class="box" style="background:${cat.bg} !important;border:1px solid ${cat.bdr} !important;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:10px;opacity:${d.locked?0.65:1}">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:#a1a1aa;margin-bottom:4px"><span>${lv}/${d.max}</span><span>◈</span></div>
             <div style="font-weight:900;font-size:.92rem;margin-bottom:4px">${d.n}</div>
             <div style="font-size:1.05rem;font-weight:900;margin-bottom:6px" class="${lv>0?"grad-boost":""}">${pct}%</div>
             <div style="font-size:.74rem;color:#cbd5e1;line-height:1.35;margin-bottom:10px">${d.desc}</div>
           </div>
-          <button class="act-btn" style="background:${lv>=d.max?"#27272a":"#eab308"};color:${lv>=d.max?"#a1a1aa":"#000"};font-weight:900" ${lv>=d.max||S.choc<c?"disabled":""} onclick="buyShop('${d.id}')">${lv>=d.max?"Max Level":c.toLocaleString()+" ◈"}</button>
+          ${btnHtml}
         </div>`;
       }).join("");
-
       return`<div style="margin-bottom:14px">
         <div style="text-align:center;font-weight:900;font-size:1.02rem;color:${cat.col};margin-bottom:8px">${cat.name}</div>
         <div class="shop-cat-grid">${packs}${items}</div>
@@ -4074,7 +4741,7 @@ function loop(now){
   window._prevSc=S.score;
   window._prevInf=S.infs||0;
   if(isV1000()&&S.score>=1e10&&!S.usedDebug&&!S.isGuest&&!isLbBanned()){
-    const runT=S.etrTime||S.playTime||0;
+    const runT=S.etrRunTime||S.playTime||0;
     if(runT>=5&&(!S.bestEtr1e10Time||runT<S.bestEtr1e10Time)){
       S.bestEtr1e10Time=runT;
       submitLeaderboard("evt_v1_etr1e10");
@@ -4084,9 +4751,12 @@ function loop(now){
   if(S.spd>1){const d=(S.spd-1)*realDt;if(S.tf>=d)S.tf-=d;else{S.tf=0;S.spd=1;}}
   const dt=realDt*S.spd;S.playTime+=dt;
   if(HELD_KEYS.size>0)runHotkeys();
-  if(S.runChal!==7){
-    const sdb=sdBoost()*sb("gen")*Math.pow(2,infUpgCount(2))*achPerk().gen;
-    for(let i=9;i>=1;i--)S.gens[i-1].amt=clamp(S.gens[i-1].amt+S.gens[i].amt*sdb*dt);
+  const b=v11Boosts();
+  if(S.runChal!==7&&b.gen>0){
+    const sdb=Math.pow(sdBoost()*sb("gen")*Math.pow(2,infUpgCount(2))*achPerk().gen*b.gen,b.genExp);
+    if((S.runEtrChal??-1)!==8){
+      for(let i=9;i>=1;i--)S.gens[i-1].amt=clamp(S.gens[i-1].amt+S.gens[i].amt*sdb*dt);
+    }
     S.gp=clamp(S.gp+S.gens[0].amt*sdb*dt);
   }
   if(S.stars>0)S.sd=clamp(S.sd+sdRate()*dt);
@@ -4097,7 +4767,7 @@ function loop(now){
     if(S.rings[i].prog>=1){
       const loops=Math.floor(S.rings[i].prog);S.rings[i].prog-=loops;
       S.rings[i].mult=clamp(S.rings[i].mult+ringGain(i)*loops);
-      addScore(clamp(calcRevGain(topProduct(),ce)*sb("inc")*loops));
+      addScore(clamp(Math.pow(calcRevGain(topProduct(),ce)*sb("inc")*b.sc,b.scExp)*loops));
     }
   }
 
@@ -4105,6 +4775,7 @@ function loop(now){
   S.presRunTime=(S.presRunTime||0)+dt;
   S.promRunTime=(S.promRunTime||0)+dt;
   S.infRunTime=(S.infRunTime||0)+dt;
+  S.etrRunTime=(S.etrRunTime||0)+dt;
 
   if(S.infs>=2){
     for(let i=0;i<10;i++){
@@ -4150,8 +4821,8 @@ function loop(now){
       au.infMinIp=clamp(Math.max(1,S.ip)*Math.max(1,au.ipAdjMult));
     }
     if(au.infOn&&S.breakInf&&S.score>=1){
-      const ipGain=typeof infGain==="function"?ipGain():1;
-      if(ipGain>=au.infMinIp&&S.infRunTime>=au.infTime){
+      const curIpGain=typeof ipGain==="function"?ipGain():1;
+      if(curIpGain>=au.infMinIp&&S.infRunTime>=au.infTime){
         doInfinity();
         S.infRunTime=0;
       }
@@ -4175,6 +4846,23 @@ function loop(now){
     Array.of(0,1,2,3).forEach(idx=>{
       if(au.sdUpgs.at(idx)&&typeof buySdUpg==="function")buySdUpg(idx);
     });
+  }
+
+  if(S.etrs>=16&&au.etrOn&&(S.score||0)>=1e10){
+    if(epGain()>=(au.etrMinEp||1)&&(S.etrRunTime||0)>=(au.etrTime||0)){
+      doEternity(true);
+    }
+  }
+
+  if((S.runEtrChal??-1)>=0){
+    const ec=ETR_CHALS[S.runEtrChal],df=Math.max(1,Math.min(5,S.runEtrDiff||1));
+    if(ec&&(S.score||0)>=ec.goals[df-1]){
+      S.etrChals=S.etrChals||[0,0,0,0,0,0,0,0,0,0];
+      if(df>(S.etrChals[ec.id]||0))S.etrChals[ec.id]=df;
+      S.runEtrChal=-1;
+      playSfx("chalDone");
+      doEternity(true);
+    }
   }
 
   ACHS.forEach((a,idx)=>{
@@ -4383,6 +5071,8 @@ function loadGame(){
   }
   const raw=localStorage.getItem("spinny_save");if(!raw){openModal("m-user");return;}
   try{Object.assign(S,JSON.parse(raw));}catch(e){}
+  if(!Number.isFinite(S.etrRunTime)||(S.etrs||0)===0)S.etrRunTime=S.playTime||0;
+  if(S.bestEtrTime!=null&&(!Number.isFinite(S.bestEtrTime)||S.bestEtrTime<=0))S.bestEtrTime=null;
   if(isLbBanned()&&!S.usedDebug&&S.banReason!=="Banned by admin"){
     localStorage.removeItem("spinny_lb_ban");delete S.lbBanned;delete S.banReason;saveGame();
   }
@@ -4441,7 +5131,7 @@ function syncLoadedUI(){
   }
 }
 window.addEventListener("resize", layoutInfGrid);
-buildStatic();loadGame();if(typeof syncLoadedUI==="function")syncLoadedUI();requestAnimationFrame(loop);renderHelp();
+buildStatic();loadGame();if(typeof pingOnline==="function")pingOnline();if(typeof syncLoadedUI==="function")syncLoadedUI();requestAnimationFrame(loop);renderHelp();
 </script>
 <div id="m-dlg" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:999;padding:16px">
   <div class="box" style="max-width:420px;width:100%;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.7)">
