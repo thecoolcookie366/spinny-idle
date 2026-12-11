@@ -3322,7 +3322,7 @@ function sendProgressSnap(mode="basic"){
     lu:(S.labUpgs||[0,0,0,0,0,0]).join("/"),
     lp:`${fmt(labMultVal())}x${fmt(labBaseVal())}^${labPowVal().toFixed(2)}`,
     ach:(S.achs||[]).length,
-    tok:fmt(S.choc||0),flx:fmt(S.flux||0),
+    tok:fmt(S.choc||0),flx:fmt(S.tf||0),
     aP:!!ensureSpinnyAuto().presOn,aPo:!!ensureSpinnyAuto().promOn,
     aI:!!ensureSpinnyAuto().infOn,aE:!!ensureSpinnyAuto().etrOn,
     aSd:!!S.autoSlowdown,aCt:!!S.autoBuyCats,
@@ -3417,7 +3417,7 @@ function buildSnapPng(d){
       ["Lab Unlock / RP",`lab=${d.labU} · RP ${d.rp}`,"#86efac"],
       ["Lab Formula",`${d.lp}`,"#a7f3d0"],
       ["Lab Upgs [#1..6]",`[${d.lu}]`,"#6ee7b7"],
-      ["Tokens / Flux",`${d.tok} ◈ · ${d.tf}m ⧖`,"#fde047"],
+      ["Tokens / Flux",`${d.tok} ◈ · ${d.flx}m ⧖`,"#fde047"],
       ["Auto Flags",`P:${d.aP} Po:${d.aPo} I:${d.aI} E:${d.aE} Sd:${d.aSd} Ct:${d.aCt} SN:${d.aSn} Lb:${d.aLb}`,"#e2e8f0"]
     ];
     const bw=(W-36)/2;
