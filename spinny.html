@@ -2093,7 +2093,7 @@ const CHAL_MILESTONES=[
   {req:5,name:"Milestone 2 - 5 Challenge completions",desc:"Prestige no longer resets anything"},
   {req:8,name:"Milestone 3 - 8 Challenge completions",desc:"Unlock Supernova"},
   {req:10,name:"Milestone 4 - 10 Challenge completions",desc:"Keep fastest Infinity time through Eternity"},
-  {req:25,name:"Milestone 5 - 25 Challenge completions",desc:"Every 4 Supernovas grant +1 free level to all ExP upgrades"},
+  {req:25,name:"Milestone 5 - 25 Challenge completions",desc:"Every 2 Supernovas grant +8 free levels to all ExP upgrades"},
   {req:26,name:"Milestone 6 - 26 Challenge completions",desc:"Keep all Automations permanently unlocked"},
   {req:27,name:"Milestone 7 - 27 Challenge completions",desc:"Reduce CatP cost scaling (÷1e4 for Score, ÷25 for IP, 2x → 1.2x for EP)"},
   {req:50,name:"Milestone 8 - 50 Challenge completions",desc:"Unlocks the Dilation Tree!"}
@@ -2158,7 +2158,7 @@ const labNextReq=()=>10*Math.pow(1.35,S.labLv||0);
 
 function freeLabUpgLv(){
   let f=hasCatMile(48)?10:0;
-  if(hasChalMile(25))f+=Math.floor((S.sn||0)/4);
+  if(hasChalMile(25))f+=Math.floor((S.sn||0)/2)*8;
   f+=(typeof dilBonuses==="function"?Math.floor(dilBonuses().freeLab):0);
   return f;
 }
