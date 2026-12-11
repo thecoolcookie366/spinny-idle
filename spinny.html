@@ -2029,7 +2029,7 @@ const ETR_CHALS=[
 
 const totalEtrChalDone=()=>(S.etrChals||[]).reduce((a,b)=>a+(b||0),0);
 const isEtrChalUnlocked=id=>hasEtrMile(8)&&(id===0||((S.etrChals||[])[id-1]||0)>=2);
-const totalCatP=()=>(S.catEpBought||0)+(S.catIpBought||0)+(S.catScBought||0)+totalEtrChalDone();
+const totalCatP=()=>(S.catEpBought||0)+(S.catIpBought||0)+(S.catScBought||0)+totalEtrChalDone()+(snBonuses().catP||0);
 
 function toggleEtrChal(id,diff){
   if(!isEtrChalUnlocked(id))return;
@@ -2138,7 +2138,7 @@ function snBonuses(n=S.sn||0){
     star:Math.pow(3,n),
     lab:Math.pow(1.5,n),
     ep:Math.pow(8,n),
-    catP:n*5
+    catP:n*25
   };
 }
 function doSupernova(auto=false){
