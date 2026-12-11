@@ -3869,7 +3869,7 @@ function openChatProfileObj(m){
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${renderTagBadge(m.tag,m.tag_col)}<strong style="font-size:1.05rem;color:#f8fafc">${pNick}</strong>${disc?`<span style="color:#71717a;font-size:.78rem;font-weight:800">#${disc}</span>`:""}</div>
       <button class="act-btn" onclick="closeChatProfile()" style="background:#27272a;color:#a1a1aa;padding:4px 9px;font-size:.8rem">✕</button>
     </div>
-    <div><div style="font-size:.72rem;color:#94a3b8;margin-bottom:4px;font-weight:700">unlocked tags (${validTags.length}/100)</div>${unlockedHtml}</div>
+    <div><div style="font-size:.72rem;color:#94a3b8;margin-bottom:4px;font-weight:700">unlocked tags (${validTags.length}/${Math.max(1, getUnlockedChatTags().filter(t => t.id !== "none").length)})</div>${unlockedHtml}</div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${statsGrid}</div>
     ${isOwner?`<div style="font-size:.7rem;color:#71717a;background:#09090b;padding:5px 8px;border-radius:6px;border:1px solid #27272a;display:flex;justify-content:space-between;align-items:center"><span>id: <code style="color:#a1a1aa">${String(m.player_id||"").replace(/[<>&]/g,"")}</code></span><button class="act-btn" onclick="navigator.clipboard?.writeText('${String(m.player_id||"").replace(/['"\\]/g,"")}')" style="background:#27272a;color:#e4e4e7;padding:2px 6px;font-size:.68rem">copy id</button></div>`:""}
     <div style="display:flex;gap:8px;margin-top:2px">
