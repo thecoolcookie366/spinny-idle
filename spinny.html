@@ -1491,7 +1491,8 @@ function defState(){
     slowdowns:0,autoSlowdown:false,autoSlowMin:10,autoCatP:[false,false,false],autoBuyCats:false,
     sn:0,autoSn:false,labMult:0,labBase:0,labPow:0,labPts:0,labLv:0,labUpgs:[0,0,0,0,0,0],
     autoLabUpg:false,autoLabDist:false,labWeights:[0,0,0,0,0,1],tagSort:"color",
-    statusMode:"auto",chatTagId:"none",
+    statusMode:"auto",chatTagId:"none",inDilation:false,dp:0,maxDilScore:0,curDilScore:0,
+    dilUpgs:[0,0,0,0,0,0,0,0,0],
   };
 }
 function layoutInfGrid(){
@@ -2153,13 +2154,13 @@ const labPowCost=()=>100*Math.pow(10,S.labPow||0);
 const labMultVal=()=>1+(S.labMult||0)*0.6;
 const labBaseVal=()=>(1+(S.labBase||0)*0.5)*snBonuses().lab;
 const labPowVal=()=>1+(S.labPow||0)*0.05;
-const labPtsPerSec=()=>hasCatMile(7)?Math.pow(labMultVal()*labBaseVal(),labPowVal())*sb("lab"):0;
 const labNextReq=()=>10*Math.pow(1.35,S.labLv||0);
 
 function freeLabUpgLv(){
   let f=hasCatMile(48)?10:0;
   if(hasChalMile(35))f+=Math.floor((S.sn||0)/2);
   else if(hasChalMile(30))f+=Math.floor((S.sn||0)/4);
+  f+=(typeof dilBonuses==="function"?Math.floor(dilBonuses().freeLab):0);
   return f;
 }
 const spentRp=()=>(S.labUpgs||[]).reduce((a,b)=>a+(b||0),0);
@@ -2209,6 +2210,102 @@ function labBonuses(){
   };
 }
 
+const hasDilation=()=>((S.cats||[]).length>=81);
+
+function dilPenaltyStats(){
+  const u=S.dilUpgs||[0,0,0,0,0,0,0,0,0];
+  const weak=1+(u[0]||0)*0.11;
+  return{
+    weak,
+    commDiv:1+6.5/weak,
+    genDiv:1+12.0/weak,
+    starDiv:1+9.0/weak,
+    ascExp:1/(1+3.5/weak),
+    spdExp:1/(1+4.5/weak),
+    spdDiv:Math.max(1,1e6/Math.pow(weak,3)),
+    ipExp:1/(1+3.0/weak)
+  };
+}
+
+function dilBonuses(){
+  if(!hasDilation())return{dpMult:1,freeLab:0,commMult:1,snBonusExp:0,genExpMult:1,epMult:1,ascMult:1,labMult:1};
+  const u=S.dilUpgs||[0,0,0,0,0,0,0,0,0];
+  const rawComm=Math.pow(1.001,u[3]||0);
+  const commMult=rawComm<=1.25?rawComm:1.25+Math.log10(rawComm/1.25)*0.12;
+  const rawSn=(u[4]||0)*0.02;
+  const snBonusExp=rawSn<=0.4?rawSn:0.4+Math.sqrt(rawSn-0.4)*0.18;
+  const rawLab=1+(u[8]||0)*0.01;
+  const labMult=rawLab<=5?rawLab:5+Math.log10(rawLab/5)*2.5;
+  return{
+    dpMult:Math.pow(1.21,u[1]||0),
+    freeLab:(u[2]||0)*10,
+    commMult,
+    snBonusExp,
+    genExpMult:1+(u[5]||0)*0.01,
+    epMult:Math.pow(10,u[6]||0),
+    ascMult:1+(u[7]||0)*1.1,
+    labMult
+  };
+}
+
+function dilDpPerSec(){
+  if(!hasDilation()||(S.maxDilScore||0)<1)return 0;
+  const base=Math.pow(Math.max(1,Math.log10(S.maxDilScore)),2.4);
+  return clamp(base*dilBonuses().dpMult);
+}
+
+function dilUpgCost(i,lv){
+  const curLv=lv!==undefined?lv:((S.dilUpgs||[])[i]||0);
+  const bases=[10,25,100,500,2500,1e4,5e4,2.5e5,1e6];
+  const mults=[1.45,1.5,1.55,1.65,1.75,1.7,1.8,1.75,1.85];
+  return clamp(bases[i]*Math.pow(mults[i],curLv));
+}
+
+function buyDilUpg(i,isMax=false){
+  if(!hasDilation())return;
+  if(!Array.isArray(S.dilUpgs))S.dilUpgs=[0,0,0,0,0,0,0,0,0];
+  let bought=0;
+  while(true){
+    const c=dilUpgCost(i);
+    if((S.dp||0)<c||c>=1e308)break;
+    S.dp-=c;
+    S.dilUpgs[i]=(S.dilUpgs[i]||0)+1;
+    bought++;
+    if(!isMax||bought>=500)break;
+  }
+  if(bought>0){
+    saveGame();
+    if(typeof renderEternity==="function")renderEternity();
+  }
+}
+
+function fmtDilEta(cost){
+  const cur=S.dp||0;
+  if(cur>=cost)return"Available now!";
+  const rate=dilDpPerSec();
+  if(rate<=0)return"Way Too Much";
+  const sec=(cost-cur)/rate;
+  if(!isFinite(sec)||sec>86400*365)return"Way Too Much";
+  if(sec<60)return`${sec.toFixed(1)}s`;
+  if(sec<3600)return`${Math.floor(sec/60)}m ${Math.floor(sec%60)}s`;
+  return`${Math.floor(sec/3600)}h ${Math.floor((sec%3600)/60)}m`;
+}
+
+function toggleDilation(){
+  if(!hasDilation())return;
+  if(S.inDilation){
+    S.maxDilScore=Math.max(S.maxDilScore||0,S.curDilScore||0,S.score||0);
+    S.inDilation=false;
+    S.curDilScore=0;
+  }else{
+    S.inDilation=true;
+    S.curDilScore=0;
+  }
+  if(typeof doEternity==="function")doEternity(true);
+  saveGame();
+  if(typeof renderEternity==="function")renderEternity();
+}
+
 function v11Boosts(){
   const ec=S.runEtrChal??-1,df=S.runEtrDiff||1,ch=S.etrChals||[];
   const hasC=id=>ec!==6&&(S.cats||[]).includes(id);
@@ -2216,32 +2313,36 @@ function v11Boosts(){
   const eb=etrBonuses();
   const sn=typeof snBonuses==="function"?snBonuses():{etr:1,star:1,lab:1,ep:1,catP:0};
   const lb=typeof labBonuses==="function"?labBonuses():{ip:1,asc:1,spd:1,ep:1,genExp:0,scExp:0};
+  const db=typeof dilBonuses==="function"?dilBonuses():{dpMult:1,freeLab:0,commMult:1,snBonusExp:0,genExpMult:1,epMult:1,ascMult:1,labMult:1};
+  const snPow=1+db.snBonusExp;
+  const dpPen=S.inDilation&&typeof dilPenaltyStats==="function"?dilPenaltyStats():{commDiv:1,genDiv:1,starDiv:1,ascExp:1,spdExp:1,spdDiv:1,ipExp:1};
   const eMult=hasC(29)?1.5:1;
 
   return{
-    spd: clamp(eb.spd * sn.spd * (lb.spd||1) * cMult * (hasSrvBuff()?333.33:1) * Math.pow(10,ch[0]||0) * (hasC(1)?Math.pow(1.25,(S.cats||[]).length):1) * (hasC(14)?2.5:1) * (hasC(24)?3:1) * (hasC(34)?Math.pow(Math.max(1,S.ip||1),0.05):1) * (hasC(44)?1+Math.log10(1+Math.max(0,S.cvTaps||0)):1)) / (ec===0?Math.pow(100,df):1),
-    spdExp: (hasC(47)?1.03:1) * (hasC(76)?1.05:1) * (ec===9?0.4:1),
+    spd: clamp(eb.spd * Math.pow(Math.max(1,sn.spd),snPow) * (lb.spd||1) * cMult * (hasSrvBuff()?333.33:1) * Math.pow(10,ch[0]||0) * (hasC(1)?Math.pow(1.25,(S.cats||[]).length):1) * (hasC(14)?2.5:1) * (hasC(24)?3:1) * (hasC(34)?Math.pow(Math.max(1,S.ip||1),0.05):1) * (hasC(44)?1+Math.log10(1+Math.max(0,S.cvTaps||0)):1)) / ((ec===0?Math.pow(100,df):1) * dpPen.spdDiv),
+    spdExp: (hasC(47)?1.03:1) * (hasC(76)?1.05:1) * (ec===9?0.4:1) * dpPen.spdExp,
     mult: eb.mult * Math.pow(25,ch[1]||0) * (hasC(2)?3:1) * (hasC(28)?4:1) * cMult,
     multExp: (ec===1?0.5:1) * (ec===9?0.4:1),
     ip: eb.ip * lb.ip * Math.pow(100,ch[7]||0) * (hasC(0)?Math.max(1,(S.etrs||1)*eMult):1) * (hasC(8)?1+Math.pow(S.ep||0,0.5):1) * (hasC(15)?12:1) * (hasC(23)?40:1) * (hasC(32)?1+Math.log10(1+(S.sd||0)):1) * (hasC(42)?1+(S.achs||[]).length*0.1:1) * (hasC(60)?500:1) * (hasC(70)?1+(S.infRunTime||0)*0.05:1) * cMult,
-    ipExp: (hasC(16)?1.02:1) * (hasC(30)?1.03:1) * (hasC(72)?1.04:1) * (ec===7?0.1:1),
-    ep: sn.ep * lb.ep * Math.pow(5,ch[6]||0) * (hasC(10)?1.5:1) * (hasC(21)?2:1) * (hasC(25)?1+totalCatP()*0.05:1) * (hasC(35)?3:1) * (hasC(43)?1+totalEtrChalDone()*0.1:1) * (hasC(59)?10:1) * (hasC(69)?1+(S.etrRunTime||0)*0.02:1) * cMult,
+    ipExp: (hasC(16)?1.02:1) * (hasC(30)?1.03:1) * (hasC(72)?1.04:1) * (ec===7?0.1:1) * dpPen.ipExp,
+    ep: Math.pow(Math.max(1,sn.ep),snPow) * lb.ep * db.epMult * Math.pow(5,ch[6]||0) * (hasC(10)?1.5:1) * (hasC(21)?2:1) * (hasC(25)?1+totalCatP()*0.05:1) * (hasC(35)?3:1) * (hasC(43)?1+totalEtrChalDone()*0.1:1) * (hasC(59)?10:1) * (hasC(69)?1+(S.etrRunTime||0)*0.02:1) * cMult,
     epExp: (hasC(50)?1.04:1) * (hasC(73)?1.05:1),
     gen: ec===3?0:(eb.gen * Math.pow(50,ch[3]||0) * (hasC(3)?4:1) * (hasC(12)?2:1) * (hasC(57)?1+Math.log10(1+(S.score||0)):1) * cMult),
-    genExp: (hasC(45)?1.03:1) * (hasC(74)?1.05:1) + lb.genExp,
-    sd: ec===2?0:(eb.sd * sn.star * Math.pow(50,ch[2]||0) * (hasC(4)?5:1) * (hasC(18)?20:1) * (hasC(58)?Math.pow(1.5,(S.cats||[]).length):1) * cMult),
-    sdExp: (hasC(46)?1.04:1) * (hasC(75)?1.06:1),
+    genExp: ((hasC(45)?1.03:1) * (hasC(74)?1.05:1) + lb.genExp) * db.genExpMult / dpPen.genDiv,
+    sd: ec===2?0:(eb.sd * Math.pow(Math.max(1,sn.star),snPow) * Math.pow(50,ch[2]||0) * (hasC(4)?5:1) * (hasC(18)?20:1) * (hasC(58)?Math.pow(1.5,(S.cats||[]).length):1) * cMult),
+    sdExp: ((hasC(46)?1.04:1) * (hasC(75)?1.06:1)) / dpPen.starDiv,
     inf: eb.inf * (hasC(7)?3:1) * (hasC(22)?8:1),
     infExp: hasC(52)?1.05:1,
-    asc: ec===4?0:(eb.asc * lb.asc * (1+(ch[4]||0)*0.05) * (hasC(6)?1.08:1) * (hasC(27)?1.15:1) * (hasC(56)?1+Math.log10(1+(S.sd||0))*0.01:1) * (hasC(77)?1.25:1)),
+    asc: ec===4?0:Math.pow(Math.max(1,eb.asc * lb.asc * db.ascMult * (1+(ch[4]||0)*0.05) * (hasC(6)?1.08:1) * (hasC(27)?1.15:1) * (hasC(56)?1+Math.log10(1+(S.sd||0))*0.01:1) * (hasC(77)?1.25:1)),dpPen.ascExp),
     sc: Math.pow(1.5,ch[9]||0),
-    scExp: (hasC(51)?1.015:1) * (hasC(79)?1.025:1) + lb.scExp,
+    scExp: (((hasC(51)?1.015:1) * (hasC(79)?1.025:1) + lb.scExp) * db.commMult) / dpPen.commDiv,
     freeLv: (hasC(10)?5:0) + (hasC(17)?10:0) + (hasC(49)?20:0) + (hasC(71)?35:0) + (hasC(80)?50:0),
     pMult: Math.pow(15,ch[5]||0) * (hasC(33)?25:1),
     pMultExp: (hasC(5)?1.04:1) * (hasC(68)?1.06:1),
     pExpAdd: (hasC(20)?0.12:0) + (hasC(48)?0.25:0) + (hasC(78)?0.50:0)
   };
 }
+const labPtsPerSec=()=>hasCatMile(7)?Math.pow(labMultVal()*labBaseVal(),labPowVal())*sb("lab")*dilBonuses().labMult:0;
 
 let mileTrack="etr";
 document.addEventListener("pointerdown",e=>{
@@ -2272,7 +2373,8 @@ function renderEternity(){
     ["cats",hasEtrMile(3)?"Cats":"Locked"],
     ["chal",hasEtrMile(8)?"Challenges":"Locked"],
     ["lab",hasCatMile(7)?"Laboratory":"Locked"],
-    ["sn",hasChalMile(8)?"Supernova":"Locked"]
+    ["sn",hasChalMile(8)?"Supernova":"Locked"],
+    ["dil",hasDilation()?"Dilation":"Locked"]
   ].map(([id,lbl])=>{
     const act=window.etrSubTab===id;
     return`<button class="act-btn" style="flex:1;padding:6px 6px;font-size:.76rem;font-weight:800;background:${act?"var(--etr)":"rgba(255,255,255,.05)"};color:${act?"#09090b":"#cbd5e1"};border:1px solid ${act?"var(--etr)":"rgba(255,255,255,.1)"}" onpointerdown="window.etrSubTab='${id}';renderEternity()">${lbl}</button>`;
@@ -2469,6 +2571,65 @@ function renderEternity(){
           <b style="font-size:.72rem;color:#e2e8f0">Lv.${S.labLv||0}</b>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px">${uCard(1)}${uCard(3)}${uCard(5)}</div>
+      </div>`;
+    }
+  }
+  else if(etrSubTab==="dil"){
+    if(!hasDilation())bodyHtml=`<div class="box" style="text-align:center;color:#818cf8;padding:20px">⚿ Locked: Own all 81 Cats to unlock Time Dilation!</div>`;
+    else{
+      const pen=dilPenaltyStats();
+      const dbNow=dilBonuses();
+      const u=S.dilUpgs||[0,0,0,0,0,0,0,0,0];
+      const dCards=[
+        [`Dilation Upgrade #1 (${(u[0]||0).toLocaleString()})`,`Dilation penalties are weaker by 0.11. Total: ${pen.weak.toFixed(2)}`],
+        [`Dilation Upgrade #2 (${(u[1]||0).toLocaleString()})`,`DP Income x1.21 per level. Total: x${fmt(dbNow.dpMult)}`],
+        [`Dilation Upgrade #3 (${(u[2]||0).toLocaleString()})`,`+10 free levels to ExP upgrades per level. Total: +${fmt(dbNow.freeLab)}`],
+        [`Dilation Upgrade #4 (${(u[3]||0).toLocaleString()})`,`x1.001 to Common Exponent per level. Total: x${dbNow.commMult.toFixed(3)} (SC)`],
+        [`Dilation Upgrade #5 (${(u[4]||0).toLocaleString()})`,`+^0.02 to Supernova bonuses. Total: ^${(1+dbNow.snBonusExp).toFixed(3)} (SC)`],
+        [`Dilation Upgrade #6 (${(u[5]||0).toLocaleString()})`,`+0.01 to Generator Exponent multiplier per level. Total: x${dbNow.genExpMult.toFixed(2)}`],
+        [`Dilation Upgrade #7 (${(u[6]||0).toLocaleString()})`,`x10 to EP gain per level. Total: x${fmt(dbNow.epMult)}`],
+        [`Dilation Upgrade #8 (${(u[7]||0).toLocaleString()})`,`+1.1 to Ascension Power multiplier. Total: x${fmt(dbNow.ascMult)}`],
+        [`Dilation Upgrade #9 (${(u[8]||0).toLocaleString()})`,`+0.01 to Lab Power multiplier. Total: x${dbNow.labMult.toFixed(3)} (SC)`]
+      ];
+      bodyHtml=`<div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;align-items:stretch">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="act-btn" onclick="toggleDilation()" style="padding:9px 12px;font-size:.86rem;font-weight:900;background:${S.inDilation?"linear-gradient(90deg,#7f1d1d,#dc2626)":"linear-gradient(90deg,#312e81,#4f46e5)"};color:#fff;border:1px solid ${S.inDilation?"#f87171":"#818cf8"}">
+              ${S.inDilation?"Exit Dilation":"Enter Dilation"}
+            </button>
+            <div class="box" style="border-color:#4f46e5;padding:8px 10px;gap:4px">
+              <div style="font-size:.82rem;font-weight:900;color:#818cf8;text-align:center;border-bottom:1px solid #27272a;padding-bottom:4px">Dilation Stats</div>
+              <div style="display:flex;justify-content:space-between;font-size:.75rem"><span style="color:#94a3b8">Max Score:</span><b style="color:#f8fafc">${fmt(S.maxDilScore||0)}</b></div>
+              <div style="display:flex;justify-content:space-between;font-size:.75rem"><span style="color:#94a3b8">Current max Score:</span><b style="color:#fde047">${fmt(S.curDilScore||0)}</b></div>
+              <div style="display:flex;justify-content:space-between;font-size:.75rem"><span style="color:#94a3b8">DP Income:</span><b style="color:#38bdf8">${fmt(dilDpPerSec())}/s</b></div>
+              <div style="display:flex;justify-content:space-between;font-size:.75rem"><span style="color:#94a3b8">DP:</span><b style="color:#38bdf8">${fmt(S.dp||0)}</b></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;min-height:130px;background:radial-gradient(circle,#1e1b4b 0%,#09090b 75%);border:1px solid #27272a;border-radius:10px">
+            <div style="width:76px;height:76px;border-radius:999px;background:#000;box-shadow:0 0 22px 6px ${S.inDilation?"#a855f7":"#4f46e5"},inset 0 0 12px #38bdf8;border:2px solid #c084fc"></div>
+          </div>
+          <div class="box" style="border-color:#4f46e5;padding:8px 10px;gap:3px">
+            <div style="font-size:.82rem;font-weight:900;color:#818cf8;text-align:center;border-bottom:1px solid #27272a;padding-bottom:4px">Dilation Penalties</div>
+            <div style="display:flex;justify-content:space-between;font-size:.74rem"><span style="color:#94a3b8">Common Exponent</span><b style="color:#f8fafc">/${pen.commDiv.toFixed(2)}</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.74rem"><span style="color:#94a3b8">Gen Exp</span><b style="color:#f8fafc">/${pen.genDiv.toFixed(2)}</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.74rem"><span style="color:#94a3b8">Star Exp</span><b style="color:#f8fafc">/${pen.starDiv.toFixed(2)}</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.74rem"><span style="color:#94a3b8">Ascension Power</span><b style="color:#f8fafc">^${pen.ascExp.toFixed(2)}</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.74rem"><span style="color:#94a3b8">Laps Speed</span><b style="color:#f8fafc">^${pen.spdExp.toFixed(2)} &amp; /${fmt(pen.spdDiv)}</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:.74rem"><span style="color:#94a3b8">IP gain</span><b style="color:#f8fafc">^${pen.ipExp.toFixed(2)}</b></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:6px">
+          ${dCards.map(([title,desc],idx)=>{
+            const c=dilUpgCost(idx),ok=(S.dp||0)>=c;
+            return`<div onclick="buyDilUpg(${idx},false)" style="position:relative;padding:9px 10px;border-radius:8px;background:#12121a;border:1px solid ${ok?"#6366f1":"#27272a"};cursor:${ok?"pointer":"default"}">
+              <button type="button" onclick="event.stopPropagation();buyDilUpg(${idx},true)" style="position:absolute;top:6px;right:6px;background:#4f46e5;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:.64rem;font-weight:900;cursor:pointer">MAX</button>
+              <div style="font-size:.8rem;font-weight:900;color:#e0e7ff;padding-right:38px;text-align:center">${title}</div>
+              <div style="font-size:.71rem;color:#cbd5e1;text-align:center;margin:4px 0">${desc}</div>
+              <div style="font-size:.71rem;color:#a5b4fc;text-align:center;font-weight:800">Cost: ${fmt(c)} DP</div>
+              <div style="font-size:.66rem;color:#818cf8;text-align:center;margin-top:2px">Time Until Purchase Becomes Available: ${fmtDilEta(c)}</div>
+            </div>`;
+          }).join("")}
+        </div>
       </div>`;
     }
   }
@@ -5856,6 +6017,11 @@ function loop(now){
     }
   }
   if(hasChalMile(8)&&S.autoSn&&canSn())doSupernova(true);
+  if(S.inDilation){
+    S.curDilScore=Math.max(S.curDilScore||0,S.score||0);
+    S.maxDilScore=Math.max(S.maxDilScore||0,S.curDilScore);
+  }
+  if(hasDilation())S.dp=clamp((S.dp||0)+dilDpPerSec()*dt);
   if(hasCatMile(7)){
     S.labPts=(S.labPts||0)+labPtsPerSec()*dt;
     let guard=0;
