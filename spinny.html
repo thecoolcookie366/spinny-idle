@@ -2208,8 +2208,8 @@ function v11Boosts(){
   const eMult=hasC(29)?1.5:1;
 
   return{
-    spd: eb.spd * sn.spd * db.spd * Math.pow(10,ch[0]||0) * (hasC(1)?Math.pow(1.25,(S.cats||[]).length):1) * (hasC(14)?2.5:1) * (hasC(24)?3:1) * (hasC(34)?Math.pow(Math.max(1,S.ip||1),0.05):1) * (hasC(44)?1+Math.log10(1+(S.cvTaps||0)):1) / (ec===0?Math.pow(100,df):1),
-    spdExp: (hasC(47)?1.03:1) * (hasC(76)?1.05:1) * (ec===9?0.4:1) * dilM,
+    spd: clamp(eb.spd * sn.spd * cMult * Math.pow(10,ch[0]||0) * (hasC(1)?Math.pow(1.25,(S.cats||[]).length):1) * (hasC(14)?2.5:1) * (hasC(24)?3:1) * (hasC(34)?Math.pow(Math.max(1,S.ip||1),0.05):1) * (hasC(44)?1+Math.log10(1+Math.max(0,S.cvTaps||0)):1)) / (ec===0?Math.pow(100,df):1),
+    spdExp: (hasC(47)?1.03:1) * (hasC(76)?1.05:1) * (ec===9?0.4:1),
     mult: eb.mult * Math.pow(25,ch[1]||0) * (hasC(2)?3:1) * (hasC(28)?4:1) * cMult,
     multExp: (ec===1?0.5:1) * (ec===9?0.4:1),
     ip: eb.ip * lb.ip * Math.pow(100,ch[7]||0) * (hasC(0)?Math.max(1,(S.etrs||1)*eMult):1) * (hasC(8)?1+Math.pow(S.ep||0,0.5):1) * (hasC(15)?12:1) * (hasC(23)?40:1) * (hasC(32)?1+Math.log10(1+(S.sd||0)):1) * (hasC(42)?1+(S.achs||[]).length*0.1:1) * (hasC(60)?500:1) * (hasC(70)?1+(S.infRunTime||0)*0.05:1) * cMult,
