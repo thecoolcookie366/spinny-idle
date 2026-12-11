@@ -1676,7 +1676,7 @@ function ringSpeed(i){
   if(effLv<=0)return 0;
   if(S.runChal===4&&i>=5)return 0;
   const f1=COLS[i].bs*(1+effLv*0.35)*(promMult(1)||1)*(sb("spd")||1);
-  const f2=Math.pow(1.5,infUpgCount(1))*(achPerk().spd||1)*clamp(b.spd||1);
+  const f2=Math.pow(1.5,infUpgCount(1))*(achPerk().spd||1)*Math.pow(2,(S.chals||[]).length)*clamp(b.spd||1);
   let spd=clamp(clamp(f1)*clamp(f2));
   if(S.runChal===0)spd/=4;
   const sdDiv=Math.pow(10,Math.min(150,S.slowdowns||0));
