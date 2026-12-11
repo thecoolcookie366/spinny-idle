@@ -1675,7 +1675,8 @@ function ringSpeed(i){
   const b=v11Boosts(),r=S.rings[i],effLv=r.lv+(b.freeLv||0);
   if(effLv<=0)return 0;
   if(S.runChal===4&&i>=5)return 0;
-  const f1=COLS[i].bs*(1+effLv*0.35)*(promMult(1)||1)*(sb("spd")||1);
+  const lbSpd=typeof labBonuses==="function"?(labBonuses().spd||1):1;
+  const f1=COLS[i].bs*(1+effLv*0.35)*(promMult(1)||1)*(sb("spd")||1)*lbSpd;
   const f2=Math.pow(1.5,infUpgCount(1))*(achPerk().spd||1)*Math.pow(2,(S.chals||[]).length)*clamp(b.spd||1);
   let spd=clamp(clamp(f1)*clamp(f2));
   if(S.runChal===0)spd/=4;
@@ -1683,6 +1684,7 @@ function ringSpeed(i){
   spd=isFinite(sdDiv)&&sdDiv>0?spd/sdDiv:0;
   return clamp(Math.pow(Math.max(0,spd),b.spdExp||1));
 }
+
 function ringGain(i){
   const b=v11Boosts(),r=S.rings[i],pk=achPerk();
   const ascPow=b.asc===0?1:Math.pow(1.1*(S.runChal===1?0.5:1)*promMult(2)*sb("asc")*b.asc,r.asc);
@@ -2072,7 +2074,7 @@ const CAT_MILESTONES=[
   {req:7,name:"Milestone 3 - Own at least 7 Cats",desc:"Unlock Laboratory"},
   {req:10,name:"Milestone 4 - Own at least 10 Cats",desc:"Promotions no longer reset anything"},
   {req:20,name:"Milestone 5 - Own at least 20 Cats",desc:"Passively gain 100% of IP/s"},
-  {req:48,name:"Milestone 6 - Own at least 48 Cats",desc:"+10 free levels to all RP upgrades"},
+  {req:48,name:"Milestone 6 - Own at least 48 Cats",desc:"+10 free levels to all ExP upgrades"},
   {req:81,name:"Milestone 7 - Own at least 81 Cats",desc:"Unlock Dilation"}
 ];
 const CHAL_MILESTONES=[
@@ -2080,9 +2082,9 @@ const CHAL_MILESTONES=[
   {req:5,name:"Milestone 2 - 5 Challenge completions",desc:"Prestige no longer resets anything"},
   {req:8,name:"Milestone 3 - 8 Challenge completions",desc:"Unlock Supernova"},
   {req:10,name:"Milestone 4 - 10 Challenge completions",desc:"Keep fastest Infinity time through Eternity"},
-  {req:30,name:"Milestone 5 - 30 Challenge completions",desc:"Every 4 Supernovas grant +1 free level to all RP upgrades"},
+  {req:30,name:"Milestone 5 - 30 Challenge completions",desc:"Every 4 Supernovas grant +1 free level to all ExP upgrades"},
   {req:32,name:"Milestone 6 - 32 Challenge completions",desc:"Keep all Automations permanently unlocked"},
-  {req:35,name:"Milestone 7 - 35 Challenge completions",desc:"Every 2 Supernovas grant +1 free level to all RP upgrades"},
+  {req:35,name:"Milestone 7 - 35 Challenge completions",desc:"Every 2 Supernovas grant +1 free level to all ExP upgrades"},
   {req:50,name:"Milestone 8 - 50 Challenge completions",desc:"Unlocks the Dilation Tree!"}
 ];
 const hasCatMile=r=>((S.cats||[]).length)>=r;
@@ -2182,14 +2184,15 @@ function respecLab(){
 }
 
 function labBonuses(){
-  if(!hasCatMile(7))return{ip:1,asc:1,star:1,ep:1,genExp:0,scExp:0};
+  if(!hasCatMile(7))return{ip:1,asc:1,spd:1,ep:1,genExp:0,scExp:0};
   const u=S.labUpgs||[0,0,0,0,0,0],f=freeLabUpgLv();
   const l0=(u[0]||0)+f,l1=(u[1]||0)+f,l2=(u[2]||0)+f,l3=(u[3]||0)+f,l4=(u[4]||0)+f,l5=(u[5]||0)+f;
+  const rawSpd=l2>2000?1e300:Math.pow(1.35,l2);
   const rawSc=l5*0.01;
   return{
     ip:Math.pow(4,l0),
     asc:1+l1*0.25,
-    star:1+l2*0.15,
+    spd:rawSpd<=1e10?rawSpd:1e10*Math.pow(rawSpd/1e10,0.35),
     ep:1+l3*0.5,
     genExp:l4*0.02,
     scExp:rawSc<=0.5?rawSc:0.5+Math.sqrt((rawSc-0.5)*0.25)
@@ -2202,29 +2205,27 @@ function v11Boosts(){
   const cMult=(hasC(80)?3:1)*((S.achs||[]).includes(48)?1.5:1);
   const eb=etrBonuses();
   const sn=typeof snBonuses==="function"?snBonuses():{etr:1,star:1,lab:1,ep:1,catP:0};
-  const lb=typeof labBonuses==="function"?labBonuses():{ip:1,asc:1,star:1,ep:1,genExp:0,scExp:0};
-  const db=typeof dilBonuses==="function"?dilBonuses():{scExp:0,ep:1,spd:1,lab:1,asc:1,snDiv:1,freeLab:0};
-  const dilM=S.inDilation&&typeof dilPenExp==="function"?dilPenExp():1;
+  const lb=typeof labBonuses==="function"?labBonuses():{ip:1,asc:1,spd:1,ep:1,genExp:0,scExp:0};
   const eMult=hasC(29)?1.5:1;
 
   return{
-    spd: clamp(eb.spd * sn.spd * cMult * Math.pow(10,ch[0]||0) * (hasC(1)?Math.pow(1.25,(S.cats||[]).length):1) * (hasC(14)?2.5:1) * (hasC(24)?3:1) * (hasC(34)?Math.pow(Math.max(1,S.ip||1),0.05):1) * (hasC(44)?1+Math.log10(1+Math.max(0,S.cvTaps||0)):1)) / (ec===0?Math.pow(100,df):1),
+    spd: clamp(eb.spd * sn.spd * (lb.spd||1) * cMult * (hasSrvBuff()?333.33:1) * Math.pow(10,ch[0]||0) * (hasC(1)?Math.pow(1.25,(S.cats||[]).length):1) * (hasC(14)?2.5:1) * (hasC(24)?3:1) * (hasC(34)?Math.pow(Math.max(1,S.ip||1),0.05):1) * (hasC(44)?1+Math.log10(1+Math.max(0,S.cvTaps||0)):1)) / (ec===0?Math.pow(100,df):1),
     spdExp: (hasC(47)?1.03:1) * (hasC(76)?1.05:1) * (ec===9?0.4:1),
     mult: eb.mult * Math.pow(25,ch[1]||0) * (hasC(2)?3:1) * (hasC(28)?4:1) * cMult,
     multExp: (ec===1?0.5:1) * (ec===9?0.4:1),
     ip: eb.ip * lb.ip * Math.pow(100,ch[7]||0) * (hasC(0)?Math.max(1,(S.etrs||1)*eMult):1) * (hasC(8)?1+Math.pow(S.ep||0,0.5):1) * (hasC(15)?12:1) * (hasC(23)?40:1) * (hasC(32)?1+Math.log10(1+(S.sd||0)):1) * (hasC(42)?1+(S.achs||[]).length*0.1:1) * (hasC(60)?500:1) * (hasC(70)?1+(S.infRunTime||0)*0.05:1) * cMult,
     ipExp: (hasC(16)?1.02:1) * (hasC(30)?1.03:1) * (hasC(72)?1.04:1) * (ec===7?0.1:1),
-    ep: sn.ep * lb.ep * db.ep * Math.pow(5,ch[6]||0) * (hasC(10)?1.5:1) * (hasC(21)?2:1) * (hasC(25)?1+totalCatP()*0.05:1) * (hasC(35)?3:1) * (hasC(43)?1+totalEtrChalDone()*0.1:1) * (hasC(59)?10:1) * (hasC(69)?1+(S.etrRunTime||0)*0.02:1) * cMult,
+    ep: sn.ep * lb.ep * Math.pow(5,ch[6]||0) * (hasC(10)?1.5:1) * (hasC(21)?2:1) * (hasC(25)?1+totalCatP()*0.05:1) * (hasC(35)?3:1) * (hasC(43)?1+totalEtrChalDone()*0.1:1) * (hasC(59)?10:1) * (hasC(69)?1+(S.etrRunTime||0)*0.02:1) * cMult,
     epExp: (hasC(50)?1.04:1) * (hasC(73)?1.05:1),
     gen: ec===3?0:(eb.gen * Math.pow(50,ch[3]||0) * (hasC(3)?4:1) * (hasC(12)?2:1) * (hasC(57)?1+Math.log10(1+(S.score||0)):1) * cMult),
     genExp: (hasC(45)?1.03:1) * (hasC(74)?1.05:1) + lb.genExp,
-    sd: ec===2?0:(eb.sd * sn.star * lb.star * Math.pow(50,ch[2]||0) * (hasC(4)?5:1) * (hasC(18)?20:1) * (hasC(58)?Math.pow(1.5,(S.cats||[]).length):1) * cMult),
+    sd: ec===2?0:(eb.sd * sn.star * Math.pow(50,ch[2]||0) * (hasC(4)?5:1) * (hasC(18)?20:1) * (hasC(58)?Math.pow(1.5,(S.cats||[]).length):1) * cMult),
     sdExp: (hasC(46)?1.04:1) * (hasC(75)?1.06:1),
     inf: eb.inf * (hasC(7)?3:1) * (hasC(22)?8:1),
     infExp: hasC(52)?1.05:1,
-    asc: ec===4?0:(eb.asc * lb.asc * db.asc * (1+(ch[4]||0)*0.05) * (hasC(6)?1.08:1) * (hasC(27)?1.15:1) * (hasC(56)?1+Math.log10(1+(S.sd||0))*0.01:1) * (hasC(77)?1.25:1)),
+    asc: ec===4?0:(eb.asc * lb.asc * (1+(ch[4]||0)*0.05) * (hasC(6)?1.08:1) * (hasC(27)?1.15:1) * (hasC(56)?1+Math.log10(1+(S.sd||0))*0.01:1) * (hasC(77)?1.25:1)),
     sc: Math.pow(1.5,ch[9]||0),
-    scExp: ((hasC(51)?1.015:1) * (hasC(79)?1.025:1) + lb.scExp + db.scExp) * dilM,
+    scExp: (hasC(51)?1.015:1) * (hasC(79)?1.025:1) + lb.scExp,
     freeLv: (hasC(10)?5:0) + (hasC(17)?10:0) + (hasC(49)?20:0) + (hasC(71)?35:0) + (hasC(80)?50:0),
     pMult: Math.pow(15,ch[5]||0) * (hasC(33)?25:1),
     pMultExp: (hasC(5)?1.04:1) * (hasC(68)?1.06:1),
@@ -2410,13 +2411,14 @@ function renderEternity(){
         <button class="act-btn" style="width:100%;padding:4px;font-size:.7rem;background:${ok?"#1e3a8a":"#27272a"};color:${ok?"#dbeafe":"#71717a"}" ${ok?"":"disabled"} onclick="buyLabParam('${t}',false)">Cost: ${fmt(cost)} EP</button>
         <div style="font-size:.66rem;color:#94a3b8;margin-top:3px">${subTxt}</div>
       </div>`;
+      const lbNow=labBonuses();
       const upgs=[
-        ["#1 IP Gain",`Multiply IP gain by x4 (total: x${fmt(labBonuses().ip)})`],
-        ["#2 Ascension Power",`Increase Ascension Power mult by +0.25 (total: x${fmt(labBonuses().asc)})`],
-        ["#3 Star Base Mult",`Increase Star Base mult by +0.15 (total: x${fmt(labBonuses().star)})`],
-        ["#4 EP Gain",`Increase EP gain mult by +0.5 (total: x${fmt(labBonuses().ep)})`],
-        ["#5 Gen Power Exponent",`Increase Gen Power Exp by +0.02 (total: +${labBonuses().genExp.toFixed(2)})`],
-        ["#6 Common Exponent",`Increase Common Exp by +0.01 (total: +${labBonuses().scExp.toFixed(2)})`]
+        ["#1 IP Gain",`Multiply IP gain by x4 (total: x${fmt(lbNow.ip)})`],
+        ["#2 Ascension Power",`Increase Ascension Power mult by +0.25 (total: x${fmt(lbNow.asc)})`],
+        ["#3 Lap Speed",`Multiply Lap Speed by x1.35 (total: x${fmt(lbNow.spd)}${lbNow.spd>1e10?" <span style='color:#ef4444'>(softcapped)</span>":""})`],
+        ["#4 EP Gain",`Increase EP gain mult by +0.5 (total: x${fmt(lbNow.ep)})`],
+        ["#5 Gen Power Exponent",`Increase Gen Power Exp by +0.02 (total: +${lbNow.genExp.toFixed(2)})`],
+        ["#6 Common Exponent",`Increase Common Exp by +0.01 (total: +${lbNow.scExp.toFixed(2)})`]
       ];
       const uCard=(i)=>{
         const lv=S.labUpgs[i]||0,fr=freeRp();
@@ -2435,13 +2437,13 @@ function renderEternity(){
         ${pCard("p","Power",labPowVal().toFixed(2),"+0.05 per level",labPowCost(),(S.ep||0)>=labPowCost())}
       </div>
       <div style="text-align:center;font-size:.78rem;margin-bottom:6px">
-        <div>Research points (RP): <b style="color:#4ade80">${freeRp()} / ${S.labLv||0}</b></div>
+        <div>Experiment points (ExP): <b style="color:#4ade80">${freeRp()} / ${S.labLv||0}</b></div>
         <div style="color:#cbd5e1">Generating <b style="color:#38bdf8">${fmt(labPtsPerSec())}</b> lab points/s</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 78px 1fr;gap:6px;align-items:center">
         <div style="display:flex;flex-direction:column;gap:6px">${uCard(0)}${uCard(2)}${uCard(4)}</div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-          <button class="act-btn" onclick="respecLab()" title="Respec RP" style="background:#16a34a;color:#fff;font-weight:900;padding:5px 9px">↻</button>
+          <button class="act-btn" onclick="respecLab()" title="Respec ExP" style="background:#16a34a;color:#fff;font-weight:900;padding:5px 9px">↻</button>
           <div style="width:32px;height:140px;border-radius:0 0 16px 16px;border:2px solid #94a3b8;background:#09090b;position:relative;overflow:hidden;display:flex;align-items:flex-end">
             <div style="width:100%;height:${pct}%;background:linear-gradient(180deg,#38bdf8,#16a34a);transition:height .15s"></div>
           </div>
@@ -2601,7 +2603,7 @@ const HELP_DATA=[
   ],
   [
     {t:"Going Eternal",c:"#a855f7",b:"Reaching <b>1e10 ⊙</b> unlocks Eternity, resetting Infinity layers for Eternity Points (EP), Milestones, and permanent QoL automation."},
-    {t:"Cats & Research Lab",c:"#c084fc",b:"Spend ⊙, IP and EP to get CatP to unlock Animals for passive multipliers, and allocate Experiment Points (ExP) in the Lab to boost IP, EP, Stardust, and P. Exponent."},
+    {t:"Cats & Experiment Lab",c:"#c084fc",b:"Spend ⊙, IP and EP to get CatP to unlock Cats for passive multipliers, and allocate Experiment Points (ExP) in the Lab to boost IP, EP, Stardust, and P. Exponent."},
     {t:"Eternity Challenges & Time Dilation",c:"#e879f9",b:"Complete 5-tiered (or 6, depending who you ask) Eternity Challenges for strong permanent boosts, then enter Time Dilation to earn Dilation Points (DP) and push toward Reality."}
   ],
   [
@@ -3421,18 +3423,20 @@ async function sendChat(){
 }
 
 async function deleteChatMsg(id){
-  const m=chatMsgs.find(x=>x.id===id);
+  if(getPlayerId()!==OWNER_ID)return;
+  const m=chatMsgs.find(x=>String(x.id)===String(id));
   const preview=m?`\n\n"${m.nickname}: ${m.msg.slice(0,60)}${m.msg.length>60?"...":""}"`:"";
-  if(!confirm("Delete this message permanently?"+preview))return;  if(getPlayerId()!==OWNER_ID)return;
-  chatMsgs=chatMsgs.filter(m=>m.id!==msgId);
+  if(!confirm("Delete this message permanently?"+preview))return;
+  chatMsgs=chatMsgs.filter(x=>String(x.id)!==String(id));
   const sc=document.getElementById("chat-scroll");
   if(sc)sc.innerHTML=buildChatMessagesHtml();
-  if(typeof msgId!=="number")return;
+  const numId=Number(id);
+  if(isNaN(numId))return;
   try{
     await fetch(`${SB_URL}/rest/v1/rpc/delete_chat_msg`,{
       method:"POST",
       headers:{apikey:SB_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({p_id:getPlayerId(),msg_id:msgId})
+      body:JSON.stringify({p_id:getPlayerId(),msg_id:numId})
     });
     fetchChat();
   }catch(e){}
@@ -3628,6 +3632,43 @@ async function publishSrvBanner(active){
   }
 }
 
+let srvEvent={title:"The Great Boost",goal:33333,progress:0,buff_label:"333.33x Lap Speed",buff_until:""};
+let onlineMsg="";
+const hasSrvBuff=()=>Date.parse(srvEvent.buff_until||"")>Date.now();
+
+async function fetchSrvEvent(){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/server_event?select=*&id=eq.1`,{headers:{apikey:SB_KEY},cache:"no-store"});
+    if(r.ok){
+      const d=await r.json();
+      if(d&&d[0])srvEvent=d[0];
+      if(document.getElementById("tab-12")?.classList.contains("active"))renderOnlineTab();
+    }
+  }catch(e){}
+}
+setInterval(fetchSrvEvent,15000);
+fetchSrvEvent();
+
+async function donateEvent(amt){
+  const have=Math.floor(S.choc||0);
+  const give=amt==="max"?have:Math.floor(Number(amt)||0);
+  if(give<5||have<give){onlineMsg="Need at least 5 ◈!";renderOnlineTab();return;}
+  S.choc-=give;saveGame();
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/contribute_event`,{
+    method:"POST",
+    headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({amt:give})
+  });
+  if(r.ok){
+    onlineMsg=`Donated ${fmt(give)} ◈!`;
+    fetchSrvEvent();
+  }else{
+    S.choc+=give;saveGame();
+    onlineMsg="Donation failed (HTTP "+r.status+")";
+    renderOnlineTab();
+  }
+}
+
 function renderOnlineTab(){
   const ae=document.activeElement;
   if(ae&&["ann-inp","chat-inp","gift-to","gift-amt"].includes(ae.id))return;
@@ -3655,11 +3696,17 @@ function renderOnlineTab(){
     </div>
   </div>`:"";
 
-  const subBar=`<div style="display:flex;gap:6px;margin-bottom:8px">
-    <button class="act-btn" style="flex:1;padding:6px;font-weight:800;font-size:.78rem;background:${onlineSub==="chat"?"#2dd4bf":"#18181b"};color:${onlineSub==="chat"?"#09090b":"#cbd5e1"};border:1px solid #2dd4bf" onclick="onlineSub='chat';renderOnlineTab()">Global Chat</button>
-    <button class="act-btn" style="flex:1;padding:6px;font-weight:800;font-size:.78rem;background:${onlineSub==="players"?"#38bdf8":"#18181b"};color:${onlineSub==="players"?"#09090b":"#cbd5e1"};border:1px solid #38bdf8" onclick="onlineSub='players';pingOnline();renderOnlineTab()">Online (${onlinePlayers.length||1})</button>
-    <button class="act-btn" style="flex:1;padding:6px;font-weight:800;font-size:.78rem;background:${onlineSub==="gift"?"#eab308":"#18181b"};color:${onlineSub==="gift"?"#09090b":"#cbd5e1"};border:1px solid #eab308" onclick="onlineSub='gift';renderOnlineTab()">Gift ◈</button>
-  </div>`;
+  const oTabs=[
+    ["chat","Chat","#2dd4bf"],
+    ["players",`Online (${onlinePlayers.length||1})`,"#38bdf8"],
+    ["gift","Gift ◈","#eab308"],
+    ["event","Event","#4ade80"]
+  ];
+  const subBar=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:8px">${oTabs.map(([id,lbl,col])=>{
+    const act=onlineSub===id;
+    return`<button class="act-btn" style="padding:6px 4px;font-weight:800;font-size:.75rem;background:${act?col:"#18181b"};color:${act?"#09090b":"#cbd5e1"};border:1px solid ${col}" onclick="onlineSub='${id}';fetchSrvEvent();renderOnlineTab()">${lbl}</button>`;
+  }).join("")}</div>`;
+
 
   let body="";
   if(onlineSub==="chat"){
@@ -3709,6 +3756,38 @@ function renderOnlineTab(){
       <input id="gift-amt" type="number" min="10" placeholder="Amount of ◈ to send..." style="background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:7px 9px;font-size:.82rem"/>
       ${giftMsg?`<div style="font-size:.76rem;color:#fde047">${giftMsg}</div>`:""}
       <button class="act-btn" onclick="sendTokenGift()" style="background:#eab308;color:#09090b;font-weight:900;padding:8px;font-size:.84rem">Send Gift ◈</button>
+    </div>`;
+  }
+  else if(onlineSub==="event"){
+    const goal=srvEvent.goal||33333,prog=srvEvent.progress||0;
+    const pct=Math.min(100,(prog/Math.max(1,goal))*100);
+    const remMs=Math.max(0,Date.parse(srvEvent.buff_until||"")-Date.now());
+    const buffOn=remMs>0;
+    const mm=Math.floor(remMs/60000),ss=String(Math.floor((remMs%60000)/1000)).padStart(2,"0");
+    const have=Math.floor(S.choc||0);
+    const tiers=[
+      [5,"#4ade80","#052e16"],
+      [25,"#22c55e","#052e16"],
+      [125,"#16a34a","#ffffff"],
+      [625,"#15803d","#ffffff"],
+      [3125,"#166534","#ffffff"],
+      [15625,"#14532d","#bbf7d0"]
+    ];
+    body=`<div class="box" style="border-color:#4ade80;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+        <b style="color:#86efac;font-size:.88rem">${srvEvent.title}</b>
+        <span style="font-size:.72rem;font-weight:900;color:${buffOn?"#4ade80":"#94a3b8"}">${buffOn?`ACTIVE: 333.33x Lap Speed (${mm}:${ss})`:"Buff Inactive"}</span>
+      </div>
+      <div style="font-size:.76rem;color:#cbd5e1">Goal: <b>${fmt(prog)} / ${fmt(goal)} ◈</b> (${pct.toFixed(1)}%) → <b>333.33x Lap Speed</b> for <b>33.333m</b></div>
+      <div style="height:10px;border-radius:99px;background:#18181b;overflow:hidden"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">
+        ${tiers.map(([v,bg,fg])=>{
+          const ok=have>=v;
+          return`<button class="act-btn" style="padding:8px 4px;font-size:.76rem;font-weight:900;background:${ok?bg:"#27272a"};color:${ok?fg:"#71717a"};border:1px solid ${ok?"rgba(255,255,255,.15)":"#3f3f46"}" ${ok?"":"disabled"} onclick="donateEvent(${v})">+${v.toLocaleString()} ◈</button>`;
+        }).join("")}
+      </div>
+      <button class="act-btn" style="width:100%;padding:9px;font-size:.82rem;font-weight:900;letter-spacing:.4px;background:${have>=5?"#052e16":"#27272a"};color:${have>=5?"#4ade80":"#71717a"};border:1.5px solid ${have>=5?"#16a34a":"#3f3f46"}" ${have>=5?"":"disabled"} onclick="donateEvent('max')">+${have.toLocaleString()} ◈ (donate everything you have)</button>
+      ${onlineMsg?`<div style="font-size:.74rem;color:#fde047;text-align:center">${onlineMsg}</div>`:""}
     </div>`;
   }
 
@@ -4116,7 +4195,7 @@ function renderUI(){
     if(b.disabled!==dis)b.disabled=dis;
     const mode=BUY_MODES[S.buyIdx]||"1x";
     const costTxt=isMaxed?"MAXED":(mode==="MAX"?`MAX (+${blk.cnt}): ${fmt(blk.cost)} ⊙`:(blk.cnt>1?`${blk.cnt}x: ${fmt(blk.cost)} ⊙`:`${fmt(blk.cost)} ⊙`));
-    const html=`<b>Loops/s: ${ringSpeed(i).toFixed(2)}${gradTag("spd")} [Lv.${r.lv}/${ringCap(i)}]</b><span>${costTxt}</span>`;
+    const html=`<b>Loops/s: ${fmt(ringSpeed(i))}${gradTag("spd")} [Lv.${r.lv}/${ringCap(i)}]</b><span>${costTxt}</span>`;
     if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html;}
   });
   const bmEl=document.getElementById("buy-mode");
@@ -4169,7 +4248,7 @@ function renderUI(){
     <div style="color:#4ade80;grid-column:1 / -1;white-space:nowrap">Promotions: ${S.proms.join("/")}</div>
     <div style="color:#f472b6">${fmt(S.ip)} IP</div><div>${fmt(S.infs)} ∞</div>
     <div style="color:#60a5fa">${fmt(S.ep)} EP</div><div>${fmt(S.etrs)} Σ</div>
-    <div style="color:#f87171">${fmt(totalCatP())} CatP</div><div style="color:#4ade80">0 ExP</div>
+    <div style="color:#f87171">${fmt(freeCatP())} CatP</div><div style="color:#4ade80">${fmt(freeRp())} ExP</div>
     <div style="color:#818cf8">0 DP</div><div style="color:#22c55e">${S.reas} ℝ</div>`;
   document.getElementById("inf-hdr-stats").innerHTML=`${fmt(S.ip)} IP | ${fmt(S.infs)} ∞${gradTag("inf")}`;
   document.getElementById("sub-stars-btn").classList.toggle("hidden",!S.infUpgs.includes(12));
@@ -4605,7 +4684,7 @@ function renderRest(){
 
         <div class="auto-card etr" style="border-color:rgba(74,222,128,.4)">
           <div class="auto-hdr">
-            <div class="auto-hdr-l"><span>⚗</span><span>RP Auto-Distribution</span></div>
+            <div class="auto-hdr-l"><span>⚗</span><span>ExP Auto-Distribution</span></div>
             ${hasCatMile(7)?`<button class="auto-chk-btn ${S.autoLabDist?"on":""}" onclick="S.autoLabDist=!S.autoLabDist;saveGame();renderRest()">${S.autoLabDist?"✔":""}</button>`:""}
           </div>
           <div class="auto-body">${hasCatMile(7)?`
