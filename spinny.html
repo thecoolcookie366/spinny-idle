@@ -3353,15 +3353,23 @@ function insertAnnTimer(mins){
 }
 
 async function publishSrvBanner(active){
-  if(getPlayerId()!==OWNER_ID)return;
   const inp=document.getElementById("ann-inp"),body=inp?inp.value.trim():srvAnn.body;
   try{
     const r=await fetch(`${SB_URL}/rest/v1/rpc/set_server_announcement`,{
-      method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+      method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json"},
       body:JSON.stringify({p_id:getPlayerId(),p_body:body,p_active:active})
     });
-    if(r.ok){srvAnn={body,active};renderOnlineTab();}
-  }catch(e){}
+    const res=r.ok?await r.json():null;
+    if(r.ok&&res?.ok){
+      srvAnn={body,active};
+      renderOnlineTab();
+    }else{
+      alert("Publish failed: "+(res?.err||"HTTP "+r.status)+" (your ID: "+getPlayerId()+")");
+    }
+  }catch(e){
+    alert("Network error: "+e.message);
+  }
 }
 
 function renderOnlineTab(){
