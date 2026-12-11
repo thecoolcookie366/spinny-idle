@@ -2118,8 +2118,8 @@ function doSpeedUp(){
   if(typeof renderUI==="function")renderUI();
 }
 const snReq=(n=S.sn||0)=>{
-  const exp=40+n*3.5+n*n*0.03;
-  return exp>=308.15?1.5e308:Math.pow(10,exp);
+  const exp=30+n*1.5+n*n*0.01;
+  return exp>=308.15?Infinity:Math.pow(10,exp);
 };
 const canSn=()=>hasChalMile(8)&&(S.score||0)*1.0001>=snReq();
 let _lastSnTs=0;
