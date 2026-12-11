@@ -3166,8 +3166,10 @@ async function sendChat(){
   }
 }
 
-async function deleteChatMsg(msgId){
-  if(getPlayerId()!==OWNER_ID)return;
+async function deleteChatMsg(id){
+  const m=chatMsgs.find(x=>x.id===id);
+  const preview=m?`\n\n"${m.nickname}: ${m.msg.slice(0,60)}${m.msg.length>60?"...":""}"`:"";
+  if(!confirm("Delete this message permanently?"+preview))return;  if(getPlayerId()!==OWNER_ID)return;
   chatMsgs=chatMsgs.filter(m=>m.id!==msgId);
   const sc=document.getElementById("chat-scroll");
   if(sc)sc.innerHTML=buildChatMessagesHtml();
