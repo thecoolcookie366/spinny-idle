@@ -1909,7 +1909,7 @@ function doEternity(auto=false){
   S.etrs=clamp((S.etrs||0)+etrGain);
   S.slowdowns=0;
   S.ip=0;
-  S.infs=0;
+  S.infs = hasCatMile(20) ? 1 : 0
   S.infUpgs=[];
   if(!hasChalMile(3))S.chals=[];
   S.runChal=-1;
@@ -2084,7 +2084,7 @@ const CAT_MILESTONES=[
   {req:4,name:"Milestone 2 - Own at least 4 Cats",desc:"Unlock Auto-Slowdown"},
   {req:7,name:"Milestone 3 - Own at least 7 Cats",desc:"Unlock Laboratory"},
   {req:10,name:"Milestone 4 - Own at least 10 Cats",desc:"Promotions no longer reset anything"},
-  {req:20,name:"Milestone 5 - Own at least 20 Cats",desc:"Passively gain 100% of IP/s"},
+  {req:20,name:"Milestone 5 - Own at least 20 Cats",desc:"Passively gain 100% of IP/s and keep 1 infinity on eternity"},
   {req:48,name:"Milestone 6 - Own at least 48 Cats",desc:"+10 free levels to all ExP upgrades"},
   {req:81,name:"Milestone 7 - Own at least 81 Cats",desc:"Unlock Dilation"}
 ];
