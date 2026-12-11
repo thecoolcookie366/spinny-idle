@@ -1276,7 +1276,7 @@ const ACHS=[
   {cat:2,ico:"Σ",tag:"E100",n:"Eternal Grinder",desc:"Reach 100 Eternities",rew:"+1,500 ◈",perk:"x2.5 EP gain",c:s=>s.etrs>=100,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);}},
   {cat:2,ico:"◈",tag:"1e6EP",n:"Mega Eternity",desc:"Accumulate 1.00e6 EP",rew:"+1,200 ◈",perk:"x2 EP gain",c:s=>s.ep>=1e6,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
   {cat:2,ico:"^.^",tag:"CatP1",n:"Purrfect Start",desc:"Gain your first Cat Point",rew:"+900 ◈",perk:"x1.5 Cat Power",c:s=>totalCatP()>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
-  {cat:2,ico:"⚗︎",tag:"ExP1",n:"Mad Scientist",desc:"Gain your first Experiment Point",rew:"+900 ◈",perk:"x1.5 Experiment speed",c:s=>s.exp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+900);}},
+  {cat:2,ico:"⚗︎",tag:"RP1",n:"Mad Scientist",desc:"Gain your first Research Point",rew:"+900 ◈",perk:"x1.5 Lab Points/s",c:s=>(s.labLv||0)>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,(s.choc||0)+900);}},
   {cat:2,ico:"⧖",tag:"DP1",n:"Time Dilation",desc:"Gain your first Dilation Point",rew:"+1,200 ◈",perk:"x1.5 DP gain",c:s=>s.dp>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1200);}},
   //...Array.from({length:65},(_,k)=>({cat:2,ico:"⚿",tag:"WIP",n:`Eternity Milestone #${k+11}`,desc:"Placeholder - Unlocks in a future Eternity update.",rew:"+1,000 ◈",perk:"No effect yet",c:()=>false})),
   {cat:3,ico:"ℝ",tag:"R1",n:"Snap Back To Reality",desc:"Trigger your first Reality",rew:"+1,500 ◈ & +1 S-Token",perk:"x1.25 Cookie Level",c:s=>s.reas>=1,fn:s=>{s.choc=Math.min(MAX_CHOC,s.choc+1500);s.sTokens=(s.sTokens||0)+1;}},
@@ -3301,6 +3301,153 @@ function closeChatProfile(){
   if(m)m.remove();
 }
 
+const _snapImgCache={};
+
+function sendProgressSnap(mode="basic"){
+  const snap=mode==="adv"?{
+    m:"adv",
+    sc:fmt(S.score||0),mx:fmt(S.maxScore||0),
+    pe:Number(S.pExp||1).toFixed(2),pm:fmt(S.pMult||1),pr:S.prestiges||0,
+    po:(S.proms||[0,0,0,0]).join("/"),
+    spd:fmt(ringSpeed(0)),sd:S.slowdowns||0,
+    ip:fmt(S.ip||0),inf:fmt(S.infs||0),iu:(S.infUpgs||[]).length,
+    ch:(S.chals||[]).length,brk:!!S.breakInf,
+    st:fmt(S.stars||0),gp:fmt(S.gp||0),
+    ep:fmt(S.ep||0),etr:fmt(S.etrs||0),
+    cat:(S.cats||[]).length,cp:`${freeCatP()}/${totalCatP()}`,
+    ec:typeof totalEtrChalDone==="function"?totalEtrChalDone():0,
+    sn:S.sn||0,
+    labU:hasCatMile(7),
+    rp:`${freeRp()}/${S.labLv||0}`,
+    lu:(S.labUpgs||[0,0,0,0,0,0]).join("/"),
+    lp:`${fmt(labMultVal())}x${fmt(labBaseVal())}^${labPowVal().toFixed(2)}`,
+    ach:(S.achs||[]).length,
+    tok:fmt(S.choc||0),flx:fmt(S.flux||0),
+    aP:!!ensureSpinnyAuto().presOn,aPo:!!ensureSpinnyAuto().promOn,
+    aI:!!ensureSpinnyAuto().infOn,aE:!!ensureSpinnyAuto().etrOn,
+    aSd:!!S.autoSlowdown,aCt:!!S.autoBuyCats,
+    aSn:!!S.autoSn,aLb:!!S.autoLabUpg
+  }:{
+    m:"basic",
+    sc:fmt(S.score||0),
+    spd:fmt(ringSpeed(0)),
+    sd:S.slowdowns||0,
+    ip:fmt(S.ip||0),
+    inf:fmt(S.infs||0),
+    ep:fmt(S.ep||0),
+    etr:fmt(S.etrs||0),
+    cat:(S.cats||[]).length,
+    ec:typeof totalEtrChalDone==="function"?totalEtrChalDone():0,
+    sn:S.sn||0,
+    rp:S.labLv||0,
+    ach:(S.achs||[]).length
+  };
+  const payload="[Snapshot:"+JSON.stringify(snap)+"]";
+  const inp=document.getElementById("chat-inp");
+  if(inp)inp.value=payload;
+  sendChatMsg();
+}
+
+function buildSnapPng(d){
+  const key=JSON.stringify(d);
+  if(_snapImgCache[key])return _snapImgCache[key];
+  const isAdv=d.m==="adv";
+  const W=520,H=isAdv?360:215;
+  const c=document.createElement("canvas");
+  c.width=W*2;c.height=H*2;
+  const ctx=c.getContext("2d");
+  ctx.scale(2,2);
+
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,isAdv?"#09090b":"#0f172a");
+  bg.addColorStop(1,isAdv?"#1e1b4b":"#111827");
+  ctx.fillStyle=bg;
+  ctx.beginPath();ctx.roundRect(2,2,W-4,H-4,14);ctx.fill();
+  ctx.strokeStyle=isAdv?"#a855f7":"#2dd4bf";
+  ctx.lineWidth=2.5;ctx.stroke();
+
+  ctx.fillStyle=isAdv?"rgba(168,85,247,0.18)":"rgba(45,212,191,0.15)";
+  ctx.beginPath();ctx.roundRect(10,10,W-20,34,8);ctx.fill();
+
+  const ringCols=["#ef4444","#eab308","#22c55e","#38bdf8","#a855f7"];
+  ringCols.forEach((col,idx)=>{
+    ctx.strokeStyle=col;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(28,27,12-idx*2,0,Math.PI*2);ctx.stroke();
+  });
+
+  ctx.font="900 13px system-ui,sans-serif";
+  ctx.fillStyle=isAdv?"#e9d5ff":"#5eead4";
+  ctx.fillText(isAdv?"Snapshot [Advanced]":"Snapshot",48,31);
+
+  ctx.textAlign="right";
+  ctx.font="800 11px system-ui,sans-serif";
+  ctx.fillStyle="#fde047";
+  ctx.fillText(`${d.ach||0} Achs`,W-18,31);
+  ctx.textAlign="left";
+
+  const drawBox=(x,y,w,h,lbl,val,col="#f8fafc")=>{
+    ctx.fillStyle="rgba(255,255,255,0.04)";
+    ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,0.08)";ctx.lineWidth=1;ctx.stroke();
+    ctx.font="700 10px system-ui,sans-serif";ctx.fillStyle="#94a3b8";
+    ctx.fillText(lbl,x+8,y+15);
+    ctx.font="900 12px monospace";ctx.fillStyle=col;
+    ctx.fillText(String(val),x+8,y+31);
+  };
+
+  if(!isAdv){
+    const bw=(W-36)/2;
+    drawBox(12,52,bw,40,"Score",`${d.sc} ⊙`,"#fde047");
+    drawBox(24+bw,52,bw,40,"Speed and Slowdowns",`${d.spd}/s (#${d.sd})`,"#38bdf8");
+    drawBox(12,100,bw,40,"Infinity",`${d.ip} IP (${d.inf} ∞)`,"#fb923c");
+    drawBox(24+bw,100,bw,40,"Eternity",`${d.ep} EP (${d.etr} Σ)`,"#c084fc");
+    drawBox(12,148,bw,40,"Cats and Challenges",`${d.cat}/81 Cats · ${d.ec}/50 EC`,"#4ade80");
+    drawBox(24+bw,148,bw,40,"Supernova and Lab",`${d.sn} ✦ · Lv.${d.rp} RP`,"#7dd3fc");
+  }else{
+    const rows=[
+      ["Score / Max",`${d.sc} / ${d.mx}`,"#fde047"],
+      ["Red Spd / Slow",`${d.spd}/s · #${d.sd}`,"#38bdf8"],
+      ["Prestige / Prom",`^${d.pe} x${d.pm} · [${d.po}]`,"#60a5fa"],
+      ["IP / Infinities",`${d.ip} · ${d.inf} ∞ (${d.iu}/25)`,"#fb923c"],
+      ["InfChal / Break",`${d.ch}/9 · breakInf=${d.brk}`,"#fdba74"],
+      ["Stars / GP",`${d.st} ★ · ${d.gp} GP`,"#fef08a"],
+      ["EP / Eternities",`${d.ep} · ${d.etr} Σ`,"#c084fc"],
+      ["Cats / CatP",`${d.cat}/81 · ${d.cp}`,"#4ade80"],
+      ["EtrChal / SN",`${d.ec}/50 EC · ${d.sn} ✦`,"#7dd3fc"],
+      ["Lab Unlock / RP",`lab=${d.labU} · RP ${d.rp}`,"#86efac"],
+      ["Lab Formula",`${d.lp}`,"#a7f3d0"],
+      ["Lab Upgs [#1..6]",`[${d.lu}]`,"#6ee7b7"],
+      ["Tokens / Flux",`${d.tok} ◈ · ${d.flx}m ⧖`,"#fde047"],
+      ["Auto Flags",`P:${d.aP} Po:${d.aPo} I:${d.aI} E:${d.aE} Sd:${d.aSd} Ct:${d.aCt} SN:${d.aSn} Lb:${d.aLb}`,"#e2e8f0"]
+    ];
+    const bw=(W-36)/2;
+    rows.forEach(([lbl,val,col],idx)=>{
+      const colIdx=idx%2,rowIdx=Math.floor(idx/2);
+      drawBox(12+colIdx*(bw+12),52+rowIdx*42,bw,36,lbl,val,col);
+    });
+  }
+
+  const url=c.toDataURL("image/png");
+  _snapImgCache[key]=url;
+  return url;
+}
+
+function renderChatContent(raw){
+  const s=String(raw||"").trim();
+  if(s.startsWith("[Snapshot:")&&s.endsWith("]")){
+    try{
+      const jsonStr=s.slice(s.indexOf("{"),s.lastIndexOf("}")+1);
+      const d=JSON.parse(jsonStr);
+      const png=buildSnapPng(d);
+      return`<div style="margin-top:4px"><img src="${png}" alt="Progress Snapshot" style="display:block;width:100%;max-width:420px;border-radius:10px;border:1px solid rgba(255,255,255,.15);cursor:pointer" onclick="window.open(this.src,'_blank')"></div>`;
+    }catch(e){
+      console.error("Snap error:",e);
+    }
+  }
+  return s.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+}
+
+
 function buildChatMessagesHtml(){
   const pid=getPlayerId();
   const isOwner=pid===OWNER_ID;
@@ -3318,7 +3465,7 @@ function buildChatMessagesHtml(){
       ${delBtn}
       ${renderTagBadge(m.tag,m.tag_col)}
       <b onclick="openChatProfile(${idx})" title="view profile" style="color:${me?"#fde047":"#e2e8f0"};margin-left:3px;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.25)">${safeNick}</b><b style="color:${me?"#fde047":"#e2e8f0"}">:</b>
-      <span style="color:#cbd5e1;word-break:break-word">${formatChatText(m.msg,myNick)}</span>
+      <span style="color:#cbd5e1;word-break:break-word">${String(m.msg||"").startsWith("[Snapshot:")?renderChatContent(m.msg):formatChatText(m.msg,myNick)}</span>
     </div>`;
   }).join(""):`<div style="text-align:center;color:#71717a;font-size:.76rem;padding:24px 8px">no messages yet - say hi!</div>`;
 }
@@ -3728,6 +3875,10 @@ function renderOnlineTab(){
       <div style="display:flex;gap:6px;padding:8px;background:#18181b;border-top:1px solid #27272a">
         <input id="chat-inp" maxlength="${maxLen}" placeholder="${S.isGuest?"guests cannot chat":`message (${maxLen} max)...`}" ${S.isGuest?"disabled":""} onkeydown="event.stopPropagation();if(event.key==='Enter')sendChat()" onkeyup="event.stopPropagation()" style="flex:1;background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:7px 9px;font-size:.8rem"/>
         <button class="act-btn" onclick="sendChat()" ${S.isGuest?"disabled":""} style="background:#2dd4bf;color:#09090b;font-weight:900;padding:7px 14px;font-size:.8rem">send</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:5px">
+        <button class="act-btn" style="flex:1;padding:5px 8px;font-size:.72rem;font-weight:900;background:#0f766e;color:#fff" onclick="sendProgressSnap('basic')">Basic Image</button>
+        <button class="act-btn" style="flex:1;padding:5px 8px;font-size:.72rem;font-weight:900;background:#6b21a8;color:#f3e8ff;border:1px solid #a855f7" onclick="sendProgressSnap('adv')">Advanced Image</button>
       </div>
     </div>`;
   }else if(onlineSub==="players"){
