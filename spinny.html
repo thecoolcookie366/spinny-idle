@@ -2010,9 +2010,9 @@ const CAT_DEFS=[
   {id:79,pos:"[8;9]",n:"Tier LXXX Cat",cost:23,c:"#fde047",d:"Score gain ^1.025."},
   {id:80,pos:"[9;9]",n:"Tier LXXXI Cat",cost:25,c:"#facc15",d:"All Cat effects x3 & +50 Ring levels!"}
 ];
-const catEpCost=()=>Math.pow(2,S.catEpBought||0);
-const catIpCost=()=>1e10*Math.pow(100,S.catIpBought||0);
-const catScCost=()=>1e10*Math.pow(1e5,S.catScBought||0);
+const catEpCost=()=>Math.pow(hasChalMile(27)?1.2:2,S.catEpBought||0);
+const catIpCost=()=>1e10*Math.pow(hasChalMile(27)?(100/25):100,S.catIpBought||0);
+const catScCost=()=>1e10*Math.pow(hasChalMile(27)?(1e5/1e4):1e5,S.catScBought||0);
 
 const ETR_CHALS=[
   {id:0,n:"#1 - The Slow Experience",pen:"Lap Speed is divided by 100, each difficulty multiplying by 100.",goals:[1e10,1e14,1e20,1e30,1e45],rew:"x10 Lap Speed per completion"},
@@ -2093,9 +2093,9 @@ const CHAL_MILESTONES=[
   {req:5,name:"Milestone 2 - 5 Challenge completions",desc:"Prestige no longer resets anything"},
   {req:8,name:"Milestone 3 - 8 Challenge completions",desc:"Unlock Supernova"},
   {req:10,name:"Milestone 4 - 10 Challenge completions",desc:"Keep fastest Infinity time through Eternity"},
-  {req:30,name:"Milestone 5 - 30 Challenge completions",desc:"Every 4 Supernovas grant +1 free level to all ExP upgrades"},
-  {req:32,name:"Milestone 6 - 32 Challenge completions",desc:"Keep all Automations permanently unlocked"},
-  {req:35,name:"Milestone 7 - 35 Challenge completions",desc:"Every 2 Supernovas grant +1 free level to all ExP upgrades"},
+  {req:25,name:"Milestone 5 - 25 Challenge completions",desc:"Every 4 Supernovas grant +1 free level to all ExP upgrades"},
+  {req:26,name:"Milestone 6 - 26 Challenge completions",desc:"Keep all Automations permanently unlocked"},
+  {req:27,name:"Milestone 7 - 27 Challenge completions",desc:"Reduce CatP cost scaling (÷1e4 for Score, ÷25 for IP, 2x → 1.2x for EP)"},
   {req:50,name:"Milestone 8 - 50 Challenge completions",desc:"Unlocks the Dilation Tree!"}
 ];
 const hasCatMile=r=>((S.cats||[]).length)>=r;
@@ -2158,8 +2158,7 @@ const labNextReq=()=>10*Math.pow(1.35,S.labLv||0);
 
 function freeLabUpgLv(){
   let f=hasCatMile(48)?10:0;
-  if(hasChalMile(35))f+=Math.floor((S.sn||0)/2);
-  else if(hasChalMile(30))f+=Math.floor((S.sn||0)/4);
+  if(hasChalMile(25))f+=Math.floor((S.sn||0)/4);
   f+=(typeof dilBonuses==="function"?Math.floor(dilBonuses().freeLab):0);
   return f;
 }
@@ -5420,7 +5419,7 @@ function renderRest(){
   }
   else if(curAutoSub===2){
     const a=ensureSpinnyAuto();
-    const uEtr16=hasEtrMile(16)||hasChalMile(32);
+    const uEtr16=hasEtrMile(16)||hasChalMile(26);
     const uCat4=hasCatMile(4);
     const ac=S.autoCatP||(S.autoCatP=[false,false,false]);
     const lockBox=msg=>`<div style="padding:18px 10px;text-align:center;color:#e9d5ff;font-size:.82rem;font-weight:800">⚿ ${msg}</div>`;
@@ -6005,7 +6004,7 @@ function loop(now){
     let ok=true;for(let i=0;i<10;i++)if(ringSpeed(i)<minSpd){ok=false;break;}
     if(ok)doSlowDown();
   }
-  if(hasEtrMile(16)||hasChalMile(32)){
+  if(hasEtrMile(16)||hasChalMile(26)){
     const ac=S.autoCatP||[false,false,false];
     if(ac[0]&&(S.ep||0)>=catEpCost())buyCatP("ep",false);
     if(ac[1]&&(S.ip||0)>=catIpCost())buyCatP("ip",false);
