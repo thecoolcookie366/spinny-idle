@@ -3629,6 +3629,8 @@ async function publishSrvBanner(active){
 }
 
 function renderOnlineTab(){
+  const ae=document.activeElement;
+  if(ae&&["ann-inp","chat-inp","gift-to","gift-amt"].includes(ae.id))return;
   const el=document.getElementById("online-body");
   if(!el)return;
   const tags=getUnlockedChatTags();
