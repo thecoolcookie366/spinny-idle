@@ -849,6 +849,15 @@ body.cursed-glitch::after{
             <button class="act-btn" style="background:#0d9488" onclick="importSave()">Import Save</button>
             <button class="act-btn" style="background:#dc2626" onclick="hardReset()">Clear Save</button>
           </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+            <button class="act-btn" style="background:#0369a1;padding:6px 10px" onclick="exportSaveFile()">Export to File</button>
+            <button class="act-btn" style="background:#0f766e;padding:6px 10px" onclick="document.getElementById('imp-file-inp').click()">Import from File</button>
+            <input id="imp-file-inp" type="file" accept=".txt,.json,.sav" style="display:none" onchange="importSaveFile(this)">
+          </div>
+          <div class="box" style="margin-top:8px">
+            <div class="box-title"><span>Save Slots</span><button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:2px 7px;font-size:.7rem" onclick="renderSaveSlotsUI()">↻</button></div>
+            <div id="save-slots-box" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
         </div>
 
         <div class="box">
@@ -1482,6 +1491,7 @@ function defState(){
     slowdowns:0,autoSlowdown:false,autoSlowMin:10,autoCatP:[false,false,false],autoBuyCats:false,
     sn:0,autoSn:false,labMult:0,labBase:0,labPow:0,labPts:0,labLv:0,labUpgs:[0,0,0,0,0,0],
     autoLabUpg:false,autoLabDist:false,labWeights:[0,0,0,0,0,1],tagSort:"color",
+    statusMode:"auto",chatTagId:"none",
   };
 }
 function layoutInfGrid(){
@@ -2470,7 +2480,7 @@ function renderEternity(){
     <div class="box" style="margin-bottom:10px;border-color:rgba(192,132,252,.4)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
         <div>
-          <div style="font-size:.95rem;font-weight:900;color:#e9d5ff">Eternity Points: <span style="color:var(--etr)">${fmt(S.ep||0)} EP</span> · Eternities: <span style="color:var(--etr)">${fmt(S.etrs||0)} Σ</span></div>
+          <div style="font-size:.95rem;font-weight:900;color:#e9d5ff">Eternity Points: <span style="color:var(--etr)">${fmt(S.ep||0)} EP</span> - Eternities: <span style="color:var(--etr)">${fmt(S.etrs||0)} Σ</span></div>
           <div style="font-size:.74rem;color:#94a3b8">Eternate at 1.00e10 ⊙ to earn EP and permanent Σ Milestones.</div>
         </div>
       </div>
@@ -3233,8 +3243,17 @@ function selectChatTag(id){
   const t=getUnlockedChatTags().find(x=>x.id===id);
   if(!t||!t.unlocked)return;
   chatTagId=id;
+  S.chatTagId=id;
   window._tagMenuOpen=false;
+  saveGame();
+  if(typeof pingOnline==="function")pingOnline();
   if(typeof renderOnlineTab==="function")renderOnlineTab();
+}
+
+function getActiveChatTag(){
+  const curId=S.chatTagId||chatTagId||"none";
+  const unlocked=getUnlockedChatTags().filter(t=>t.unlocked);
+  return unlocked.find(t=>t.id===curId)||unlocked[0]||{id:"none",label:"no tag",col:"#71717a",unlocked:true};
 }
 
 function setTagSortMode(m){
@@ -3430,12 +3449,6 @@ function getUnlockedChatTags(){
   return raw.map(([id,label,col,colorGrp,currGrp,unlocked,req])=>({id,label,col,colorGrp,currGrp,unlocked:!!unlocked,req}));
 }
 
-
-function getActiveChatTag(){
-  const unlocked=getUnlockedChatTags().filter(t=>t.unlocked);
-  return unlocked.find(t=>t.id===chatTagId)||unlocked[0]||{id:"none",label:"no tag",col:"#71717a",unlocked:true};
-}
-
 function renderTagBadge(label,col){
   if(!label)return"";
   const safe=String(label).replace(/[<>&"]/g,"");
@@ -3608,23 +3621,23 @@ function buildSnapPng(d){
     drawBox(24+bw,52,bw,40,"Speed and Slowdowns",`${d.spd}/s (#${d.sd})`,"#38bdf8");
     drawBox(12,100,bw,40,"Infinity",`${d.ip} IP (${d.inf} ∞)`,"#fb923c");
     drawBox(24+bw,100,bw,40,"Eternity",`${d.ep} EP (${d.etr} Σ)`,"#c084fc");
-    drawBox(12,148,bw,40,"Cats and Challenges",`${d.cat}/81 Cats · ${d.ec}/50 EC`,"#4ade80");
-    drawBox(24+bw,148,bw,40,"Supernova and Lab",`${d.sn} ✦ · Lv.${d.rp} ExP`,"#7dd3fc");
+    drawBox(12,148,bw,40,"Cats and Challenges",`${d.cat}/81 Cats - ${d.ec}/50 EC`,"#4ade80");
+    drawBox(24+bw,148,bw,40,"Supernova and Lab",`${d.sn} ✦ - Lv.${d.rp} ExP`,"#7dd3fc");
   }else{
     const rows=[
       ["Score / Max",`${d.sc} / ${d.mx}`,"#fde047"],
-      ["Red Spd / Slow",`${d.spd}/s · #${d.sd}`,"#38bdf8"],
-      ["Prestige / Prom",`^${d.pe} x${d.pm} · [${d.po}]`,"#60a5fa"],
-      ["IP / Infinities",`${d.ip} · ${d.inf} ∞ (${d.iu}/25)`,"#fb923c"],
-      ["InfChal / Break",`${d.ch}/9 · breakInf=${d.brk}`,"#fdba74"],
-      ["Stars / GP",`${d.st} ★ · ${d.gp} GP`,"#fef08a"],
-      ["EP / Eternities",`${d.ep} · ${d.etr} Σ`,"#c084fc"],
-      ["Cats / CatP",`${d.cat}/81 · ${d.cp}`,"#4ade80"],
-      ["EtrChal / SN",`${d.ec}/50 EC · ${d.sn} ✦`,"#7dd3fc"],
-      ["Lab Unlock / ExP",`lab=${d.labU} · ExP ${d.rp}`,"#86efac"],
+      ["Red Spd / Slow",`${d.spd}/s - #${d.sd}`,"#38bdf8"],
+      ["Prestige / Prom",`^${d.pe} x${d.pm} - [${d.po}]`,"#60a5fa"],
+      ["IP / Infinities",`${d.ip} - ${d.inf} ∞ (${d.iu}/25)`,"#fb923c"],
+      ["InfChal / Break",`${d.ch}/9 - breakInf=${d.brk}`,"#fdba74"],
+      ["Stars / GP",`${d.st} ★ - ${d.gp} GP`,"#fef08a"],
+      ["EP / Eternities",`${d.ep} - ${d.etr} Σ`,"#c084fc"],
+      ["Cats / CatP",`${d.cat}/81 - ${d.cp}`,"#4ade80"],
+      ["EtrChal / SN",`${d.ec}/50 EC - ${d.sn} ✦`,"#7dd3fc"],
+      ["Lab Unlock / ExP",`lab=${d.labU} - ExP ${d.rp}`,"#86efac"],
       ["Lab Formula",`${d.lp}`,"#a7f3d0"],
       ["Lab Upgs [#1..6]",`[${d.lu}]`,"#6ee7b7"],
-      ["Tokens / Flux",`${d.tok} ◈ · ${d.flx}m ⧖`,"#fde047"],
+      ["Tokens / Flux",`${d.tok} ◈ - ${d.flx}m ⧖`,"#fde047"],
       ["Auto Flags",`P:${d.aP} Po:${d.aPo} I:${d.aI} E:${d.aE} Sd:${d.aSd} Ct:${d.aCt} SN:${d.aSn} Lb:${d.aLb}`,"#e2e8f0"]
     ];
     const bw=(W-36)/2;
@@ -4213,7 +4226,7 @@ function renderOnlineTab(){
   }else if(onlineSub==="gift"){
     body=`<div class="box" style="gap:8px">
       <div style="font-size:.86rem;font-weight:900;color:#fde047">Send ◈ Tokens to Another Player</div>
-      <div style="font-size:.75rem;color:#cbd5e1">Your balance: <b style="color:#eab308">${fmt(S.choc||0)} ◈</b> · Minimum gift: <b>10 ◈</b></div>
+      <div style="font-size:.75rem;color:#cbd5e1">Your balance: <b style="color:#eab308">${fmt(S.choc||0)} ◈</b> - Minimum gift: <b>10 ◈</b></div>
       <input id="gift-to" maxlength="20" placeholder="Recipient exact username..." style="background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:7px 9px;font-size:.82rem"/>
       <input id="gift-amt" type="number" min="10" placeholder="Amount of ◈ to send..." style="background:#09090b;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:7px 9px;font-size:.82rem"/>
       ${giftMsg?`<div style="font-size:.76rem;color:#fde047">${giftMsg}</div>`:""}
@@ -4372,7 +4385,108 @@ function startAsGuest(){
   saveGame();
   if(typeof renderUI==="function")renderUI();
 }
-function saveGame(){S.lastSave=Date.now();localStorage.setItem("spinny_save",JSON.stringify(S));}
+const ACTIVE_SLOT_KEY="spinny_active_slot";
+function getActiveSlot(){
+  const n=Number(localStorage.getItem(ACTIVE_SLOT_KEY)||0);
+  return(n>=0&&n<5)?n:0;
+}
+function getSlotKey(idx){
+  return idx===0?"spinny"+"_save":`spinny_save_slot_${idx}`;
+}
+
+function saveGame(){
+  S.lastSave=Date.now();
+  localStorage.setItem(getSlotKey(getActiveSlot()),JSON.stringify(S));
+}
+
+function switchSaveSlot(idx){
+  if(idx<0||idx>=5||idx===getActiveSlot())return;
+  saveGame();
+  localStorage.setItem(ACTIVE_SLOT_KEY,String(idx));
+  location.reload();
+}
+
+function renameSaveSlot(idx){
+  const key=getSlotKey(idx);
+  let data=idx===getActiveSlot()?S:null;
+  if(!data){
+    try{const raw=localStorage.getItem(key);if(raw)data=JSON.parse(raw);}catch(e){}
+  }
+  const curName=(data&&data.slotName)||`Slot ${idx+1}`;
+  const next=prompt(`Rename Save Slot ${idx+1}:`,curName);
+  if(next===null)return;
+  const clean=next.trim().slice(0,22)||`Slot ${idx+1}`;
+  if(idx===getActiveSlot()){
+    S.slotName=clean;
+    saveGame();
+  }else{
+    const base=data&&typeof data==="object"?data:defState();
+    base.slotName=clean;
+    localStorage.setItem(key,JSON.stringify(base));
+  }
+  renderSaveSlotsUI();
+}
+
+function copyToSaveSlot(targetIdx){
+  const curIdx=getActiveSlot();
+  if(targetIdx===curIdx)return;
+  if(!confirm(`Overwrite Slot ${targetIdx+1} with a copy of your current save (Slot ${curIdx+1})?`))return;
+  saveGame();
+  const clone=JSON.parse(JSON.stringify(S));
+  clone.slotName=`${S.slotName||"Slot "+(curIdx+1)} (Copy)`;
+  clone.lastSave=Date.now();
+  localStorage.setItem(getSlotKey(targetIdx),JSON.stringify(clone));
+  renderSaveSlotsUI();
+}
+
+function wipeSaveSlot(idx){
+  if(!confirm(`Permanently erase Save Slot ${idx+1}?`))return;
+  localStorage.removeItem(getSlotKey(idx));
+  if(idx===getActiveSlot()){
+    S=defState();
+    saveGame();
+    location.reload();
+  }else{
+    renderSaveSlotsUI();
+  }
+}
+
+function renderSaveSlotsUI(){
+  const box=document.getElementById("save-slots-box");
+  if(!box)return;
+  const cur=getActiveSlot();
+  box.innerHTML=[0,1,2,3,4].map(i=>{
+    const isAct=i===cur;
+    let d=isAct?S:null;
+    if(!d){
+      try{
+        const raw=localStorage.getItem(getSlotKey(i));
+        if(raw)d=JSON.parse(raw);
+      }catch(e){}
+    }
+    const name=(d&&d.slotName)||`Slot ${i+1}`;
+    const summary=d
+      ?`Score: <b style="color:#fde047">${fmt(d.score||0)}</b> - EP: <b style="color:#c084fc">${fmt(d.ep||0)}</b> - ✦ <b style="color:#38bdf8">${d.sn||0}</b> - Cats ${(d.cats||[]).length}/81`
+      :`<span style="color:#71717a">Empty Save Slot</span>`;
+    return`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;border-radius:7px;background:${isAct?"rgba(45,212,191,.12)":"#18181b"};border:1px solid ${isAct?"#2dd4bf":"#27272a"}">
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:6px">
+          <b style="font-size:.82rem;color:${isAct?"#5eead4":"#f8fafc"}">${String(name).replace(/[<>&]/g,"")}</b>
+          ${isAct?`<span style="font-size:.64rem;font-weight:900;padding:1px 5px;border-radius:4px;background:#2dd4bf;color:#09090b">Active</span>`:""}
+        </div>
+        <div style="font-size:.71rem;color:#cbd5e1;margin-top:2px">${summary}</div>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        ${!isAct?`<button class="act-btn" style="background:#16a34a;padding:4px 8px;font-size:.72rem;font-weight:800" onclick="switchSaveSlot(${i})">Load</button>`:""}
+        <button class="act-btn" style="background:#27272a;color:#e4e4e7;padding:4px 7px;font-size:.72rem" onclick="renameSaveSlot(${i})">Rename</button>
+        ${!isAct?`<button class="act-btn" style="background:#0369a1;padding:4px 7px;font-size:.72rem" onclick="copyToSaveSlot(${i})">Copy Here</button>`:""}
+        ${d?`<button class="act-btn" style="background:#991b1b;padding:4px 7px;font-size:.72rem" onclick="wipeSaveSlot(${i})">Clear</button>`:""}
+      </div>
+    </div>`;
+  }).join("");
+}
+window.addEventListener("DOMContentLoaded",renderSaveSlotsUI);
+if(document.readyState!=="loading")renderSaveSlotsUI();
 function openDlg({title,msg,inpVal=null,readOnly=false,btns=[]}){
   document.getElementById("dlg-title").textContent=title;
   document.getElementById("dlg-msg").innerHTML=msg;
@@ -4430,6 +4544,42 @@ function hardReset(){
       {lbl:"Cancel",bg:"#334155",full:true}
     ]
   });
+}
+function exportSaveFile(){
+  saveGame();
+  const raw=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  const blob=new Blob([raw],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  const stamp=new Date().toISOString().slice(0,10);
+  a.href=url;
+  a.download=`spinny-idle-save-${stamp}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+function importSaveFile(inp){
+  const file=inp?.files?.[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      let txt=String(reader.result||"").trim();
+      if(!txt)return;
+      if(!txt.startsWith("{"))txt=decodeURIComponent(escape(atob(txt)));
+      const parsed=JSON.parse(txt);
+      if(!parsed||typeof parsed!=="object")throw new Error("Invalid save");
+      S=Object.assign(defState(),parsed);
+      saveGame();
+      location.reload();
+    }catch(e){
+      alert("Invalid save file!");
+    }finally{
+      inp.value="";
+    }
+  };
+  reader.readAsText(file);
 }
 function exportSave(){
   saveGame();
@@ -5397,8 +5547,8 @@ function renderRest(){
       :`No claims yet, be the first!`;
     const jarHtml=`<div style="margin-bottom:12px;padding:10px;border-radius:6px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);font-size:.78rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
-        <div style="color:#34d399;font-weight:800">community jar <span style="font-weight:400;color:#94a3b8;font-size:.72rem">(1/1,000 of all token spending · claim #${nextNum}${isMilestone?' · <b style="color:#fbbf24">2x!</b>':''})</span></div>
-        <div style="color:#cbd5e1;margin-top:2px">currently: <b style="color:#34d399;font-size:.86rem">${jarPot.toFixed(3)}</b> ◈ · <span style="color:#94a3b8;font-size:.71rem">all-time: ${Number(jarCache.total_donated||0).toFixed(2)} ◈</span></div>
+        <div style="color:#34d399;font-weight:800">community jar <span style="font-weight:400;color:#94a3b8;font-size:.72rem">(1/1,000 of all token spending - claim #${nextNum}${isMilestone?' - <b style="color:#fbbf24">2x!</b>':''})</span></div>
+        <div style="color:#cbd5e1;margin-top:2px">currently: <b style="color:#34d399;font-size:.86rem">${jarPot.toFixed(3)}</b> ◈ - <span style="color:#94a3b8;font-size:.71rem">all-time: ${Number(jarCache.total_donated||0).toFixed(2)} ◈</span></div>
         <div style="color:#94a3b8;font-size:.71rem;margin-top:2px">${lastWin}</div>
         <div style="color:#fbbf24;font-size:.7rem;margin-top:2px">1% chance to 2x ❖ & 2x Jar (or 3x Jar if 0 ❖)</div>
       </div>
@@ -5944,6 +6094,37 @@ function saveAudioState(){
   saveGame();
 }
 
+function restoreAudioState(){
+  if(S.audio&&typeof S.audio==="object"){
+    bgmOn=!!S.audio.bgmOn;
+    sfxOn=S.audio.sfxOn!==false;
+    if(typeof S.audio.bgmVol==="number")bgmVol=S.audio.bgmVol;
+    if(typeof S.audio.sfxVol==="number")sfxVol=S.audio.sfxVol;
+  }
+  const b1=document.getElementById("btn-bgm");
+  if(b1){
+    b1.textContent=bgmOn?"ON":"OFF";
+    b1.style.background=bgmOn?"#16a34a":"#2563eb";
+  }
+  const b2=document.getElementById("btn-sfx");
+  if(b2){
+    b2.textContent=sfxOn?"ON":"OFF";
+    b2.style.background=sfxOn?"#16a34a":"#2563eb";
+  }
+  clearInterval(bgmTimer);
+  if(bgmOn){
+    const resumeBgm=()=>{
+      if(!bgmOn)return;
+      ensureAudio();
+      playBgmStep();
+      clearInterval(bgmTimer);
+      bgmTimer=setInterval(playBgmStep,1100);
+    };
+    window.addEventListener("pointerdown",resumeBgm,{once:true});
+    window.addEventListener("keydown",resumeBgm,{once:true});
+  }
+}
+
 function toggleBgm(){
   ensureAudio();
   bgmOn=!bgmOn;
@@ -5959,23 +6140,12 @@ function toggleBgm(){
   }
   saveAudioState();
 }
+
 function setBgmVol(v){
   bgmVol=Math.max(0,Math.min(1,Number(v)||0));
   saveAudioState();
 }
-function toggleSfx(){
-  sfxOn=!sfxOn;
-  const btn=document.getElementById("btn-sfx");
-  if(btn){
-    btn.textContent=sfxOn?"ON":"OFF";
-    btn.style.background=sfxOn?"#16a34a":"#dc2626";
-  }
-  saveAudioState();
-}
-function setSfxVol(v){
-  sfxVol=Math.max(0,Math.min(1,Number(v)||0));
-  saveAudioState();
-}
+
 function toggleSfx(){
   ensureAudio();
   sfxOn=!sfxOn;
@@ -5985,7 +6155,17 @@ function toggleSfx(){
     btn.style.background=sfxOn?"#16a34a":"#2563eb";
   }
   if(sfxOn)playSfx("buy");
+  saveAudioState();
 }
+
+function setSfxVol(v){
+  sfxVol=Math.max(0,Math.min(1,Number(v)||0));
+  saveAudioState();
+}
+
+window.addEventListener("DOMContentLoaded",restoreAudioState);
+if(document.readyState!=="loading")restoreAudioState();
+
 function playSfx(type){
   if(typeof sfxOn==="undefined"||!sfxOn)return;
   if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
@@ -6029,12 +6209,14 @@ function playSfx(type){
 function loadGame(){
   const SAVE_VER="v1.0_release";
   if(localStorage.getItem("spinny_ver")!==SAVE_VER){
-    localStorage.removeItem("spinny_save");
+    localStorage.removeItem(getSlotKey(getActiveSlot())
+);
     localStorage.setItem("spinny_ver",SAVE_VER);
     openModal("m-user");
     return;
   }
-  const raw=localStorage.getItem("spinny_save");if(!raw){openModal("m-user");return;}
+  const raw=localStorage.getItem(getSlotKey(getActiveSlot())
+);if(!raw){openModal("m-user");return;}
   try{Object.assign(S,JSON.parse(raw));}catch(e){}
   if(!Number.isFinite(S.etrRunTime)||(S.etrs||0)===0)S.etrRunTime=S.playTime||0;
   if(S.bestEtrTime!=null&&(!Number.isFinite(S.bestEtrTime)||S.bestEtrTime<=0))S.bestEtrTime=null;
