@@ -1066,7 +1066,7 @@ const SHOP_DEFS=[
   {id:"ep",cat:"Eternity",n:"EP Gain",desc:"Increase your Eternity Point Gain",step:0.05334,base:400,mult:2.0,max:15},
   {id:"lab",cat:"Eternity",n:"Laboratory Points Gain",desc:"Increases Laboratory Points gain",step:0.05,base:500,mult:2.1,max:10},
   {id:"etr",cat:"Eternity",n:"Eternity Gain",desc:"Increase your Eternity gain",step:0.10,base:400,mult:2.0,max:15},
-  {id:"dp",cat:"Eternity",n:"DP Gain",desc:"Increase your Dilation Point Gain",step:0.10667,base:600,mult:2.2,max:15,locked:true},
+  {id:"dp",cat:"Eternity",n:"DP Gain",desc:"Increase your Dilation Point Gain",step:0.10667,base:600,mult:2.2,max:15},
   {id:"inf",cat:"Infinity",n:"Infinity Gain",desc:"Increase your Infinity gain",step:0.10,base:200,mult:1.8,max:15},
   {id:"ip",cat:"Infinity",n:"IP Gain",desc:"Increase your IP gain",step:0.10,base:200,mult:1.8,max:15},
   {id:"gen",cat:"Infinity",n:"Generator Mult",desc:"A bonus multiplier for Generators",step:0.20,base:250,mult:1.9,max:15},
@@ -1909,7 +1909,7 @@ function doEternity(auto=false){
   S.etrs=clamp((S.etrs||0)+etrGain);
   S.slowdowns=0;
   S.ip=0;
-  S.infs = hasCatMile(20) ? 1 : 0
+  S.infs = hasCatMile(20) ? 1e6 : 0
   S.infUpgs=[];
   if(!hasChalMile(3))S.chals=[];
   S.runChal=-1;
@@ -2084,7 +2084,7 @@ const CAT_MILESTONES=[
   {req:4,name:"Milestone 2 - Own at least 4 Cats",desc:"Unlock Auto-Slowdown"},
   {req:7,name:"Milestone 3 - Own at least 7 Cats",desc:"Unlock Laboratory"},
   {req:10,name:"Milestone 4 - Own at least 10 Cats",desc:"Promotions no longer reset anything"},
-  {req:20,name:"Milestone 5 - Own at least 20 Cats",desc:"Passively gain 100% of IP/s and keep 1 infinity on eternity"},
+  {req:20,name:"Milestone 5 - Own at least 20 Cats",desc:"Passively gain 100% of IP/s and keep 1e6 infinities on eternity"},
   {req:48,name:"Milestone 6 - Own at least 48 Cats",desc:"+10 free levels to all ExP upgrades"},
   {req:81,name:"Milestone 7 - Own at least 81 Cats",desc:"Unlock Dilation"}
 ];
@@ -2249,8 +2249,9 @@ function dilBonuses(){
 
 function dilDpPerSec(){
   if(!hasDilation()||(S.maxDilScore||0)<1)return 0;
-  const base=Math.pow(Math.max(1,Math.log10(S.maxDilScore)),2.4);
-  return clamp(base*dilBonuses().dpMult);
+  const lg=Math.max(1,Math.log10(S.maxDilScore));
+  const base=Math.pow(10,Math.pow(lg,0.68)-1)*lg;
+  return clamp(base*dilBonuses().dpMult*sb("dp"));
 }
 
 function dilUpgCost(i,lv){
@@ -2620,7 +2621,7 @@ function renderEternity(){
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:6px">
           ${dCards.map(([title,desc],idx)=>{
             const c=dilUpgCost(idx),ok=(S.dp||0)>=c;
-            return`<div onclick="buyDilUpg(${idx},false)" style="position:relative;padding:9px 10px;border-radius:8px;background:#12121a;border:1px solid ${ok?"#6366f1":"#27272a"};cursor:${ok?"pointer":"default"}">
+            return`<button type="button" onclick="buyDilUpg(${idx},false)" style="position:relative;padding:9px 10px;border-radius:8px;background:#12121a;border:1px solid ${ok?"#6366f1":"#27272a"};cursor:${ok?"pointer":"default"}">
               <button type="button" onclick="event.stopPropagation();buyDilUpg(${idx},true)" style="position:absolute;top:6px;right:6px;background:#4f46e5;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:.64rem;font-weight:900;cursor:pointer">MAX</button>
               <div style="font-size:.8rem;font-weight:900;color:#e0e7ff;padding-right:38px;text-align:center">${title}</div>
               <div style="font-size:.71rem;color:#cbd5e1;text-align:center;margin:4px 0">${desc}</div>
