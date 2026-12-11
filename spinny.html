@@ -1481,7 +1481,7 @@ function defState(){
     etrChals:[0,0,0,0,0,0,0,0,0,0],runEtrChal:-1,runEtrDiff:1,selEtrChal:0,
     slowdowns:0,autoSlowdown:false,autoSlowMin:10,autoCatP:[false,false,false],autoBuyCats:false,
     sn:0,autoSn:false,labMult:0,labBase:0,labPow:0,labPts:0,labLv:0,labUpgs:[0,0,0,0,0,0],
-    autoLabUpg:false,autoLabDist:false,labWeights:[0,0,0,0,0,1],
+    autoLabUpg:false,autoLabDist:false,labWeights:[0,0,0,0,0,1],tagSort:"color",
   };
 }
 function layoutInfGrid(){
@@ -3220,20 +3220,213 @@ function hasLimitReacher(){
   return Math.max(S.score||0,S.bestScore||0)>=1.79e308;
 }
 
-function getUnlockedChatTags(){
-  const tags=[{id:"none",label:"no tag",col:"#71717a"}];
-  if((S.infs||0)>=1)tags.push({id:"infinity",label:"infinity",col:"#fb923c"});
-  if((S.etrs||0)>=1)tags.push({id:"eternity",label:"eternity",col:"#c084fc"});
-  if((S.reas||0)>=1)tags.push({id:"reality",label:"reality",col:"#4ade80"});
-  if(hasLimitReacher())tags.push({id:"limit",label:"limit reacher",col:"linear-gradient(90deg,#ef4444,#7f1d1d)"});
-  if(getPlayerId()===OWNER_ID)tags.push({id:"owner",label:"owner",col:"linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#3b82f6,#a855f7)"});
-  return tags;
+window._tagMenuOpen=false;
+
+function selectChatTag(id){
+  const t=getUnlockedChatTags().find(x=>x.id===id);
+  if(!t||!t.unlocked)return;
+  chatTagId=id;
+  window._tagMenuOpen=false;
+  if(typeof renderOnlineTab==="function")renderOnlineTab();
 }
 
+function setTagSortMode(m){
+  S.tagSort=m;
+  saveGame();
+  if(typeof renderOnlineTab==="function")renderOnlineTab();
+}
+
+function buildTagPickerHtml(){
+  const tags=getUnlockedChatTags();
+  const cur=getActiveChatTag();
+  const unlCnt=tags.filter(t=>t.unlocked).length;
+  const sortMode=S.tagSort||"color";
+  const grpOrder=sortMode==="currency"
+    ?["Score & Speed","Prestige & Prom","Infinity (IP)","Eternity (EP)","Cats (CatP)","Challenges","Stars & SN","Laboratory (RP)","Tokens & Flux","Reality (ℝ)","General"]
+    :["Neutral","Red","Orange","Yellow","Green","Cyan","Blue","Purple","Pink","Rainbow"];
+  const grpKey=sortMode==="currency"?"currGrp":"colorGrp";
+  const badge=(t)=>`<span style="display:inline-block;padding:1px 5px;border-radius:4px;font-size:.63rem;font-weight:900;background:${t.col};color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">[${t.label}]</span>`;
+
+  const sections=grpOrder.map(g=>{
+    const items=tags.filter(t=>(t[grpKey]||"General")===g);
+    if(!items.length)return"";
+    const cards=items.map(t=>{
+      const act=t.unlocked&&t.id===cur.id;
+      const icon=act?`<span style="color:#4ade80;font-weight:900">✓</span>`:(t.unlocked?`<span style="color:#facc15;font-weight:900">◆</span>`:`<span style="color:#ef4444;font-weight:900">✕</span>`);
+      const bdr=act?"#4ade80":(t.unlocked?"rgba(250,204,21,.35)":"rgba(239,68,68,.25)");
+      const bg=act?"rgba(74,222,128,.14)":(t.unlocked?"rgba(255,255,255,.04)":"rgba(0,0,0,.35)");
+      const safeReq=String(t.req||"").replace(/'/g,"&#39;").replace(/"/g,"&quot;");
+      return`<div title="${safeReq}" onmouseenter="const el=document.getElementById('tag-req-tip');if(el)el.textContent='${safeReq}'" style="min-width:0">
+        <button type="button" ${t.unlocked?"":"disabled"} onclick="selectChatTag('${t.id}')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 5px;border-radius:6px;cursor:${t.unlocked?"pointer":"not-allowed"};opacity:${t.unlocked?1:0.55};background:${bg};border:1px solid ${bdr};min-width:0;overflow:hidden">
+          ${badge(t)}
+          <span style="font-size:.7rem;line-height:1;flex-shrink:0">${icon}</span>
+        </button>
+      </div>`;
+    }).join("");
+    return`<div style="grid-column:1 / -1;font-size:.62rem;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;padding:3px 2px 1px;border-bottom:1px solid #27272a;margin-top:2px">${g}</div>${cards}`;
+  }).join("");
+
+  return`<div style="position:relative;display:inline-block">
+    <button type="button" class="act-btn" onclick="window._tagMenuOpen=!window._tagMenuOpen;renderOnlineTab()" style="display:flex;align-items:center;gap:5px;padding:3px 7px;background:#09090b;border:1px solid #3f3f46;border-radius:6px;color:#e4e4e7;font-size:.72rem">
+      ${badge(cur)}
+      <span style="font-size:.62rem;color:#94a3b8">${window._tagMenuOpen?"▲":"▼"}</span>
+    </button>
+    ${window._tagMenuOpen?`<div style="position:absolute;top:calc(100% + 5px);right:0;z-index:999;width:320px;max-width:92vw;background:#09090b;border:1.5px solid #3f3f46;border-radius:9px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.9)">
+      <div style="display:flex;gap:4px;margin-bottom:5px">
+        <button type="button" onclick="setTagSortMode('color')" style="flex:1;padding:4px 6px;border-radius:5px;font-size:.68rem;font-weight:900;cursor:pointer;background:${sortMode==="color"?"#2dd4bf":"#18181b"};color:${sortMode==="color"?"#09090b":"#cbd5e1"};border:1px solid ${sortMode==="color"?"#2dd4bf":"#27272a"}">By Color</button>
+        <button type="button" onclick="setTagSortMode('currency')" style="flex:1;padding:4px 6px;border-radius:5px;font-size:.68rem;font-weight:900;cursor:pointer;background:${sortMode==="currency"?"#eab308":"#18181b"};color:${sortMode==="currency"?"#09090b":"#cbd5e1"};border:1px solid ${sortMode==="currency"?"#eab308":"#27272a"}">By Currency</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:.68rem;color:#94a3b8;padding:0 2px 4px">
+        <span>Chat Tags</span>
+        <b style="color:#4ade80">Unlocked: ${unlCnt} / ${tags.length}</b>
+      </div>
+      <div id="tag-req-tip" style="font-size:.68rem;color:#cbd5e1;background:#18181b;border:1px solid #27272a;border-radius:6px;padding:4px 7px;margin-bottom:5px;min-height:18px;text-align:center">${cur.req||"Hover a tag to see its requirement"}</div>
+      <div style="max-height:245px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px">${sections}</div>
+    </div>`:""}
+  </div>`;
+}
+
+
+function getUnlockedChatTags(){
+  const isOwner=getPlayerId()===OWNER_ID;
+  const totProm=(S.proms||[]).reduce((a,b)=>a+(b||0),0);
+  const totAsc=(S.rings||[]).reduce((a,r)=>a+(r.asc||0),0);
+  const totGen=(S.gens||[]).reduce((a,g)=>a+(g.bought||0),0);
+  const totLab=(S.labUpgs||[]).reduce((a,v)=>a+(v||0),0);
+  const catCnt=(S.cats||[]).length;
+  const ecCnt=typeof totalEtrChalDone==="function"?totalEtrChalDone():0;
+  const achCnt=(S.achs||[]).length;
+  const spd0=ringSpeed(0);
+
+  const raw=[
+    // Neutral (6)
+    ["none","no tag","#71717a","Neutral","General",true,"Default - always unlocked"],
+    ["starter","first lap","#3f3f46","Neutral","Score & Speed",(S.rings?.[0]?.lv||0)>=1,"Buy Level 1 of Red Ring"],
+    ["newbie","quarterway there","#52525b","Neutral","Score & Speed",(S.maxScore||0)>=1e-50,"Reach 1.00e-50 Score"],
+    ["halfway","halfway there","#a1a1aa","Neutral","Score & Speed",(S.maxScore||0)>=1e-25,"Reach 1.00e-25 Score"],
+    ["collector","badge hunter","#9ca3af","Neutral","General",achCnt>=10,"Unlock 10+ Achievements"],
+    ["social","chatting","#6b7280","Neutral","General",!!(S.nick||S.user),"Set a custom nickname"],
+
+    // Red (11)
+    ["red1","crimson spark","#ef4444","Red","Score & Speed",(S.rings?.[0]?.lv||0)>=10,"Reach Level 10 on Red Ring"],
+    ["red2","scarlet rush","#dc2626","Red","Score & Speed",spd0>=1e5,"Reach 100,000 Loops/s on Red Ring"],
+    ["speeddemon","speed demon","#b91c1c","Red","Score & Speed",spd0>=1e20,"Reach 1.00e20 Loops/s on Red Ring"],
+    ["overdrive","overdrive","linear-gradient(90deg,#b91c1c,#f87171)","Red","Score & Speed",spd0>=1e60,"Reach 1.00e60 Loops/s on Red Ring"],
+    ["lightspeed","lightspeed","linear-gradient(90deg,#991b1b,#fca5a5)","Red","Score & Speed",spd0>=1e120,"Reach 1.00e120 Loops/s on Red Ring"],
+    ["tachyon","tachyon","linear-gradient(90deg,#7f1d1d,#ef4444)","Red","Score & Speed",spd0>=1e200,"Reach 1.00e200 Loops/s on Red Ring"],
+    ["asc1","ascending","#f87171","Red","Prestige & Prom",totAsc>=1,"Ascend any ring once"],
+    ["asc2","skybound","linear-gradient(90deg,#dc2626,#fb7185)","Red","Prestige & Prom",totAsc>=50,"Reach 50+ total Ring Ascensions"],
+    ["asc3","zenith","linear-gradient(90deg,#991b1b,#f43f5e)","Red","Prestige & Prom",totAsc>=250,"Reach 250+ total Ring Ascensions"],
+    ["brk","unbroken","linear-gradient(90deg,#ef4444,#b91c1c)","Red","Infinity (IP)",!!S.breakInf,"Break Infinity"],
+    ["limit","limit reacher","linear-gradient(90deg,#ef4444,#7f1d1d)","Red","Score & Speed",hasLimitReacher(),"Reach 1.80e308 cap (500-char chat)"],
+
+    // Orange (11)
+    ["infinity","infinity","#fb923c","Orange","Infinity (IP)",(S.infs||0)>=1,"Reach Infinity (1 ∞)"],
+    ["inf100","infinite loop","#f97316","Orange","Infinity (IP)",(S.infs||0)>=100,"Reach 100 Infinities (∞)"],
+    ["infmaster","infinitude","linear-gradient(90deg,#ea580c,#fdba74)","Orange","Infinity (IP)",(S.infs||0)>=10000,"Reach 10,000 Infinities (∞)"],
+    ["inf1m","eternal ∞","linear-gradient(90deg,#c2410c,#fb923c)","Orange","Infinity (IP)",(S.infs||0)>=1000000,"Reach 1,000,000 Infinities (∞)"],
+    ["ip10","ip collector","#fdba74","Orange","Infinity (IP)",(S.ip||0)>=1e10,"Hold 1.00e10 IP"],
+    ["ip50","ip baron","linear-gradient(90deg,#f97316,#fbbf24)","Orange","Infinity (IP)",(S.ip||0)>=1e50,"Hold 1.00e50 IP"],
+    ["ipbillion","ip mogul","linear-gradient(90deg,#c2410c,#fb923c)","Orange","Infinity (IP)",(S.ip||0)>=1e100,"Hold 1.00e100 IP"],
+    ["ip250","ip sovereign","linear-gradient(90deg,#9a3412,#f97316)","Orange","Infinity (IP)",(S.ip||0)>=1e250,"Hold 1.00e250 IP"],
+    ["infupg","tree builder","#ea580c","Orange","Infinity (IP)",(S.infUpgs||[]).length>=25,"Buy all 25 Infinity Upgrades"],
+    ["ic9","trial survivor","linear-gradient(90deg,#ea580c,#facc15)","Orange","Challenges",(S.chals||[]).length>=9,"Complete all 9 Infinity Challenges"],
+    ["challenger","challenger","#f97316","Orange","Challenges",ecCnt>=50,"Complete all 50/50 Eternity Challenges"],
+
+    // Yellow (12)
+    ["ach25","achiever","#fde047","Yellow","General",achCnt>=25,"Unlock 25+ Achievements"],
+    ["completionist","achievement lover","linear-gradient(90deg,#eab308,#f59e0b)","Yellow","General",achCnt>=50,"Unlock 50+ Achievements"],
+    ["perfectionist","completionist","linear-gradient(90deg,#d97706,#fef08a)","Yellow","General",achCnt>=75,"Unlock 75+ Achievements"],
+    ["cat1","kitten","#fef08a","Yellow","Cats (CatP)",catCnt>=1,"Adopt your first Cat"],
+    ["cat27","cat wrangler","#facc15","Yellow","Cats (CatP)",catCnt>=27,"Own 27+ Cats"],
+    ["cat54","feline master","linear-gradient(90deg,#eab308,#fde047)","Yellow","Cats (CatP)",catCnt>=54,"Own 54+ Cats"],
+    ["catlord","cat lord","#facc15","Yellow","Cats (CatP)",catCnt>=81,"Own all 81/81 Cats"],
+    ["catwhisperer","cat whisperer","linear-gradient(90deg,#ca8a04,#fde047)","Yellow","Cats (CatP)",typeof totalCatP==="function"&&totalCatP()>=250,"Have 250+ total CatP"],
+    ["catgod","clowder deity","linear-gradient(90deg,#a16207,#facc15)","Yellow","Cats (CatP)",typeof totalCatP==="function"&&totalCatP()>=1000,"Have 1,000+ total CatP"],
+    ["tok1k","token saver","#eab308","Yellow","Tokens & Flux",(S.choc||0)>=1000,"Hold 1,000+ Tokens (◈)"],
+    ["rich","token tycoon","linear-gradient(90deg,#fde047,#2dd4bf)","Yellow","Tokens & Flux",(S.choc||0)>=100000,"Hold 100,000+ Tokens (◈)"],
+    ["whale","token emperor","linear-gradient(90deg,#facc15,#f97316)","Yellow","Tokens & Flux",(S.choc||0)>=1000000,"Hold 1,000,000+ Tokens (◈)"],
+
+    // Green (12)
+    ["gen1","powered up","#86efac","Green","Infinity (IP)",totGen>=1,"Buy your first Generator"],
+    ["gen100","factory","#4ade80","Green","Infinity (IP)",totGen>=100,"Buy 100+ total Generators"],
+    ["gen1k","megafactory","linear-gradient(90deg,#16a34a,#86efac)","Green","Infinity (IP)",totGen>=1000,"Buy 1,000+ total Generators"],
+    ["lab1","intern","#4ade80","Green","Laboratory (RP)",(S.labLv||0)>=1,"Reach Level 1 RP"],
+    ["lab100","chemist","#22c55e","Green","Laboratory (RP)",(S.labLv||0)>=100,"Reach Level 100 RP"],
+    ["scientist","researching daily","#22c55e","Green","Laboratory (RP)",(S.labLv||0)>=500,"Reach Level 500 RP"],
+    ["archmage","lab grandmaster","linear-gradient(90deg,#15803d,#86efac)","Green","Laboratory (RP)",(S.labLv||0)>=2500,"Reach Level 2,500 RP"],
+    ["rpoverlord","rp overlord","linear-gradient(90deg,#166534,#4ade80)","Green","Laboratory (RP)",(S.labLv||0)>=10000,"Reach Level 10,000 RP"],
+    ["labupgs","test tube titan","linear-gradient(90deg,#14532d,#22c55e)","Green","Laboratory (RP)",totLab>=2500,"Invest 2,500+ total RP levels"],
+    ["philanthropist","event hero","linear-gradient(90deg,#16a34a,#4ade80)","Green","Tokens & Flux",typeof hasSrvBuff==="function"&&hasSrvBuff(),"Active during The Great Boost"],
+    ["reality","reality","#4ade80","Green","Reality (ℝ)",(S.reas||0)>=1,"Reach Reality (1 ℝ)"],
+    ["realgod","architect","linear-gradient(90deg,#15803d,#4ade80)","Green","Reality (ℝ)",(S.reas||0)>=10,"Reach 10 Realities (10 ℝ)"],
+    
+    // Cyan (11)
+    ["star1","wishmaker","#5eead4","Cyan","Stars & SN",(S.stars||0)>=1,"Gain your first Star (★)"],
+    ["stargazer","stargazer","#14b8a6","Cyan","Stars & SN",(S.stars||0)>=100,"Reach 100 Stars (★)"],
+    ["constellation","constellation","linear-gradient(90deg,#0d9488,#5eead4)","Cyan","Stars & SN",(S.stars||0)>=500,"Reach 500 Stars (★)"],
+    ["nebula","nebula","linear-gradient(90deg,#115e59,#2dd4bf)","Cyan","Stars & SN",(S.stars||0)>=2000,"Reach 2,000 Stars (★)"],
+    ["galaxy","andromeda","linear-gradient(90deg,#0f766e,#38bdf8)","Cyan","Stars & SN",(S.stars||0)>=10000,"Reach 10,000 Stars (★)"],
+    ["supernova","supernova","linear-gradient(90deg,#0284c7,#38bdf8)","Cyan","Stars & SN",(S.sn||0)>=1,"Perform 1 Supernova (1 ✦)"],
+    ["sn5","nova burst","#0ea5e9","Cyan","Stars & SN",(S.sn||0)>=5,"Perform 5 Supernovas (5 ✦)"],
+    ["starforger","starforger","linear-gradient(90deg,#0369a1,#7dd3fc)","Cyan","Stars & SN",(S.sn||0)>=15,"Perform 15 Supernovas (15 ✦)"],
+    ["ec1","challengern't","#2dd4bf","Cyan","Challenges",ecCnt>=1,"Complete 1 Eternity Challenge"],
+    ["ec25","half-gauntlet","linear-gradient(90deg,#0891b2,#22d3ee)","Cyan","Challenges",ecCnt>=25,"Complete 25/50 Eternity Challenges"],
+    ["ec40","near perfection","linear-gradient(90deg,#0e7490,#67e8f9)","Cyan","Challenges",ecCnt>=40,"Complete 40/50 Eternity Challenges"],
+
+    // Blue (12)
+    ["sd1","decelerator","#93c5fd","Blue","Score & Speed",(S.slowdowns||0)>=1,"Reach Slowdown #1"],
+    ["slowmo","time bender","#60a5fa","Blue","Score & Speed",(S.slowdowns||0)>=10,"Reach Slowdown #10"],
+    ["sd25","dilation ready","#3b82f6","Blue","Score & Speed",(S.slowdowns||0)>=25,"Reach Slowdown #25"],
+    ["chronos","time travel","linear-gradient(90deg,#1d4ed8,#93c5fd)","Blue","Score & Speed",(S.slowdowns||0)>=50,"Reach Slowdown #50"],
+    ["sd100","time stop","linear-gradient(90deg,#1e3a8a,#60a5fa)","Blue","Score & Speed",(S.slowdowns||0)>=100,"Reach Slowdown #100"],
+    ["etr10","time walker","#60a5fa","Blue","Eternity (EP)",(S.etrs||0)>=10,"Reach 10 Eternities (Σ)"],
+    ["veteran","eternal grinder","#3b82f6","Blue","Eternity (EP)",(S.etrs||0)>=1000,"Reach 1,000 Eternities (Σ)"],
+    ["timeless","timeless","linear-gradient(90deg,#2563eb,#60a5fa)","Blue","Eternity (EP)",(S.etrs||0)>=100000,"Reach 100,000 Eternities (Σ)"],
+    ["etr10m","aeon lord","linear-gradient(90deg,#1d4ed8,#38bdf8)","Blue","Eternity (EP)",(S.etrs||0)>=10000000,"Reach 10,000,000 Eternities (Σ)"],
+    ["ep10","ep seeker","#2563eb","Blue","Eternity (EP)",(S.ep||0)>=1e10,"Hold 1.00e10 EP"],
+    ["eptitan","ep titan","linear-gradient(90deg,#1e40af,#38bdf8)","Blue","Eternity (EP)",(S.ep||0)>=1e100,"Hold 1.00e100 EP"],
+    ["ep250","ep deity","linear-gradient(90deg,#172554,#60a5fa)","Blue","Eternity (EP)",(S.ep||0)>=1e250,"Hold 1.00e250 EP"],
+
+    // Purple (12)
+    ["eternity","eternity","#c084fc","Purple","Eternity (EP)",(S.etrs||0)>=1,"Reach Eternity (1 Σ)"],
+    ["hypernova","hypernova","linear-gradient(90deg,#38bdf8,#818cf8,#e879f9)","Purple","Stars & SN",(S.sn||0)>=25,"Perform 25 Supernovas (25 ✦)"],
+    ["ultramega","ultranova","linear-gradient(90deg,#4f46e5,#c084fc)","Purple","Stars & SN",(S.sn||0)>=40,"Perform 40 Supernovas (40 ✦)"],
+    ["omeganova","omeganova","linear-gradient(90deg,#312e81,#a855f7)","Purple","Stars & SN",(S.sn||0)>=50,"Perform 50 Supernovas (50 ✦)"],
+    ["sn60","singularity","linear-gradient(90deg,#1e1b4b,#c084fc)","Purple","Stars & SN",(S.sn||0)>=60,"Perform 60 Supernovas (60 ✦)"],
+    ["prom1","promoted","#a855f7","Purple","Prestige & Prom",totProm>=1,"Perform your first Promotion"],
+    ["prom25","corporal","#9333ea","Purple","Prestige & Prom",totProm>=25,"Reach 25+ total Promotions"],
+    ["promoter","high promoter","linear-gradient(90deg,#7e22ce,#d8b4fe)","Purple","Prestige & Prom",totProm>=100,"Reach 100+ total Promotions"],
+    ["promoking","promo sovereign","linear-gradient(90deg,#581c87,#c084fc)","Purple","Prestige & Prom",totProm>=500,"Reach 500+ total Promotions"],
+    ["prom1k","supreme marshal","linear-gradient(90deg,#3b0764,#a855f7)","Purple","Prestige & Prom",totProm>=1000,"Reach 1,000+ total Promotions"],
+    ["pexp5","exponentiac","#8b5cf6","Purple","Prestige & Prom",(S.pExp||1)>=5,"Reach ^5.00 Prestige Exponent"],
+    ["pexp20","power surge","linear-gradient(90deg,#6d28d9,#c4b5fd)","Purple","Prestige & Prom",(S.pExp||1)>=20,"Reach ^20.00 Prestige Exponent"],
+
+    // Pink (11)
+    ["pres1","prestigious","#f472b6","Pink","Prestige & Prom",(S.prestiges||0)>=1,"Prestige once"],
+    ["prestiged","ascendant","#ec4899","Pink","Prestige & Prom",(S.prestiges||0)>=100,"Prestige 100 times"],
+    ["prestigeGod","transcendent","linear-gradient(90deg,#be185d,#f472b6)","Pink","Prestige & Prom",(S.prestiges||0)>=2500,"Prestige 2,500 times"],
+    ["pres25k","reborn","linear-gradient(90deg,#9d174d,#f9a8d4)","Pink","Prestige & Prom",(S.prestiges||0)>=25000,"Prestige 25,000 times"],
+    ["pmult10","multiplier","#db2777","Pink","Prestige & Prom",(S.pMult||1)>=1e10,"Reach x1.00e10 Prestige Mult"],
+    ["pmult100","hypermult","linear-gradient(90deg,#be185d,#e879f9)","Pink","Prestige & Prom",(S.pMult||1)>=1e100,"Reach x1.00e100 Prestige Mult"],
+    ["tf1h","time keeper","#e879f9","Pink","Tokens & Flux",(S.tf||0)>=3600,"Hold 1+ hour of Time Flux (⧖)"],
+    ["fluxmaster","flux master","#d946ef","Pink","Tokens & Flux",(S.tf||0)>=86400,"Hold 1+ day of Time Flux (⧖)"],
+    ["timehoarder","epoch hoarder","linear-gradient(90deg,#86198f,#f0abfc)","Pink","Tokens & Flux",(S.tf||0)>=604800,"Hold 7+ days of Time Flux (⧖)"],
+    ["tf30d","chronomancer","linear-gradient(90deg,#701a75,#e879f9)","Pink","Tokens & Flux",(S.tf||0)>=2592000,"Hold 30+ days of Time Flux (⧖)"],
+    ["pinkring","neon pulse","linear-gradient(90deg,#ec4899,#8b5cf6)","Pink","Score & Speed",(S.rings?.[8]?.lv||0)>=100,"Reach Level 100 on Pink Ring"],
+
+    // Rainbow (2)
+    ["prism","chromatic","linear-gradient(90deg,#ef4444,#eab308,#22c55e,#3b82f6,#a855f7)","Rainbow","Score & Speed",(S.rings||[]).length>=10&&(S.rings||[]).every(r=>(r.lv||0)>=100),"Reach Level 100+ on all 10 Rings"],
+    ["owner","owner","linear-gradient(90deg,#ff0000,#000000,#0000ff)","Rainbow","General",isOwner,"Exclusive to the game creator"]
+  ];
+
+  return raw.map(([id,label,col,colorGrp,currGrp,unlocked,req])=>({id,label,col,colorGrp,currGrp,unlocked:!!unlocked,req}));
+}
+
+
 function getActiveChatTag(){
-  const unlocked=getUnlockedChatTags();
-  if(chatTagId==="auto")return unlocked[unlocked.length-1];
-  return unlocked.find(t=>t.id===chatTagId)||unlocked[unlocked.length-1];
+  const unlocked=getUnlockedChatTags().filter(t=>t.unlocked);
+  return unlocked.find(t=>t.id===chatTagId)||unlocked[0]||{id:"none",label:"no tag",col:"#71717a",unlocked:true};
 }
 
 function renderTagBadge(label,col){
@@ -3272,7 +3465,7 @@ function getMyChatMeta(){
     playtime:typeof fmtTime==="function"?fmtTime(S.playTime||0):`${Math.floor((S.playTime||0)/60)}m`,
     skin:S.skin||"ring",
     cookies:Math.floor(S.cvTaps||0).toLocaleString(),
-    tags:getUnlockedChatTags().filter(t=>t.id!=="none").map(t=>({label:t.label,col:t.col}))
+    tags:getUnlockedChatTags().filter(t=>t.unlocked&&t.id!=="none").map(t=>({id:t.id,label:t.label,col:t.col})),
   };
 }
 
@@ -3623,9 +3816,19 @@ function openChatProfileObj(m){
   const safeJsNick=String(m.nickname||"spinner").replace(/['"\\]/g,"");
   const isOwner=getPlayerId()===OWNER_ID;
   const disc=shortPid(m.player_id);
-  const unlockedHtml=Array.isArray(pm.tags)&&pm.tags.length
-    ?pm.tags.map(t=>renderTagBadge(t.label,t.col)).join(" ")
+
+  const validTags=Array.isArray(pm.tags)?pm.tags.filter(t=>t&&t.unlocked!==false&&t.id!=="none"):[];
+  const topTags=validTags.slice(0,12);
+  const extraCnt=Math.max(0,validTags.length-topTags.length);
+  window._curProfAllTags=validTags.map(t=>renderTagBadge(t.label,t.col)).join(" ");
+
+  const unlockedHtml=validTags.length
+    ?`<div style="display:flex;flex-wrap:wrap;gap:4px;max-height:115px;overflow-y:auto">
+        ${topTags.map(t=>renderTagBadge(t.label,t.col)).join(" ")}
+        ${extraCnt>0?`<button type="button" onclick="this.parentElement.innerHTML=window._curProfAllTags" style="background:#27272a;color:#cbd5e1;border:1px solid #3f3f46;border-radius:4px;padding:1px 6px;font-size:.66rem;font-weight:800;cursor:pointer">+${extraCnt} more</button>`:""}
+      </div>`
     :(m.tag?renderTagBadge(m.tag,m.tag_col):`<span style="color:#71717a;font-size:.72rem">none</span>`);
+
   const rows=[
     ["score",`${pm.score||"?"} ⊙`,"#fde047"],
     ["best score",`${pm.bestScore||pm.score||"?"} ⊙`,"#facc15"],
@@ -3652,7 +3855,7 @@ function openChatProfileObj(m){
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${renderTagBadge(m.tag,m.tag_col)}<strong style="font-size:1.05rem;color:#f8fafc">${pNick}</strong>${disc?`<span style="color:#71717a;font-size:.78rem;font-weight:800">#${disc}</span>`:""}</div>
       <button class="act-btn" onclick="closeChatProfile()" style="background:#27272a;color:#a1a1aa;padding:4px 9px;font-size:.8rem">✕</button>
     </div>
-    <div><div style="font-size:.72rem;color:#94a3b8;margin-bottom:4px;font-weight:700">unlocked tags</div><div style="display:flex;flex-wrap:wrap;gap:4px">${unlockedHtml}</div></div>
+    <div><div style="font-size:.72rem;color:#94a3b8;margin-bottom:4px;font-weight:700">unlocked tags (${validTags.length}/100)</div>${unlockedHtml}</div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${statsGrid}</div>
     ${isOwner?`<div style="font-size:.7rem;color:#71717a;background:#09090b;padding:5px 8px;border-radius:6px;border:1px solid #27272a;display:flex;justify-content:space-between;align-items:center"><span>id: <code style="color:#a1a1aa">${String(m.player_id||"").replace(/[<>&]/g,"")}</code></span><button class="act-btn" onclick="navigator.clipboard?.writeText('${String(m.player_id||"").replace(/['"\\]/g,"")}')" style="background:#27272a;color:#e4e4e7;padding:2px 6px;font-size:.68rem">copy id</button></div>`:""}
     <div style="display:flex;gap:8px;margin-top:2px">
@@ -3858,7 +4061,7 @@ function renderOnlineTab(){
 
   let body="";
   if(onlineSub==="chat"){
-    body=`<div class="box" style="padding:0;overflow:hidden;border-color:#27272a">
+    body=`<div class="box" style="padding:0;border-color:#27272a">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#18181b;border-bottom:1px solid #27272a;flex-wrap:wrap;gap:6px">
         <div style="display:flex;align-items:center;gap:6px">
           <strong style="font-size:.84rem;color:#f4f4f5">global chat</strong>
@@ -3866,7 +4069,7 @@ function renderOnlineTab(){
         </div>
         <div style="display:flex;align-items:center;gap:5px">
           <button class="act-btn" onclick="openMyChatProfile()" style="background:#27272a;color:#e4e4e7;padding:3px 8px;font-size:.74rem;font-weight:800">profile</button>
-          <select onchange="chatTagId=this.value;renderOnlineTab()" style="background:#09090b;color:#e4e4e7;border:1px solid #3f3f46;border-radius:5px;padding:3px 5px;font-size:.74rem">${opts}</select>
+          ${buildTagPickerHtml()}
           <button class="act-btn" onclick="fetchChat()" style="background:#27272a;color:#e4e4e7;padding:3px 7px;font-size:.74rem">↻</button>
         </div>
       </div>
